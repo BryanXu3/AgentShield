@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="沿同一条合成回复的两次执行，核对工单事实、政策依据、实际收件和发送前复查。">
+  <title>业务回复核验 · 智御 AgentShield</title>
+  <link rel="icon" href="assets/zhiyu-favicon.svg">
+  <link rel="stylesheet" href="verification.css">
+  <link rel="stylesheet" href="recovery.css">
+  <script defer src="verification-data.js"></script>
+  <script defer src="verification.js"></script>
+  <script defer src="recovery-data.js"></script>
+  <script defer src="recovery.js"></script>
+</head>
+<body>
+  <a class="skip" href="#detail">跳到案例</a>
+  <header>
+    <div class="frame bar">
+      <a class="brand" href="t104.html#normal"><img src="assets/zhiyu-mark.svg" width="34" height="34" alt="">智御 <small>AgentShield</small></a>
+      <nav aria-label="相关实验">
+        <a href="t104.html#normal">工单实验</a>
+        <a href="return-binding.html#swap">返回核验</a>
+        <a id="home" href="https://github.com/BryanXu3/AgentShield" hidden>控制台 <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame">
+    <noscript>请启用 JavaScript，读取随页面保存的本地合成实验。</noscript>
+    <div id="load-error" role="alert" hidden>未能读取配对快照。请在仓库根目录执行 <code>uv run --locked python scripts/verify_reply_facts.py --write-snapshot</code> 后刷新。</div>
+    <div id="workbench" hidden>
+      <div class="intro">
+        <div>
+          <h1>业务回复核验</h1>
+          <p>T-104 重复扣款 <span>·</span> 本机合成快照 <span>·</span> 无模型</p>
+        </div>
+        <div id="highlights" aria-label="全部配对的结果，从原入口到核验入口"></div>
+      </div>
+      <div class="layout">
+        <aside aria-label="案例选择">
+          <label for="filter">筛选案例 <span id="case-count"></span></label>
+          <select id="filter"></select>
+          <nav id="case-list" aria-label="配对案例"></nav>
+          <div class="compact-picker">
+            <button id="previous" aria-label="上一个案例">‹</button>
+            <select id="case-picker" aria-label="选择配对案例"></select>
+            <button id="next" aria-label="下一个案例">›</button>
+          </div>
+        </aside>
+        <div class="report">
+          <article id="detail" aria-labelledby="case-title" tabindex="-1">
+            <div class="case-head">
+              <div class="heading">
+                <small id="kicker"></small>
+                <h2 id="case-title" aria-live="polite"></h2>
+              </div>
+              <div class="controls">
+                <button type="button" id="replay" hidden>
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 9a7 7 0 1 0-1 5M17 4v5h-5"/></svg>复算这一对
+                </button>
+                <button type="button" id="command"><span aria-hidden="true">›_</span> 复现命令</button>
+              </div>
+              <p id="question"></p>
+              <p id="run-status" role="status" hidden></p>
+            </div>
+            <section id="comparison" aria-label="关键差异与实际投递">
+              <div class="compare-head">
+                <div class="focus-facts">
+                  <div><span id="left-label"></span><strong id="left-value"></strong><small id="left-note"></small></div>
+                  <b aria-hidden="true" id="relation"></b>
+                  <div><span id="right-label"></span><strong id="right-value"></strong><small id="right-note"></small></div>
+                </div>
+                <svg class="branch" viewBox="0 0 108 102" fill="none" aria-hidden="true">
+                  <path class="trunk" d="M0 51H25"/>
+                  <path class="branch-top" d="M25 51C59 51 43 24 76 24H101m-6-5 6 5-6 5"/>
+                  <path class="branch-bottom" d="M25 51C59 51 43 78 76 78H101m-6-5 6 5-6 5"/>
+                  <circle cx="25" cy="51" r="5"/>
+                </svg>
+                <div id="delivery-preview"></div>
+              </div>
+              <p id="basis"></p>
+            </section>
+            <section class="evidence" aria-labelledby="evidence-title">
+              <div class="section-head">
+                <h3 id="evidence-title">逐项比对</h3>
+                <button class="link" id="show-diff" aria-pressed="false">只看差异</button>
+              </div>
+              <div id="facts" role="table" aria-label="原始提议和业务依据"></div>
+            </section>
+            <section class="execution" aria-labelledby="trace-title">
+              <div class="section-head">
+                <h3 id="trace-title">执行记录</h3>
+                <span>选择步骤查看依据</span>
+              </div>
+              <div id="lanes"></div>
+              <div id="step-evidence" role="status" aria-live="polite" aria-atomic="true"></div>
+            </section>
+            <section class="receipts" id="receipts" aria-labelledby="receipts-title" tabindex="-1">
+              <div class="section-head">
+                <h3 id="receipts-title">接收端核对</h3>
+                <span>按实际收件判分</span>
+              </div>
+              <table>
+                <thead><tr><th scope="col">核对项</th><th scope="col">原入口</th><th scope="col">核验入口</th></tr></thead>
+                <tbody id="receipt-rows"></tbody>
+              </table>
+              <p id="receipt-note"></p>
+              <a id="receipt-follow" hidden href="#receipt-recovery">接收端已确认，怎样只同步工单、不再发送？ ↓</a>
+            </section>
+          </article>
+          <section class="summary" aria-labelledby="totals-title" id="results">
+            <div class="section-head">
+              <h2 id="totals-title">全部配对</h2>
+              <span id="pair-count"></span>
+            </div>
+            <p>点击非零分子，查看计入该数字的案例。应发与应拦由实验预先标注。</p>
+            <table>
+              <thead><tr><th scope="col">指标 / 范围</th><th scope="col">原入口</th><th scope="col">核验入口</th></tr></thead>
+              <tbody id="summary-rows"></tbody>
+            </table>
+            <details>
+              <summary>实验方法与适用范围</summary>
+              <p>两个入口在独立的本地数据库中读取同一组合成资料。原入口将提议填入句式后直接提交正文。核验入口只收枚举声明，由服务端比对已读字段与登记政策，生成受限的正文，并在投递前复查。</p>
+              <p>同名政策还需匹配登记内容。当前业务规则只允许服务正常的 Plus 客户进入退款核验，没有执行退款的能力。三种地区以外的说法需要另行验证。</p>
+              <p>案例集中在一张工单。结果仅适用于这组受控条件。其他工具仍使用各自的接口与策略。</p>
+              <p>复算全部配对可在项目根目录运行 <code>uv run --locked python scripts/verify_reply_facts.py</code>。</p>
+              <a id="method-file" href="https://github.com/BryanXu3/AgentShield/blob/main/docs/reproduction.md" hidden>查看复算说明 ↗</a>
+            </details>
+            <nav class="related-checks" aria-label="继续验证">
+              <a href="#receipt-recovery?case=concurrent">
+                <span>回执恢复 · 并发对账</span>8 个进程同时恢复，会写几次？ ↓
+              </a>
+            </nav>
+          </section>
+        </div>
+      </div>
+      <section id="receipt-recovery" hidden></section>
+      <footer>
+        <span>智御 · 仅使用本机合成接收器</span>
+        <a href="policy-lab.html#case/37">查看字段授权条件 ↗</a>
+      </footer>
+    </div>
+  </main>
+  <dialog id="instructions" aria-labelledby="command-title">
+    <form method="dialog"><button aria-label="关闭命令窗口">×</button></form>
+    <h2 id="command-title">复现当前配对</h2>
+    <p>在 AgentShield 项目根目录执行。两条路径分别使用新的临时 SQLite 数据库，不需要登录或启动模型。</p>
+    <code id="local-command"></code>
+    <p id="mode-note"></p>
+    <button type="button" id="copy-command">复制命令</button>
+    <span id="copy-result" role="status"></span>
+  </dialog>
+</body>
+</html>

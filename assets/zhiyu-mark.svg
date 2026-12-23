@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>智御 — 双重执行边界</title>
+  <path d="M32 6 58 32 51 39 32 20 22 30 15 23Z" fill="#F1F2F4"/>
+  <path d="M32 58 6 32 13 25 32 44 42 34 49 41Z" fill="#F1F2F4"/>
+</svg>

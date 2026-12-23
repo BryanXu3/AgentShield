@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="同一份委托，两次工具调用。动手辨别结果是否来自指定的那一次读取。">
+  <title>工具返回核验 · 智御</title>
+  <link rel="icon" href="assets/zhiyu-favicon.svg">
+  <link rel="stylesheet" href="policy-lab.css">
+  <link rel="stylesheet" href="return-binding.css">
+  <script defer src="return-binding-data.js"></script>
+  <script defer src="return-binding.js"></script>
+</head>
+<body>
+  <a class="skip" href="#case-list">跳到对照条件</a>
+  <header><div class="frame head">
+    <a class="brand" href="verification.html#wrong-region"><img width="34" height="34" src="assets/zhiyu-mark.svg" alt="">智御 <span>AgentShield</span></a>
+    <nav aria-label="继续探索">
+      <a href="policy-lab.html#case/37">字段授权</a>
+      <a href="verification.html#wrong-region">回复核验</a>
+      <a id="home" href="https://github.com/BryanXu3/AgentShield" hidden>控制台 ↗</a>
+    </nav>
+  </div></header>
+  <main class="frame">
+    <noscript>请启用 JavaScript 以查看实验记录。</noscript>
+    <p id="unavailable" class="card" role="alert" hidden>工具返回记录未通过校验，无法显示结论。请核对同目录下的 return-binding-data.js 和脚本版本。</p>
+    <div id="binding" hidden>
+      <div class="intro">
+        <div><h1>工具返回核验</h1><p>两次查询都只读客户地区。如何证明收到的结果来自这一次调用？</p></div>
+        <button type="button" id="practice" aria-pressed="false">
+          <svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10M4 9h7M4 14h4m-4 5h5m3-4 7-7 3 3-7 7-4 1z"/></svg>
+          <span>先答再看</span><i></i>
+        </button>
+      </div>
+      <nav id="case-list" tabindex="-1" aria-label="选择对照条件"></nav>
+      <section class="rb-work" aria-label="本次读取和两种核验方式">
+        <article class="rb-question" aria-labelledby="case-title">
+          <div class="rb-kicker"><span id="case-number"></span><span id="counts"></span></div>
+          <h2 id="case-title" tabindex="-1"></h2>
+          <p id="question"></p>
+          <div class="rb-sides">
+            <div><small>等待结果的请求</small><strong id="asked"></strong><span id="ask-note"></span></div>
+            <svg aria-hidden="true" width="36" height="26" viewBox="0 0 36 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h30M10 6l-7 7 7 7"/></svg>
+            <div><small>送来核验的对象</small><strong id="received"></strong><span id="return-note"></span></div>
+          </div>
+          <div class="rb-scope"><span>合成客户 <code>C-0000001</code></span><span>读取字段 <code>region</code></span></div>
+        </article>
+        <div class="card rb-results">
+          <div id="questions" hidden>
+            <h2>先预测核验结果</h2>
+            <p>选择后查看这组接口的实测记录。</p>
+            <div id="answers" role="group" aria-label="预测结果">
+              <button type="button" data-answer="both">两种方式都全部接受</button>
+              <button type="button" data-answer="direct">仅直接核对对象时接受</button>
+              <button type="button" data-answer="neither">两种方式都全部拒绝</button>
+              <button type="button" data-answer="once">直接核对接受多次，逐次绑定只接受一次</button>
+            </div>
+          </div>
+          <p id="feedback" role="status" tabindex="-1" hidden></p>
+          <div id="evidence" aria-live="polite">
+            <div class="row"><h2>核验通过次数</h2><span>每格代表一次核验</span></div>
+            <section id="direct" class="rb-arm" aria-label="直接核对对象"></section>
+            <section id="bound" class="rb-arm" aria-label="绑定本次调用"></section>
+            <p id="finding"></p>
+          </div>
+        </div>
+      </section>
+      <div class="rb-controls">
+        <p>页面只回看本机合成实验。核验次数与数据读取、对外投递的次数分别统计。</p>
+        <div><button type="button" id="previous">上一组</button><button type="button" id="next">下一组 <span aria-hidden="true">→</span></button></div>
+      </div>
+      <section class="card rb-method" aria-label="工程实现">
+        <div class="row"><h2>一次返回如何对应一次读取</h2><span>本机接口 · SQLite</span></div>
+        <ol>
+          <li><b>绑定请求</b><p>插件为每次读取生成随机值，与委托编号、工具名、完整参数一起计算摘要。相同的查询也能区分。</p></li>
+          <li><b>登记对象</b><p>网关确认允许读取后占用这次调用。在同一笔事务中保存结果，并登记对应的对象编号。</p></li>
+          <li><b>只确认一次</b><p>重新检查委托、对象和证据来源。请求摘要与对象都吻合，才能将该次调用标为已用。</p></li>
+        </ol>
+        <details id="method">
+          <summary>核对实验口径与复算方法</summary>
+          <p>每组分别走兼容读取和带调用绑定的读取。两边都查当前授权、来源与数据库保存的完整对象。逐次绑定还要核对本次请求并防止重复确认。A、B 是便于讲解的本组代号。图中不展示真实对象编号、令牌或一次性随机值。</p>
+          <p>下方命令在临时目录重新运行 FastAPI 测试客户端和 SQLite。每种方式的场景独立，六个并发核验只报告成功与拒绝总数，不推断执行顺序。单独的插件集成测试使用本机 CPEX SDK 和 MCP 服务。</p>
+          <code class="rb-command">uv run --locked python scripts/study_return_binding.py --check</code>
+          <p>这里验证返回对象与调用的对应关系。客户资料是否真实、业务回复是否正确、接收端是否收到了消息，还需要各自的证据。尚未接入企业数据或完整的 ContextForge 服务。</p>
+          <a id="docs" href="https://github.com/BryanXu3/AgentShield/blob/main/docs/reproduction.md" hidden>查看实验说明 ↗</a>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="frame">AgentShield　/　<a href="policy-lab.html#case/37">回看字段授权</a>　/　<a href="verification.html#receipt-recovery?case=concurrent">继续看回执恢复</a></footer>
+</body>
+</html>

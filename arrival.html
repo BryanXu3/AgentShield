@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="调整五条日志的到达顺序与分批，对照同一次外连的历史案件和当前匹配。">
+  <title>日志到达实验 · 智御</title>
+  <link rel="icon" href="assets/zhiyu-favicon.svg">
+  <link rel="stylesheet" href="policy-lab.css">
+  <link rel="stylesheet" href="arrival.css">
+  <script defer src="arrival-data.js"></script>
+  <script defer src="arrival.js"></script>
+</head>
+<body>
+  <a class="skip" href="#case-list">跳到实验条件</a>
+  <header><div class="frame head">
+    <a class="brand" href="verification.html#wrong-region"><img width="34" height="34" src="assets/zhiyu-mark.svg" alt="">智御 <span>AgentShield</span></a>
+    <nav aria-label="相关实验">
+      <a href="verification.html#wrong-region">回复核验</a>
+      <a href="return-binding.html#swap">工具返回</a>
+      <a id="home" href="https://github.com/BryanXu3/AgentShield" hidden>控制台 ↗</a>
+    </nav>
+  </div></header>
+  <main class="frame">
+    <noscript>请启用 JavaScript 以查看本机合成实验。</noscript>
+    <div id="unavailable" class="card" role="alert" hidden>
+      <p>日志实验记录未通过校验。请核对同目录下的 arrival-data.js 与页面版本。</p>
+      <button type="button" id="retry">重新加载</button>
+    </div>
+    <div id="arrival" hidden>
+      <div class="intro">
+        <div><h1>同一次外连，为什么有三张案件？</h1>
+          <p>每批按发生时间重算「异常登录 → 批量读取 → 外连」。<span>最近的完整组合变了，就另建一张案件，旧案保留。</span></p>
+        </div>
+        <button type="button" id="practice" aria-pressed="false">
+          <svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h10M4 9h7M4 14h4m-4 5h5m3-4 7-7 3 3-7 7-4 1z"/></svg>
+          先猜再看<i aria-hidden="true"></i>
+        </button>
+      </div>
+      <nav id="case-list" tabindex="-1" aria-label="实验条件">
+        <a href="#ABCDE-0">一次到齐<span>ABCDE</span></a>
+        <a href="#ABECD-14">先补登录<span>AB│E│C│D</span></a>
+        <a href="#ABEDC-14">先补读取<span>AB│E│D│C</span></a>
+        <a href="#EDCBA-15">完全倒序<span>E│D│C│B│A</span></a>
+      </nav>
+      <div class="ar-grid">
+        <section class="decision ar-map" aria-labelledby="events-title">
+          <div class="row"><h2 id="events-title">业务发生时间</h2><span>同一账号 · 窗口 900 秒</span></div>
+          <ol id="events" aria-label="五条合成日志，按发生时间排序"></ol>
+          <svg id="paths" aria-hidden="true" viewBox="0 0 100 64" preserveAspectRatio="none"></svg>
+          <div id="cuts" role="group" aria-label="按日志到达顺序分批" aria-describedby="cut-guide"></div>
+          <ol id="batch-labels" aria-label="批次"></ol>
+          <div class="ar-controls">
+            <label for="order">到达顺序</label>
+            <select id="order"></select>
+            <button id="pack" type="button"></button>
+            <span class="ar-late">迟到 <b id="late-count"></b> 条</span>
+          </div>
+          <p id="cut-guide">点字母间的竖线合批，点横线拆批。橙色表示日志迟到。</p>
+        </section>
+        <section class="card ar-report" aria-label="逐批关联结果">
+          <div id="questions" hidden>
+            <h2>会保留几张三步案件？</h2>
+            <p>每批最多匹配一个组合。第一次出现的组合会新建案件，旧案件继续保留。</p>
+            <div id="answers" role="group" aria-label="预测三步案件总数">
+              <button type="button" data-answer="1">1 张</button>
+              <button type="button" data-answer="2">2 张</button>
+              <button type="button" data-answer="3">3 张</button>
+            </div>
+          </div>
+          <p id="feedback" tabindex="-1" role="status" hidden></p>
+          <div id="evidence" aria-live="polite">
+            <div class="ar-summary">
+              <div><h2>历史三步案件</h2><strong id="history-count"></strong> 张</div>
+              <div><h2>外连</h2><strong>1</strong> 次</div>
+              <div><h2>现在匹配</h2><strong id="current"></strong></div>
+            </div>
+            <table aria-label="每批结束时的匹配与新增三步案件">
+              <thead><tr><th scope="col">批次</th><th scope="col">到达</th><th scope="col">迟到</th><th scope="col">当时匹配</th><th scope="col">新增</th></tr></thead>
+              <tbody id="batches"></tbody>
+            </table>
+            <p id="finding"></p>
+            <div id="alternative" hidden>
+              <h3>顺序不变，改成逐条提交呢？</h3>
+              <p id="other-result"></p>
+              <a id="separate" href="#ABCDE-15">查看逐条结果 →</a>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="ar-note">
+        <p>仅统计三步案件。B、D 的单条批量读取告警另计。</p>
+        <span>五条合成日志 · 本机 SQLite 实测</span>
+      </div>
+      <section class="card" id="results" aria-label="实验分布与判读">
+        <div class="ar-grid">
+          <div id="distribution">
+            <div class="row"><h2>历史案件数分布</h2>
+              <div id="scope" role="group" aria-label="筛选实验条件">
+                <button type="button" data-scope="all" aria-pressed="true">全部</button>
+                <button type="button" data-scope="batches" aria-pressed="false"></button>
+                <button type="button" data-scope="late" aria-pressed="false"></button>
+              </div>
+            </div>
+            <div aria-live="polite">
+              <ul id="bars"></ul>
+              <p id="population"></p>
+            </div>
+          </div>
+          <div class="ar-lesson">
+            <h2>迟到越多，案件就越多吗？</h2>
+            <p>试试<a id="reverse" href="#EDCBA-15">完全倒序</a>。4 条迟到，凑齐的第一组就是 C、D、E。随后补到的 B 和 A 更早，无法改变匹配。</p>
+            <p>调查时先按外连 E 汇总，再保留每张案件当时引用的证据。单凭这些关联，还不能确认读到的数据被发了出去。</p>
+          </div>
+        </div>
+        <details id="method">
+          <summary>核对规则、实验范围与复算方法</summary>
+          <div class="ar-method">
+            <div><h3>何时算迟到</h3>
+              <p>同一来源每收到一条日志，都记下目前最晚的发生时间。新日志早于这个时间就算迟到。同批也逐条比较，整批收完才关联。</p>
+            </div>
+            <div><h3>如何选三条</h3>
+              <p>本例读满 100 行、外连满 10,000 字节即达标。E 外连 25,000 字节。取 E 前最近的合格读取，再取该读取前最近的异常登录。登录到外连最多相隔 900 秒。</p>
+            </div>
+            <div><h3>为什么旧案仍在</h3>
+              <p>同一租户、规则和策略版本下，用证据及其版本区分案件。新证据改变组合时另建一张，原案保留。这里的“现在匹配”是用全部日志重新判断的结果。</p>
+            </div>
+          </div>
+          <p id="replay"></p>
+          <code>uv run --locked python -B scripts/study_event_arrival.py --check</code>
+          <a id="docs" href="https://github.com/BryanXu3/AgentShield/blob/main/docs/reproduction.md" hidden>查看实验说明 ↗</a>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="frame">AgentShield　/　<a href="policy-lab.html#case/37">字段授权</a>　/　<a href="return-binding.html#swap">工具返回核验</a></footer>
+</body>
+</html>
