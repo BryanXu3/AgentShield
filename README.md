@@ -25,6 +25,18 @@ python3 -I -S -B research/commit_guard/run.py --order PRGC
 python3 -I -S -B research/commit_guard/run.py --check
 ```
 
+## Does an empty receipt mean the message will never arrive?
+
+Query an empty inbox and then deliver a delayed message. **Three of 20 event orders** contradict a decision to close on an empty lookup. An optional [recipient protocol](research/receipt_closure/) registers the original request before delivery. It keeps six first queries pending and makes no false closure in these orders.
+
+In a separate rerun of nine interrupted deliveries, the recipient recovered five positive receipts and established that four original requests could no longer commit. The sender still records four unknowns. This requires a trusted SQLite recipient with a permanent grant history and prior registration.
+
+[Try the delayed write](https://bryanxu3.github.io/BryanXu3/?lang=en&query=QD#commit) · [Source](src/agentshield_lab/mainline/receipt_closure.py) · [Crash and race evidence](research/receipt_closure/results.json)
+
+```sh
+python3 -I -S -B research/receipt_closure/run.py --order QD
+```
+
 ## A reply arrived. Why is the ticket still open?
 
 A customer reports a duplicate charge. The agent may read the customer's region and service tier. The recipient stores the reply, but the acknowledgement never reaches the sender. Retrying immediately could send the same message twice.

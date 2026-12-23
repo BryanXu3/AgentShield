@@ -21,6 +21,18 @@ python3 -I -S -B research/commit_guard/run.py --check
 
 第二条命令会在临时目录重放所有顺序，并在指定位置强制结束 18 个实验子进程以检查恢复行为。该接收端需要显式接入。它只约束与授权表共用本地数据库的收件箱，无法替外部邮件服务做原子提交。
 
+## 查不到回执，可以直接关闭工单吗？
+
+先查回执，再让延迟的消息送达。20 种事件顺序中，把空结果直接判为关闭，会有 **3 次**被后续写入推翻。[接收端协议](research/receipt_closure/)在投递前登记原始请求。首次查询保留 6 次待确认，本组顺序没有误关闭。
+
+另行重跑 9 个投递中断场景，接收端找回 5 条成功回执，确认 4 个原请求已无法提交。发送队列仍保留 4 个未知。该结论依赖事先登记、可信的接收端数据库和不可逆的授权历史。不能据此回填旧系统的记录。
+
+[切换查询时机](https://bryanxu3.github.io/BryanXu3/?lang=zh&query=QD#commit) · [实现](src/agentshield_lab/mainline/receipt_closure.py) · [中断与竞争记录](research/receipt_closure/results.json)
+
+```sh
+python3 -I -S -B research/receipt_closure/run.py --order QD
+```
+
 ## 运行
 
 在仓库根目录使用 Python 3.12，运行以下命令即可复现五种工单路径。实验只使用标准库和临时 SQLite 数据库。

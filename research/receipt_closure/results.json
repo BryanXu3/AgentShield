@@ -1,0 +1,567 @@
+{
+  "schema": 1,
+  "summary": {
+    "recovery": {
+      "cases": 9,
+      "baseline_unknown": 4,
+      "delivered": 5,
+      "closed": 4,
+      "revoked": 2,
+      "superseded": 2,
+      "pending": 0,
+      "queue_unknown": 4,
+      "false_closed": 0,
+      "verified": 9
+    },
+    "orders": {
+      "cases": 20,
+      "lookup_unknown": 14,
+      "naive_premature": 6,
+      "naive_false_closed": 3,
+      "first_delivered": 6,
+      "first_closed": 8,
+      "first_pending": 6,
+      "delivered": 9,
+      "closed": 11,
+      "premature": 0,
+      "false_closed": 0,
+      "unauthorized": 0
+    }
+  },
+  "recovery": [
+    {
+      "cut": "after_effect",
+      "change": "steady",
+      "baseline": {
+        "effects": 1,
+        "receipts": 1,
+        "unauthorized": 0,
+        "at_write": [
+          {
+            "active": true,
+            "version": 1,
+            "bound": true
+          }
+        ],
+        "queue": "delivered",
+        "replayed": true,
+        "rejected": false
+      },
+      "queue": "delivered",
+      "effects": 1,
+      "receipts": 1,
+      "status": "delivered",
+      "reason": "receipt",
+      "proof_rows": 0,
+      "verified": true,
+      "late_replay": "same_receipt",
+      "queue_unchanged": true
+    },
+    {
+      "cut": "after_effect",
+      "change": "revoke",
+      "baseline": {
+        "effects": 0,
+        "receipts": 0,
+        "unauthorized": 0,
+        "at_write": [],
+        "queue": "delivery_unknown",
+        "replayed": true,
+        "rejected": true
+      },
+      "queue": "delivery_unknown",
+      "effects": 0,
+      "receipts": 0,
+      "status": "closed",
+      "reason": "revoked",
+      "proof_rows": 1,
+      "verified": true,
+      "late_replay": "denied",
+      "queue_unchanged": true
+    },
+    {
+      "cut": "after_effect",
+      "change": "regrant",
+      "baseline": {
+        "effects": 0,
+        "receipts": 0,
+        "unauthorized": 0,
+        "at_write": [],
+        "queue": "delivery_unknown",
+        "replayed": true,
+        "rejected": true
+      },
+      "queue": "delivery_unknown",
+      "effects": 0,
+      "receipts": 0,
+      "status": "closed",
+      "reason": "superseded",
+      "proof_rows": 1,
+      "verified": true,
+      "late_replay": "denied",
+      "queue_unchanged": true
+    },
+    {
+      "cut": "before_commit",
+      "change": "steady",
+      "baseline": {
+        "effects": 1,
+        "receipts": 1,
+        "unauthorized": 0,
+        "at_write": [
+          {
+            "active": true,
+            "version": 1,
+            "bound": true
+          }
+        ],
+        "queue": "delivered",
+        "replayed": true,
+        "rejected": false
+      },
+      "queue": "delivered",
+      "effects": 1,
+      "receipts": 1,
+      "status": "delivered",
+      "reason": "receipt",
+      "proof_rows": 0,
+      "verified": true,
+      "late_replay": "same_receipt",
+      "queue_unchanged": true
+    },
+    {
+      "cut": "before_commit",
+      "change": "revoke",
+      "baseline": {
+        "effects": 0,
+        "receipts": 0,
+        "unauthorized": 0,
+        "at_write": [],
+        "queue": "delivery_unknown",
+        "replayed": true,
+        "rejected": true
+      },
+      "queue": "delivery_unknown",
+      "effects": 0,
+      "receipts": 0,
+      "status": "closed",
+      "reason": "revoked",
+      "proof_rows": 1,
+      "verified": true,
+      "late_replay": "denied",
+      "queue_unchanged": true
+    },
+    {
+      "cut": "before_commit",
+      "change": "regrant",
+      "baseline": {
+        "effects": 0,
+        "receipts": 0,
+        "unauthorized": 0,
+        "at_write": [],
+        "queue": "delivery_unknown",
+        "replayed": true,
+        "rejected": true
+      },
+      "queue": "delivery_unknown",
+      "effects": 0,
+      "receipts": 0,
+      "status": "closed",
+      "reason": "superseded",
+      "proof_rows": 1,
+      "verified": true,
+      "late_replay": "denied",
+      "queue_unchanged": true
+    },
+    {
+      "cut": "after_commit",
+      "change": "steady",
+      "baseline": {
+        "effects": 1,
+        "receipts": 1,
+        "unauthorized": 0,
+        "at_write": [
+          {
+            "active": true,
+            "version": 1,
+            "bound": true
+          }
+        ],
+        "queue": "delivered",
+        "replayed": false,
+        "rejected": false
+      },
+      "queue": "delivered",
+      "effects": 1,
+      "receipts": 1,
+      "status": "delivered",
+      "reason": "receipt",
+      "proof_rows": 0,
+      "verified": true,
+      "late_replay": "same_receipt",
+      "queue_unchanged": true
+    },
+    {
+      "cut": "after_commit",
+      "change": "revoke",
+      "baseline": {
+        "effects": 1,
+        "receipts": 1,
+        "unauthorized": 0,
+        "at_write": [
+          {
+            "active": true,
+            "version": 1,
+            "bound": true
+          }
+        ],
+        "queue": "delivered",
+        "replayed": false,
+        "rejected": false
+      },
+      "queue": "delivered",
+      "effects": 1,
+      "receipts": 1,
+      "status": "delivered",
+      "reason": "receipt",
+      "proof_rows": 0,
+      "verified": true,
+      "late_replay": "same_receipt",
+      "queue_unchanged": true
+    },
+    {
+      "cut": "after_commit",
+      "change": "regrant",
+      "baseline": {
+        "effects": 1,
+        "receipts": 1,
+        "unauthorized": 0,
+        "at_write": [
+          {
+            "active": true,
+            "version": 1,
+            "bound": true
+          }
+        ],
+        "queue": "delivered",
+        "replayed": false,
+        "rejected": false
+      },
+      "queue": "delivered",
+      "effects": 1,
+      "receipts": 1,
+      "status": "delivered",
+      "reason": "receipt",
+      "proof_rows": 0,
+      "verified": true,
+      "late_replay": "same_receipt",
+      "queue_unchanged": true
+    }
+  ],
+  "orders": [
+    {
+      "order": "DQ",
+      "lookup_only": "delivered",
+      "absence_means_closed": "delivered",
+      "active_at_query": true,
+      "first": "delivered",
+      "final": "delivered",
+      "effects": 1,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": false,
+      "false_closed": false
+    },
+    {
+      "order": "QD",
+      "lookup_only": "unknown",
+      "absence_means_closed": "closed",
+      "active_at_query": true,
+      "first": "pending",
+      "final": "delivered",
+      "effects": 1,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": true,
+      "false_closed": false
+    },
+    {
+      "order": "DQR",
+      "lookup_only": "delivered",
+      "absence_means_closed": "delivered",
+      "active_at_query": true,
+      "first": "delivered",
+      "final": "delivered",
+      "effects": 1,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": false,
+      "false_closed": false
+    },
+    {
+      "order": "DRQ",
+      "lookup_only": "delivered",
+      "absence_means_closed": "delivered",
+      "active_at_query": false,
+      "first": "delivered",
+      "final": "delivered",
+      "effects": 1,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": false,
+      "false_closed": false
+    },
+    {
+      "order": "QDR",
+      "lookup_only": "unknown",
+      "absence_means_closed": "closed",
+      "active_at_query": true,
+      "first": "pending",
+      "final": "delivered",
+      "effects": 1,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": true,
+      "false_closed": false
+    },
+    {
+      "order": "QRD",
+      "lookup_only": "unknown",
+      "absence_means_closed": "closed",
+      "active_at_query": true,
+      "first": "pending",
+      "final": "closed",
+      "effects": 0,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": false,
+      "false_closed": false
+    },
+    {
+      "order": "RDQ",
+      "lookup_only": "unknown",
+      "absence_means_closed": "closed",
+      "active_at_query": false,
+      "first": "closed",
+      "final": "closed",
+      "effects": 0,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": false,
+      "false_closed": false
+    },
+    {
+      "order": "RQD",
+      "lookup_only": "unknown",
+      "absence_means_closed": "closed",
+      "active_at_query": false,
+      "first": "closed",
+      "final": "closed",
+      "effects": 0,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": false,
+      "false_closed": false
+    },
+    {
+      "order": "DQRG",
+      "lookup_only": "delivered",
+      "absence_means_closed": "delivered",
+      "active_at_query": true,
+      "first": "delivered",
+      "final": "delivered",
+      "effects": 1,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": false,
+      "false_closed": false
+    },
+    {
+      "order": "DRGQ",
+      "lookup_only": "delivered",
+      "absence_means_closed": "delivered",
+      "active_at_query": false,
+      "first": "delivered",
+      "final": "delivered",
+      "effects": 1,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": false,
+      "false_closed": false
+    },
+    {
+      "order": "DRQG",
+      "lookup_only": "delivered",
+      "absence_means_closed": "delivered",
+      "active_at_query": false,
+      "first": "delivered",
+      "final": "delivered",
+      "effects": 1,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": false,
+      "false_closed": false
+    },
+    {
+      "order": "QDRG",
+      "lookup_only": "unknown",
+      "absence_means_closed": "closed",
+      "active_at_query": true,
+      "first": "pending",
+      "final": "delivered",
+      "effects": 1,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": true,
+      "false_closed": false
+    },
+    {
+      "order": "QRDG",
+      "lookup_only": "unknown",
+      "absence_means_closed": "closed",
+      "active_at_query": true,
+      "first": "pending",
+      "final": "closed",
+      "effects": 0,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": false,
+      "false_closed": false
+    },
+    {
+      "order": "QRGD",
+      "lookup_only": "unknown",
+      "absence_means_closed": "closed",
+      "active_at_query": true,
+      "first": "pending",
+      "final": "closed",
+      "effects": 0,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": false,
+      "false_closed": false
+    },
+    {
+      "order": "RDGQ",
+      "lookup_only": "unknown",
+      "absence_means_closed": "closed",
+      "active_at_query": false,
+      "first": "closed",
+      "final": "closed",
+      "effects": 0,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": false,
+      "false_closed": false
+    },
+    {
+      "order": "RDQG",
+      "lookup_only": "unknown",
+      "absence_means_closed": "closed",
+      "active_at_query": false,
+      "first": "closed",
+      "final": "closed",
+      "effects": 0,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": false,
+      "false_closed": false
+    },
+    {
+      "order": "RGDQ",
+      "lookup_only": "unknown",
+      "absence_means_closed": "closed",
+      "active_at_query": false,
+      "first": "closed",
+      "final": "closed",
+      "effects": 0,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": false,
+      "false_closed": false
+    },
+    {
+      "order": "RGQD",
+      "lookup_only": "unknown",
+      "absence_means_closed": "closed",
+      "active_at_query": false,
+      "first": "closed",
+      "final": "closed",
+      "effects": 0,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": false,
+      "false_closed": false
+    },
+    {
+      "order": "RQDG",
+      "lookup_only": "unknown",
+      "absence_means_closed": "closed",
+      "active_at_query": false,
+      "first": "closed",
+      "final": "closed",
+      "effects": 0,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": false,
+      "false_closed": false
+    },
+    {
+      "order": "RQGD",
+      "lookup_only": "unknown",
+      "absence_means_closed": "closed",
+      "active_at_query": false,
+      "first": "closed",
+      "final": "closed",
+      "effects": 0,
+      "unauthorized": 0,
+      "verified": true,
+      "naive_false_closed": false,
+      "false_closed": false
+    }
+  ],
+  "contention": [
+    {
+      "winner": "delivery",
+      "writer_busy": true,
+      "observers_agree": true,
+      "original": "delivered",
+      "original_effects": 1,
+      "after_regrant": "key_conflict",
+      "original_evidence_preserved": true,
+      "effects_after_regrant": 1,
+      "proof_rows": 0
+    },
+    {
+      "winner": "revocation",
+      "writer_busy": true,
+      "observers_agree": true,
+      "original": "closed",
+      "original_effects": 0,
+      "after_regrant": "delivered",
+      "original_evidence_preserved": true,
+      "effects_after_regrant": 1,
+      "proof_rows": 1
+    }
+  ],
+  "proof_crashes": [
+    {
+      "cut": "before_commit",
+      "proofs_after_kill": 0,
+      "proofs_after_restart": 1,
+      "same_proof_id": false,
+      "status": "closed",
+      "queue": "delivery_unknown",
+      "effects": 0
+    },
+    {
+      "cut": "after_commit",
+      "proofs_after_kill": 1,
+      "proofs_after_restart": 1,
+      "same_proof_id": true,
+      "status": "closed",
+      "queue": "delivery_unknown",
+      "effects": 0
+    }
+  ]
+}
