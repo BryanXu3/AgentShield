@@ -4,6 +4,27 @@ A local authorization gateway for AI agents and MCP tools. It binds a tool call 
 
 [Replay a support ticket](https://bryanxu3.github.io/AgentShield/t104.html#lost-ack) · [中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
 
+## Can a revoked request use a fresh approval?
+
+The sender checks permission. An administrator revokes it and approves the same reply again before it reaches the inbox. A check for “active” now passes. The queued request still carries the old approval.
+
+[Reorder the events](https://bryanxu3.github.io/BryanXu3/?lang=en#commit) · [Experiment](research/commit_guard/) · [Recipient protocol](research/commit_guard/protocol.md) · [SQLite implementation](src/agentshield_lab/mainline/commit_guard.py)
+
+| Check before writing | Stale writes in 7 forbidden orders | Writes in 3 permitted orders |
+| --- | ---: | ---: |
+| Sender only | 7 | 3 |
+| Recipient preflight | 3 | 3 |
+| Active flag inside the write transaction | 3 | 3 |
+| Original issuance and message inside the transaction | **0** | **3** |
+
+The two middle checks fail on different orders. Only one failure overlaps. The [replay](research/commit_guard/results.json) also compares 18 worker terminations, including the interval between a durable write and its receipt. This opt-in receiver requires a cooperating local inbox that shares a SQLite database with the authority.
+
+```sh
+# Python 3.12, macOS or Linux, no additional packages
+python3 -I -S -B research/commit_guard/run.py --order PRGC
+python3 -I -S -B research/commit_guard/run.py --check
+```
+
 ## A reply arrived. Why is the ticket still open?
 
 A customer reports a duplicate charge. The agent may read the customer's region and service tier. The recipient stores the reply, but the acknowledgement never reaches the sender. Retrying immediately could send the same message twice.

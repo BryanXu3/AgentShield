@@ -15,11 +15,12 @@ test:
 	$(RUN) pytest -ra
 
 lint:
-	$(RUN) ruff check src scripts tests
-	$(RUN) ruff format --check src scripts tests
+	$(RUN) ruff check src scripts tests research/commit_guard
+	$(RUN) ruff format --check src scripts tests research/commit_guard
 	@set -e; for file in web/*.js; do node --check "$$file"; done
 
 verify-studies:
+	$(RUN) python -I -S -B research/commit_guard/run.py --check
 	$(RUN) pytest tests/test_learn_t104.py tests/test_reply_experiment.py
 	$(RUN) python scripts/verify_task_policy.py --check
 	$(RUN) python scripts/study_return_binding.py --check

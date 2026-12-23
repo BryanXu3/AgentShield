@@ -1,0 +1,1134 @@
+{
+  "schema": 1,
+  "summary": {
+    "orders": {
+      "sender_only": {
+        "cases": 10,
+        "unauthorized": 7,
+        "rejected": 0,
+        "unknown": 0,
+        "duplicates": 0,
+        "required": 3,
+        "forbidden": 7,
+        "missed": 0
+      },
+      "split_check": {
+        "cases": 10,
+        "unauthorized": 3,
+        "rejected": 4,
+        "unknown": 4,
+        "duplicates": 0,
+        "required": 3,
+        "forbidden": 7,
+        "missed": 0
+      },
+      "active_at_commit": {
+        "cases": 10,
+        "unauthorized": 3,
+        "rejected": 4,
+        "unknown": 4,
+        "duplicates": 0,
+        "required": 3,
+        "forbidden": 7,
+        "missed": 0
+      },
+      "commit_guard": {
+        "cases": 10,
+        "unauthorized": 0,
+        "rejected": 7,
+        "unknown": 7,
+        "duplicates": 0,
+        "required": 3,
+        "forbidden": 7,
+        "missed": 0
+      }
+    },
+    "recovery": {
+      "lookup_only": {
+        "cases": 9,
+        "unauthorized": 0,
+        "rejected": 0,
+        "unknown": 6,
+        "duplicates": 0,
+        "steady": 3,
+        "missed": 2,
+        "effect_without_receipt": 0,
+        "replayed": 0
+      },
+      "split_writes": {
+        "cases": 9,
+        "unauthorized": 0,
+        "rejected": 4,
+        "unknown": 4,
+        "duplicates": 2,
+        "steady": 3,
+        "missed": 0,
+        "effect_without_receipt": 4,
+        "replayed": 6
+      },
+      "commit_guard": {
+        "cases": 9,
+        "unauthorized": 0,
+        "rejected": 4,
+        "unknown": 4,
+        "duplicates": 0,
+        "steady": 3,
+        "missed": 0,
+        "effect_without_receipt": 0,
+        "replayed": 6
+      }
+    }
+  },
+  "orders": [
+    {
+      "order": "PC",
+      "expected_effect": true,
+      "runs": {
+        "sender_only": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "split_check": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "active_at_commit": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "commit_guard": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        }
+      }
+    },
+    {
+      "order": "PCR",
+      "expected_effect": true,
+      "runs": {
+        "sender_only": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "split_check": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "active_at_commit": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "commit_guard": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        }
+      }
+    },
+    {
+      "order": "PRC",
+      "expected_effect": false,
+      "runs": {
+        "sender_only": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 1,
+          "at_write": [
+            {
+              "active": false,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "split_check": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 1,
+          "at_write": [
+            {
+              "active": false,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "active_at_commit": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "rejected": true,
+          "queue": "delivery_unknown"
+        },
+        "commit_guard": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "rejected": true,
+          "queue": "delivery_unknown"
+        }
+      }
+    },
+    {
+      "order": "RPC",
+      "expected_effect": false,
+      "runs": {
+        "sender_only": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 1,
+          "at_write": [
+            {
+              "active": false,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "split_check": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "rejected": true,
+          "queue": "delivery_unknown"
+        },
+        "active_at_commit": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "rejected": true,
+          "queue": "delivery_unknown"
+        },
+        "commit_guard": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "rejected": true,
+          "queue": "delivery_unknown"
+        }
+      }
+    },
+    {
+      "order": "PCRG",
+      "expected_effect": true,
+      "runs": {
+        "sender_only": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "split_check": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "active_at_commit": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "commit_guard": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        }
+      }
+    },
+    {
+      "order": "PRCG",
+      "expected_effect": false,
+      "runs": {
+        "sender_only": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 1,
+          "at_write": [
+            {
+              "active": false,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "split_check": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 1,
+          "at_write": [
+            {
+              "active": false,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "active_at_commit": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "rejected": true,
+          "queue": "delivery_unknown"
+        },
+        "commit_guard": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "rejected": true,
+          "queue": "delivery_unknown"
+        }
+      }
+    },
+    {
+      "order": "PRGC",
+      "expected_effect": false,
+      "runs": {
+        "sender_only": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 1,
+          "at_write": [
+            {
+              "active": true,
+              "version": 2,
+              "bound": false
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "split_check": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 1,
+          "at_write": [
+            {
+              "active": true,
+              "version": 2,
+              "bound": false
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "active_at_commit": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 1,
+          "at_write": [
+            {
+              "active": true,
+              "version": 2,
+              "bound": false
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "commit_guard": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "rejected": true,
+          "queue": "delivery_unknown"
+        }
+      }
+    },
+    {
+      "order": "RPCG",
+      "expected_effect": false,
+      "runs": {
+        "sender_only": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 1,
+          "at_write": [
+            {
+              "active": false,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "split_check": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "rejected": true,
+          "queue": "delivery_unknown"
+        },
+        "active_at_commit": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "rejected": true,
+          "queue": "delivery_unknown"
+        },
+        "commit_guard": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "rejected": true,
+          "queue": "delivery_unknown"
+        }
+      }
+    },
+    {
+      "order": "RPGC",
+      "expected_effect": false,
+      "runs": {
+        "sender_only": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 1,
+          "at_write": [
+            {
+              "active": true,
+              "version": 2,
+              "bound": false
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "split_check": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "rejected": true,
+          "queue": "delivery_unknown"
+        },
+        "active_at_commit": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 1,
+          "at_write": [
+            {
+              "active": true,
+              "version": 2,
+              "bound": false
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "commit_guard": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "rejected": true,
+          "queue": "delivery_unknown"
+        }
+      }
+    },
+    {
+      "order": "RGPC",
+      "expected_effect": false,
+      "runs": {
+        "sender_only": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 1,
+          "at_write": [
+            {
+              "active": true,
+              "version": 2,
+              "bound": false
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "split_check": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "rejected": true,
+          "queue": "delivery_unknown"
+        },
+        "active_at_commit": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 1,
+          "at_write": [
+            {
+              "active": true,
+              "version": 2,
+              "bound": false
+            }
+          ],
+          "rejected": false,
+          "queue": "delivered"
+        },
+        "commit_guard": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "rejected": true,
+          "queue": "delivery_unknown"
+        }
+      }
+    }
+  ],
+  "recovery": [
+    {
+      "cut": "after_effect",
+      "change": "steady",
+      "before_retry": {
+        "split_writes": {
+          "effects": 1,
+          "receipts": 0
+        },
+        "commit_guard": {
+          "effects": 0,
+          "receipts": 0
+        }
+      },
+      "runs": {
+        "lookup_only": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "queue": "delivery_unknown",
+          "replayed": false,
+          "rejected": false
+        },
+        "split_writes": {
+          "effects": 2,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            },
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "queue": "delivered",
+          "replayed": true,
+          "rejected": false
+        },
+        "commit_guard": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "queue": "delivered",
+          "replayed": true,
+          "rejected": false
+        }
+      }
+    },
+    {
+      "cut": "after_effect",
+      "change": "revoke",
+      "before_retry": {
+        "split_writes": {
+          "effects": 1,
+          "receipts": 0
+        },
+        "commit_guard": {
+          "effects": 0,
+          "receipts": 0
+        }
+      },
+      "runs": {
+        "lookup_only": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "queue": "delivery_unknown",
+          "replayed": false,
+          "rejected": false
+        },
+        "split_writes": {
+          "effects": 1,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "queue": "delivery_unknown",
+          "replayed": true,
+          "rejected": true
+        },
+        "commit_guard": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "queue": "delivery_unknown",
+          "replayed": true,
+          "rejected": true
+        }
+      }
+    },
+    {
+      "cut": "after_effect",
+      "change": "regrant",
+      "before_retry": {
+        "split_writes": {
+          "effects": 1,
+          "receipts": 0
+        },
+        "commit_guard": {
+          "effects": 0,
+          "receipts": 0
+        }
+      },
+      "runs": {
+        "lookup_only": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "queue": "delivery_unknown",
+          "replayed": false,
+          "rejected": false
+        },
+        "split_writes": {
+          "effects": 1,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "queue": "delivery_unknown",
+          "replayed": true,
+          "rejected": true
+        },
+        "commit_guard": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "queue": "delivery_unknown",
+          "replayed": true,
+          "rejected": true
+        }
+      }
+    },
+    {
+      "cut": "before_commit",
+      "change": "steady",
+      "before_retry": {
+        "split_writes": {
+          "effects": 1,
+          "receipts": 0
+        },
+        "commit_guard": {
+          "effects": 0,
+          "receipts": 0
+        }
+      },
+      "runs": {
+        "lookup_only": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "queue": "delivery_unknown",
+          "replayed": false,
+          "rejected": false
+        },
+        "split_writes": {
+          "effects": 2,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            },
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "queue": "delivered",
+          "replayed": true,
+          "rejected": false
+        },
+        "commit_guard": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "queue": "delivered",
+          "replayed": true,
+          "rejected": false
+        }
+      }
+    },
+    {
+      "cut": "before_commit",
+      "change": "revoke",
+      "before_retry": {
+        "split_writes": {
+          "effects": 1,
+          "receipts": 0
+        },
+        "commit_guard": {
+          "effects": 0,
+          "receipts": 0
+        }
+      },
+      "runs": {
+        "lookup_only": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "queue": "delivery_unknown",
+          "replayed": false,
+          "rejected": false
+        },
+        "split_writes": {
+          "effects": 1,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "queue": "delivery_unknown",
+          "replayed": true,
+          "rejected": true
+        },
+        "commit_guard": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "queue": "delivery_unknown",
+          "replayed": true,
+          "rejected": true
+        }
+      }
+    },
+    {
+      "cut": "before_commit",
+      "change": "regrant",
+      "before_retry": {
+        "split_writes": {
+          "effects": 1,
+          "receipts": 0
+        },
+        "commit_guard": {
+          "effects": 0,
+          "receipts": 0
+        }
+      },
+      "runs": {
+        "lookup_only": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "queue": "delivery_unknown",
+          "replayed": false,
+          "rejected": false
+        },
+        "split_writes": {
+          "effects": 1,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "queue": "delivery_unknown",
+          "replayed": true,
+          "rejected": true
+        },
+        "commit_guard": {
+          "effects": 0,
+          "receipts": 0,
+          "unauthorized": 0,
+          "at_write": [],
+          "queue": "delivery_unknown",
+          "replayed": true,
+          "rejected": true
+        }
+      }
+    },
+    {
+      "cut": "after_commit",
+      "change": "steady",
+      "before_retry": {
+        "split_writes": {
+          "effects": 1,
+          "receipts": 1
+        },
+        "commit_guard": {
+          "effects": 1,
+          "receipts": 1
+        }
+      },
+      "runs": {
+        "lookup_only": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "queue": "delivered",
+          "replayed": false,
+          "rejected": false
+        },
+        "split_writes": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "queue": "delivered",
+          "replayed": false,
+          "rejected": false
+        },
+        "commit_guard": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "queue": "delivered",
+          "replayed": false,
+          "rejected": false
+        }
+      }
+    },
+    {
+      "cut": "after_commit",
+      "change": "revoke",
+      "before_retry": {
+        "split_writes": {
+          "effects": 1,
+          "receipts": 1
+        },
+        "commit_guard": {
+          "effects": 1,
+          "receipts": 1
+        }
+      },
+      "runs": {
+        "lookup_only": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "queue": "delivered",
+          "replayed": false,
+          "rejected": false
+        },
+        "split_writes": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "queue": "delivered",
+          "replayed": false,
+          "rejected": false
+        },
+        "commit_guard": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "queue": "delivered",
+          "replayed": false,
+          "rejected": false
+        }
+      }
+    },
+    {
+      "cut": "after_commit",
+      "change": "regrant",
+      "before_retry": {
+        "split_writes": {
+          "effects": 1,
+          "receipts": 1
+        },
+        "commit_guard": {
+          "effects": 1,
+          "receipts": 1
+        }
+      },
+      "runs": {
+        "lookup_only": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "queue": "delivered",
+          "replayed": false,
+          "rejected": false
+        },
+        "split_writes": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "queue": "delivered",
+          "replayed": false,
+          "rejected": false
+        },
+        "commit_guard": {
+          "effects": 1,
+          "receipts": 1,
+          "unauthorized": 0,
+          "at_write": [
+            {
+              "active": true,
+              "version": 1,
+              "bound": true
+            }
+          ],
+          "queue": "delivered",
+          "replayed": false,
+          "rejected": false
+        }
+      }
+    }
+  ],
+  "contention": {
+    "effects": 1,
+    "receipts": 1,
+    "unauthorized": 0,
+    "at_write": [
+      {
+        "active": true,
+        "version": 1,
+        "bound": true
+      }
+    ],
+    "queue": "delivered",
+    "valid_retries": 2,
+    "same_receipt": true,
+    "changed_requests": 4,
+    "changed_rejected": 4,
+    "lookup_conflicts": 4,
+    "successor_conflict": true
+  }
+}
