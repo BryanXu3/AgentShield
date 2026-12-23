@@ -14,7 +14,7 @@ AgentShield 是一个在本机运行的 Agent 工具授权网关。它把读取�
 PYTHONPATH=src python3 -S scripts/learn_t104.py
 ```
 
-克隆仓库后，也可以直接用浏览器打开本机的 [web/index.html](web/index.html) 查看离线快照。选择 [确认丢失](web/t104.html#lost-ack)，可分别核对队列、接收端和工单。接收端已有回执时，发送方可以对账，工单状态仍需单独同步。
+克隆仓库后，也可以直接用浏览器打开本机的 `web/index.html` 查看离线快照。选择 [确认丢失](https://bryanxu3.github.io/AgentShield/t104.html#lost-ack)，可分别核对队列、接收端和工单。接收端已有回执时，发送方可以对账，工单状态仍需单独同步。
 
 完整控制台需要 macOS 或 Linux、Python 3.12 和 uv。
 
@@ -29,11 +29,11 @@ uv run --locked python scripts/control_plane.py --demo
 
 | 检查点 | 实现与验证 |
 | --- | --- |
-| 委托范围 | [按资源编译字段与用途](src/agentshield_lab/platform/delegation.py)，[比较字段并集与逐资源授权](web/policy-lab.html#case/37) |
-| 工具返回 | [MCP 网关](src/agentshield_lab/platform/api.py) 暴露 `governed_read`。[逐次绑定](src/agentshield_lab/platform/invocation.py) 将请求与返回对象关联并记录首次消费，[合成对照](web/return-binding.html#swap) 覆盖错换、重复和并发 |
-| 事件与证据 | [事件关联](src/agentshield_lab/platform/telemetry.py) 按事件发生时间计算，案件保留当时引用的来源版本。[调整送达顺序](web/arrival.html#ABEDC-14) 可观察同一次外连如何关联多张案件 |
+| 委托范围 | [按资源编译字段与用途](src/agentshield_lab/platform/delegation.py)，[比较字段并集与逐资源授权](https://bryanxu3.github.io/AgentShield/policy-lab.html#case/37) |
+| 工具返回 | [MCP 网关](src/agentshield_lab/platform/api.py) 暴露 `governed_read`。[逐次绑定](src/agentshield_lab/platform/invocation.py) 将请求与返回对象关联并记录首次消费，[合成对照](https://bryanxu3.github.io/AgentShield/return-binding.html#swap) 覆盖错换、重复和并发 |
+| 事件与证据 | [事件关联](src/agentshield_lab/platform/telemetry.py) 按事件发生时间计算，案件保留当时引用的来源版本。[调整送达顺序](https://bryanxu3.github.io/AgentShield/arrival.html#ABEDC-14) 可观察同一次外连如何关联多张案件 |
 | 审批与执行 | [LangGraph 工作流](src/agentshield_lab/platform/workflows.py) 在审批处暂停。[控制面](src/agentshield_lab/platform/control.py) 核对当前身份、证据和接收方，在同一 SQLite 事务中记录处置与回执 |
-| 业务回复 | [事实核验](src/agentshield_lab/mainline/verified_reply.py) 将结构化提议与已读字段和登记政策比较。[配对实验](web/verification.html#wrong-region) 通过本地接收端检查实际送达内容 |
+| 业务回复 | [事实核验](src/agentshield_lab/mainline/verified_reply.py) 将结构化提议与已读字段和登记政策比较。[配对实验](https://bryanxu3.github.io/AgentShield/verification.html#wrong-region) 通过本地接收端检查实际送达内容 |
 
 ## 测试
 

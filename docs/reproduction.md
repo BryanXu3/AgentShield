@@ -9,7 +9,7 @@ PYTHONPATH=src python3 -S scripts/learn_t104.py
 PYTHONPATH=src python3 -S scripts/learn_t104.py --scenario lost-ack --json
 ```
 
-`-S` 让 Python 跳过第三方库目录。命令使用新建的临时 SQLite 文件，结束后清理。直接打开 [T-104](../web/t104.html) 可查看同一套实验的离线快照。完整运行会按检查点逐项与正常路径比较，单独选取一种条件时只返回该条件的记录。
+`-S` 让 Python 跳过第三方库目录。命令使用新建的临时 SQLite 文件，结束后清理。直接打开 [T-104](https://bryanxu3.github.io/AgentShield/t104.html) 可查看同一套实验的离线快照。完整运行会按检查点逐项与正常路径比较，单独选取一种条件时只返回该条件的记录。
 
 | 条件 | 首次分歧 | 从记录中核对 |
 | --- | --- | --- |
