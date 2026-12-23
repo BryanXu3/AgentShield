@@ -1,0 +1,112 @@
+#receipt-recovery {
+  margin-top: 22px;
+  scroll-margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: white;
+  padding: 0 clamp(16px, 2vw, 28px);
+  font: 14px/1.7 system-ui, -apple-system, "PingFang SC", sans-serif;
+}
+#rr-panel > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 21px;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 19px 0;
+  cursor: pointer;
+  list-style: none;
+}
+#rr-panel > summary::-webkit-details-marker { display: none; }
+.rr-title { display: grid; gap: 3px; }
+.rr-title strong { font-size: clamp(18px, 2vw, 22px); line-height: 1.45; letter-spacing: -.02em; text-wrap: balance; }
+.rr-title small { font-size: 12px; font-weight: 660; color: var(--accent); }
+#rr-numbers, #rr-counts, .rr-method p, .rr-content > p { color: var(--muted); }
+.rr-arrow {
+  width: 10px;
+  height: 10px;
+  border: solid var(--accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin: -4px 0 0 3px;
+}
+#rr-panel[open] .rr-arrow { transform: rotate(225deg); margin-top: 4px; }
+.rr-content { padding-bottom: 22px; }
+.rr-content > p a { border-bottom: 1px solid var(--accent); margin-inline: 3px; }
+.rr-control, #rr-picks { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rr-control { margin: 17px 0 15px; padding-top: 19px; border-top: 1px solid var(--line); gap: 12px; }
+.rr-control label { font-weight: 620; }
+#rr-case, #rr-picks button {
+  border: 1px solid #c9d6d6;
+  background: white;
+  min-width: 0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  min-height: 38px;
+}
+#rr-case { max-width: 100%; width: 228px; font-size: 14px; }
+#rr-picks { margin-left: auto; }
+#rr-picks button[aria-pressed="true"] {
+  background: var(--mint);
+  color: var(--accent);
+  border-color: #8fbcb4;
+  font-weight: 640;
+}
+#rr-picks button:hover { border-color: var(--accent); }
+#rr-change { margin-bottom: 18px; font-size: 15px; }
+#rr-path { display: flex; gap: 8px; padding: 0; list-style: none; margin-bottom: 18px; }
+#rr-path li { position: relative; display: grid; flex: 1; min-width: 0; gap: 3px; }
+#rr-path li:not(:last-child)::after {
+  position: absolute;
+  content: "";
+  height: 1px;
+  background: #bed3ce;
+  top: 10px;
+  left: 16px;
+  right: 0;
+}
+#rr-path li::before {
+  width: 7px;
+  height: 7px;
+  margin: 5px 0 6px 2px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  content: "";
+}
+#rr-path .rr-paused::before { border-color: var(--warn); }
+#rr-path li:last-child::before { background: var(--accent); }
+#rr-path strong { font-size: 16px; line-height: 1.55; }
+#rr-path :is(small, span) { font-size: 13px; color: var(--muted); }
+#rr-path .rr-paused small { color: var(--warn); }
+#rr-finding {
+  display: flex;
+  align-items: baseline;
+  gap: 7px 14px;
+  background: var(--mint);
+  border-left: 3px solid var(--accent);
+  padding: 12px 16px;
+}
+#rr-finding strong { flex: none; color: var(--accent); }
+#rr-finding[data-outcome="manual"] { border-color: var(--warn); background: var(--warm); }
+#rr-finding[data-outcome="manual"] strong { color: var(--warn); }
+#rr-counts { margin-top: 11px; font-size: 13px; }
+.rr-method { margin-top: 17px; border-top: 1px solid var(--line); padding-top: 14px; }
+.rr-method summary { color: var(--accent); cursor: pointer; font-weight: 600; }
+.rr-method p { margin-top: 9px; }
+#rr-command { display: block; padding: 10px; background: var(--subtle); margin-top: 9px; }
+@media (max-width: 980px) {
+  #rr-picks { margin-left: 0; }
+}
+@media (max-width: 790px) {
+  #rr-panel > summary { grid-template-columns: minmax(0, 1fr) 16px; gap: 7px 10px; }
+  #rr-numbers { grid-row: 2; grid-column: 1 / -1; font-size: 13px; }
+  #rr-path { flex-direction: column; gap: 14px; }
+  #rr-path li { grid-template-columns: 14px minmax(0, 1fr); gap: 1px 12px; }
+  #rr-path li:not(:last-child)::after { height: auto; width: 1px; left: 7px; top: 19px; bottom: -16px; }
+  #rr-path li :is(small, strong, span) { grid-column: 2; }
+  #rr-path li::before { grid-column: 1; grid-row: 1; }
+  #rr-finding { display: grid; padding: 12px; }
+  #rr-case { flex: 1; min-height: 44px; }
+  #rr-picks { flex-basis: 100%; gap: 6px; }
+  #rr-picks button { padding-inline: 10px; min-height: 42px; }
+}

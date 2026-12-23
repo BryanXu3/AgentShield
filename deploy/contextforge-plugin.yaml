@@ -1,0 +1,16 @@
+# cpex 0.1.4 / ContextForge 1.1.0 adapter. Load the installed AgentShield package
+# in the gateway environment, and route governed_read to the authenticated /mcp/.
+# Caller supplies X-AgentShield-Delegation; do not use a broad shared backend token.
+# Preserve the plugin's Authorization and X-AgentShield-Invocation on the governed_read
+# request. Keep both out of logs. The control plane must validate per-call bindings.
+plugins:
+  - name: AgentShieldDataBoundary
+    kind: agentshield_lab.platform.contextforge.AgentShieldPlugin
+    hooks: [tool_pre_invoke, tool_post_invoke]
+    # write_headers includes read access. Forward only the modified HTTP headers.
+    capabilities: [write_headers]
+    mode: sequential
+    on_error: fail
+    priority: 10
+    config:
+      control_url: http://127.0.0.1:8770

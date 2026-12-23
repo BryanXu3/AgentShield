@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="智御 — 本地 Agent 与 MCP 授权控制台" />
+    <title>AgentShield · 授权控制台</title>
+    <link rel="icon" type="image/svg+xml" href="assets/zhiyu-favicon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="platform.css" />
+    <link rel="stylesheet" href="platform-tasks.css" />
+    <link rel="stylesheet" href="platform-overview.css" />
+    <link rel="stylesheet" href="platform-audit.css" />
+    <link rel="stylesheet" href="platform-policy.css" />
+    <link rel="stylesheet" href="platform-sources.css" />
+    <link rel="stylesheet" href="platform-subjects.css" />
+    <link rel="stylesheet" href="platform-egress.css" />
+    <script src="verification-data.js" defer></script>
+    <script src="platform-tasks.js" defer></script>
+    <script src="platform-overview.js" defer></script>
+    <script src="platform-audit.js" defer></script>
+    <script src="platform-policy.js" defer></script>
+    <script src="platform-sources.js" defer></script>
+    <script src="platform-subjects.js" defer></script>
+    <script src="platform-egress.js" defer></script>
+    <script src="platform.js" defer></script>
+
+  </head>
+  <body>
+    <main class="offline-index">
+      <h1>AgentShield</h1>
+      <p>以下实验读取本地合成快照，无需启动服务。</p>
+      <nav aria-label="本地实验">
+        <a href="t104.html#normal">T-104 工单与回执</a>
+        <a href="policy-lab.html#case/37">逐资源字段授权</a>
+        <a href="return-binding.html#swap">工具返回核验</a>
+        <a href="arrival.html#ABEDC-14">事件送达顺序</a>
+        <a href="verification.html#wrong-region">回复事实核验</a>
+        <a href="verification.html#receipt-recovery">回执恢复</a>
+      </nav>
+      <p>要使用控制台，请在仓库根目录启动本地服务。</p>
+      <code>uv run --locked python scripts/control_plane.py --demo</code>
+      <a href="http://127.0.0.1:8770/#platform">打开本机控制台 ↗</a>
+    </main>
+  </body>
+</html>
