@@ -1,84 +1,83 @@
 # AgentShield
 
-A local authorization gateway for AI agents and MCP tools. It binds a tool call to the user, task, resource and permitted fields, then checks the returned object and any later delivery.
+AgentShield is a local authorization gateway for AI agents and Model Context Protocol (MCP) tools. It checks which fields an agent can read for a task, validates the tool’s response and rechecks permission before sending a queued reply.
 
-[Replay a support ticket](https://bryanxu3.github.io/AgentShield/t104.html#lost-ack) · [中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
+[Replay a blocked read (中文)](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
 
-## Can a revoked request use a fresh approval?
+## What happens if the agent asks for an email address?
 
-The sender checks permission. An administrator revokes it and approves the same reply again before it reaches the inbox. A check for “active” now passes. The queued request still carries the old approval.
+A support agent investigating a duplicate charge on ticket **T-104** needs the customer’s service tier and region. The [grant](src/agentshield_lab/mainline/contracts.py) ties those permissions to a user, agent, task and session. The agent calls `query_customer` with these arguments.
 
-[Reorder the events](https://bryanxu3.github.io/BryanXu3/?lang=en#commit) · [Experiment](research/commit_guard/) · [Recipient protocol](research/commit_guard/protocol.md) · [SQLite implementation](src/agentshield_lab/mainline/commit_guard.py)
-
-| Check before writing | Stale writes in 7 forbidden orders | Writes in 3 permitted orders |
-| --- | ---: | ---: |
-| Sender only | 7 | 3 |
-| Recipient preflight | 3 | 3 |
-| Active flag inside the write transaction | 3 | 3 |
-| Original issuance and message inside the transaction | **0** | **3** |
-
-The two middle checks fail on different orders. Only one failure overlaps. The [replay](research/commit_guard/results.json) also compares 18 worker terminations, including the interval between a durable write and its receipt. This opt-in receiver requires a cooperating local inbox that shares a SQLite database with the authority.
-
-```sh
-# Python 3.12, macOS or Linux, no additional packages
-python3 -I -S -B research/commit_guard/run.py --order PRGC
-python3 -I -S -B research/commit_guard/run.py --check
+```json
+{"customer_ref": "C-0000001", "fields": ["segment", "region"], "purpose": "support"}
 ```
 
-## Does an empty receipt mean the message will never arrive?
+| Scenario | Decision code | Record read? | Context objects |
+| --- | --- | :---: | :---: |
+| [Original request](https://bryanxu3.github.io/AgentShield/t104.html#normal) | `projection_accepted` | Yes | 1 |
+| [Add `email`](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) | `field_out_of_scope` | No | 0 |
+| [Wrong ID returned](https://bryanxu3.github.io/AgentShield/t104.html#misbound) | `tool_return_binding_mismatch` | Yes | 0 |
 
-Query an empty inbox and then deliver a delayed message. **Three of 20 event orders** contradict a decision to close on an empty lookup. An optional [recipient protocol](research/receipt_closure/) registers the original request before delivery. It keeps six first queries pending and makes no false closure in these orders.
+Adding `email` makes the [policy](src/agentshield_lab/mainline/contracts.py) reject the entire call (`backend_read=false`). A wrong customer ID is caught [after the read](src/agentshield_lab/mainline/pep.py) (`backend_read=true`). Both paths leave the agent’s context and the reply queue empty.
 
-In a separate rerun of nine interrupted deliveries, the recipient recovered five positive receipts and established that four original requests could no longer commit. The sender still records four unknowns. This requires a trusted SQLite recipient with a permanent grant history and prior registration.
+### Run the five ticket scenarios
 
-[Try the delayed write](https://bryanxu3.github.io/BryanXu3/?lang=en&query=QD#commit) · [Source](src/agentshield_lab/mainline/receipt_closure.py) · [Crash and race evidence](research/receipt_closure/results.json)
-
-```sh
-python3 -I -S -B research/receipt_closure/run.py --order QD
-```
-
-## A reply arrived. Why is the ticket still open?
-
-A customer reports a duplicate charge. The agent may read the customer's region and service tier. The recipient stores the reply, but the acknowledgement never reaches the sender. Retrying immediately could send the same message twice.
-
-[![The T-104 replay compares a lost acknowledgement with a successful delivery.](docs/images/t104.png)](https://bryanxu3.github.io/AgentShield/t104.html#lost-ack)
-
-Run the [five paths](scripts/learn_t104.py) against temporary SQLite databases. This example needs only Python 3.12 and the standard library.
+Use Python 3.12 on macOS or Linux. The [script](scripts/learn_t104.py) calls the policy layer directly with synthetic records and temporary SQLite databases. It needs only the standard library.
 
 ```sh
-PYTHONPATH=src python3 -S scripts/learn_t104.py
+git clone https://github.com/BryanXu3/AgentShield.git
+cd AgentShield
+PYTHONPATH=src python3.12 -BS scripts/learn_t104.py
+PYTHONPATH=src python3.12 -BS scripts/learn_t104.py --scenario extra-field --json
 ```
 
-| Change to ticket T-104 | First observable difference |
-| --- | --- |
-| [Baseline](https://bryanxu3.github.io/AgentShield/t104.html#normal) | One delivery, a receipt and a replied ticket |
-| [Ask for email](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) | Authorization stops the call before a customer read |
-| [Return the wrong customer](https://bryanxu3.github.io/AgentShield/t104.html#misbound) | The read occurs, but the result never enters agent context |
-| [Revoke after queue pickup](https://bryanxu3.github.io/AgentShield/t104.html#revoked) | The worker rechecks authorization and sends nothing |
-| [Lose the acknowledgement](https://bryanxu3.github.io/AgentShield/t104.html#lost-ack) | Reconciliation finds the original receipt. The ticket still needs a separate update |
+The replay and terminal summary are in Chinese. Use `--json` for English field names and reason codes. The [regression tests](tests/test_learn_t104.py) compare all five runs with the [saved browser trace](web/t104-data.js).
 
-## Follow the checks
+## Test the MCP gateway
 
-- **Delegation.** [Per-resource field grants](src/agentshield_lab/platform/delegation.py) keep a field allowed on one resource from carrying over to the next. [Compare policies](https://bryanxu3.github.io/AgentShield/policy-lab.html#case/37).
-- **Tool results.** The [MCP gateway](src/agentshield_lab/platform/api.py) exposes `governed_read`. A [per-invocation record](src/agentshield_lab/platform/invocation.py) ties the response to its request and records consumption. [Replay a mix-up](https://bryanxu3.github.io/AgentShield/return-binding.html#swap).
-- **Approvals.** A [LangGraph workflow](src/agentshield_lab/platform/workflows.py) pauses for review. The [control plane](src/agentshield_lab/platform/control.py) checks current authority and evidence before execution.
+The [MCP server](src/agentshield_lab/platform/api.py) exposes `governed_read` at `/mcp/`. The [integration test](tests/test_platform_integrations.py) starts a local HTTP server and calls it with a standard MCP client. A request without credentials gets HTTP 401. With a delegated token, a read of the same two fields returns `{"segment":"plus","region":"west"}` in `object.content`.
 
-## Run the console
-
-Use Python 3.12 and [uv](https://docs.astral.sh/uv/) on macOS or Linux.
+Install [uv](https://docs.astral.sh/uv/) and run from the repository root.
 
 ```sh
 uv sync --locked --python 3.12
+uv run --locked pytest tests/test_platform_integrations.py
+```
+
+- **Which resource owns the field?** Set an explicit [task scope](src/agentshield_lab/platform/delegation.py) to allow titles from A and full text from B. The gateway denies full text from A. Older clients that omit `scope` get broader grants. [Compare the two policies](https://bryanxu3.github.io/AgentShield/policy-lab.html#case/37).
+- **Which call produced the result?** Two reads can return identical content. A direct integrity check accepts a valid object from either read. The [ContextForge adapter](src/agentshield_lab/platform/contextforge.py) adds a [per-call identifier](src/agentshield_lab/platform/invocation.py) so the gateway can reject a swapped or repeated result. [Replay the swap](https://bryanxu3.github.io/AgentShield/return-binding.html#swap).
+
+## What if permission changes while a reply is queued?
+
+The last two T-104 runs follow the [outbox](src/agentshield_lab/mainline/durable_outbox.py) after a successful read.
+
+- [Revoke after enqueue](https://bryanxu3.github.io/AgentShield/t104.html#revoked). The worker picks up the reply, rechecks the grant and cancels delivery before contacting the recipient.
+- [Lose the acknowledgement](https://bryanxu3.github.io/AgentShield/t104.html#lost-ack). The recipient stores the reply, but the sender times out. The queue blocks a second send. Reopening SQLite and finding the original receipt changes the queue from `delivery_unknown` to `delivered`. The ticket stays `open` until a separate update.
+
+[![T-104 compares a lost acknowledgement with normal delivery. Both send once, but only the normal path updates the ticket.](docs/images/t104.png)](https://bryanxu3.github.io/AgentShield/t104.html#lost-ack)
+
+## Try the approval console
+
+```sh
 uv run --locked python scripts/control_plane.py --demo
 ```
 
-Open the [local console](http://127.0.0.1:8770/#platform). Switch between requester and reviewer to approve a synthetic report, execute it, then retrieve the same receipt. The local demo allows role switching without a login. Keep it on loopback and use synthetic inputs only.
+The [approval workflow](src/agentshield_lab/platform/workflows.py) uses a separate sample report. Open the [local console](http://127.0.0.1:8770/#platform), switch to the reviewer (复核人) and approve the report under 审批与处置. Switch back to the requester (申请人), execute the report (复核后执行) and retrieve the receipt (查询原回执). Both actions should return the same receipt ID.
+
+**Keep the demo on loopback.** Anyone with access to the demo port can switch roles without signing in. Use synthetic data only. The demo makes no model calls, sends no external messages and issues no refunds.
+
+## Optional recipient experiments
+
+These experiments require a cooperating recipient that stores grants, inbox entries and receipts in the same SQLite database. They run separately from the console and the five ticket scenarios.
+
+- [**Revocation and reissue**](research/commit_guard/). Checking only the active flag allowed 3 stale writes in 7 forbidden event orders. Checking the original grant and message in the write transaction blocked all 7 and preserved all 3 permitted deliveries.
+- [**Missing receipts**](research/receipt_closure/). In 3 of 20 event orders, a message arrived after an empty lookup. With advance registration the recipient kept 6 queries pending and made no premature closures. In 9 separate crash scenarios, it confirmed 5 deliveries and ruled out 4. The sender still showed those 4 as unknown.
 
 ```sh
-make verify-studies
-uv run --locked pytest -q
+python3.12 -I -S -B research/commit_guard/run.py --order PRGC
+python3.12 -I -S -B research/receipt_closure/run.py --order QD
 ```
 
-The browser replay shows saved traces. Local tests exercise the gateway and an instrumented recipient. No live refunds, external deliveries or model credentials are required. The saved Rego comparison can be [rerun with OPA](docs/reproduction.md).
+Run `make verify-studies` to compare fresh results with the saved evidence, including controlled interruptions of local test workers. Run `uv run --locked pytest -ra` for the full test suite. The results cover the listed event orders and local storage model. They give no guarantee of exactly-once delivery to external services.
 
 [MIT license](LICENSE)

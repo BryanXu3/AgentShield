@@ -91,4 +91,4 @@ discusses how a service recognizes repeated intent. Here the same message key
 can recover its completed receipt only when tenant, original issuance and
 message all match. A later grant does not establish that match.
 
-[Explore the schedules](https://bryanxu3.github.io/BryanXu3/?lang=en#commit) · [中文交互实验](https://bryanxu3.github.io/BryanXu3/?lang=zh#commit)
+[Run a single event order](run.py) · [Inspect all ten recorded orders](results.json)
