@@ -394,3 +394,65 @@ dialog a{font-size:14px;display:block;margin-top:18px}
   .lease-choices button{padding:8px 7px}
   .lease-pair button{gap:4px;padding:10px}
 }
+
+/* Switch between a live supervisor and a fresh application. */
+.recovery-nav{display:inline-flex;justify-self:start;gap:3px;border-radius:10px;padding:3px;background:#e9edf4;font-size:13px}
+.recovery-nav a{color:var(--sub);border-radius:8px;padding:5px 18px;font-weight:540}
+.recovery-nav a[aria-current]{background:#fff;box-shadow:0 1px 4px #1b253814;color:var(--ink);font-weight:620}
+.recovery-nav a:hover{color:var(--primary);text-decoration:none}
+.restart-rail{display:grid;gap:4px;margin-top:16px}
+.restart-rail button{position:relative;display:grid;grid-template-columns:28px 1fr 1.5fr 18px;align-items:center;gap:13px;padding:9px 14px;text-align:left;border-radius:10px;border:1px solid transparent}
+.restart-rail button i{position:relative;display:grid;place-items:center;background:#f2f5f9;border:1px solid #dde3ed;color:var(--sub);font:550 12px/1.25 ui-monospace,monospace;width:28px;height:28px;border-radius:9px}
+.restart-rail button+button i:before{content:"";position:absolute;height:21px;top:-23px;border-left:1px solid #dce2eb}
+.restart-rail b{font-size:14px;font-weight:570}
+.restart-rail button span{font-size:13px;color:var(--sub)}
+.restart-rail button svg{color:#788497}
+.restart-rail button:hover{background:#f7f9fc}
+.restart-rail button[aria-pressed=true]{color:var(--primary);background:var(--pale);border-color:#d5def5}
+.restart-rail button[aria-pressed=true] i{background:var(--primary);border-color:var(--primary);color:white}
+.restart-rail button[aria-pressed=true] span,.restart-rail button[aria-pressed=true] svg{color:var(--primary)}
+.restart-choices{grid-template-columns:1.1fr 1.1fr .72fr}
+.restart-compare{margin-top:18px;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--primary);font-weight:570}
+.restart-compare:hover{text-decoration:underline;text-underline-offset:4px}
+.restart-detail .lease-facts>div{grid-template-columns:.8fr 1fr 1.16fr}
+.restart-detail .metrics dd{font-size:15px}
+@media(max-width:640px) {
+  .restart-rail{gap:3px;margin-top:12px}
+  .restart-rail button{grid-template-columns:24px 1fr 1.65fr 14px;padding:8px;gap:8px}
+  .restart-rail button i{width:24px;height:24px}
+  .restart-rail button+button i:before{height:19px;top:-21px}
+  .restart-rail b{font-size:13px}
+  .restart-rail button span{font-size:12px}
+  .restart-rail button svg{width:14px}
+  .restart-detail .metrics>div+div{padding-left:8px}
+  .restart-detail .lease-facts>div{font-size:12px;gap:4px}
+}
+@media(max-width:365px) {
+  .restart-rail button{padding-inline:4px;gap:6px}
+  .restart-detail .metrics{gap:4px}
+}
+
+
+/* Client observations stay separate from receipt evidence. */
+.stdio-choices .lease-choices{display:grid;grid-template-columns:1fr;gap:16px;margin-block:20px}
+.stdio-choices .lease-choices>div{display:block}
+.stdio-choices h3{margin-bottom:8px}
+.stdio-choices>p,.stdio-return>p{border-top:1px solid var(--line);padding-top:14px;font-size:13px}
+.stdio-detail .metrics dd{font-size:16px}
+.stdio-detail .lease-facts>div{grid-template-columns:.8fr 1fr 1fr}
+.stdio-flow{margin:19px 0;display:flex;flex-wrap:wrap;gap:9px}
+.stdio-flow>div{flex:1 1 155px;min-width:0;background:#f5f7fb;border-radius:11px;padding:15px;display:flex;flex-direction:column;gap:4px}
+.stdio-flow>div.selected{background:var(--pale);color:var(--primary)}
+.stdio-flow b{font-size:15px;font-weight:600}
+.stdio-flow small,.stdio-flow code{color:var(--sub);font-size:12px}
+.stdio-flow code{font-size:11.5px;overflow-wrap:anywhere}
+@media(max-width:640px){
+  .stdio-choices .lease-choices{gap:13px}
+  .stdio-flow{display:grid;grid-template-columns:1fr}
+  .stdio-flow>div{display:grid;grid-template-columns:1fr 1.4fr;gap:3px;padding:11px 13px}
+  .stdio-flow b{font-size:13px;text-align:right}
+  .stdio-flow code{grid-column:1/3}
+  .stdio-detail .lease-facts>div{font-size:12px;padding-inline:4px;gap:4px}
+  .recovery-nav a{padding-inline:12px}
+}
+@media(max-width:365px){.recovery-nav a{padding-inline:9px;font-size:12px}}

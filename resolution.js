@@ -345,12 +345,208 @@
     $('#command').textContent=command('ticket_delivery/recovery','--case '+key);
   }
 
+  // A fresh application must establish which issuance a surviving receipt covers.
+  const restartStages={
+    before_save:['保存前','只有空的批准档案','原批准还没写入','批准已经签发，但新进程没有独立副本。保持待许可，由原业务方核对。'],
+    during_save:['保存中','写入尚未提交','写入中断，不能采用','保留的日志表明写入可能未完成。核验进程拒绝打开这份档案，不尝试回滚或补写。'],
+    after_save:['已保存','收件端尚未登记','原批准在，收件端尚未登记','批准已经留存，收件端还没有原操作记录。先确认授权是否仍有效，不自动完成登记。'],
+    after_enroll:['已登记','队列尚未绑定','两边还没绑定','收件端已经登记操作，队列还在等许可。不能仅凭登记替队列建立绑定。'],
+    after_bind:['已绑定','尚无人认领','没有过期认领可接手','此时回复正在排队，尚未被进程认领。新进程只核验已发生的尝试，不替它发起首次发送。'],
+    after_claim:['已认领','收件端尚未提交','没有回执，仍可能迟到','租约到期，原处理权结束。收件端没有原回执，原请求仍可能到达。保留待确认，避免重复发送。'],
+    after_commit:['已收件','确认未返回','用原回执确认送达','新进程核对留存的批准、队列绑定与收件回执。三者指向同一次签发，租约到期后可以更新队列。']
+  };
+  const restartChecks={
+    active:['租约仍有效','原进程仍有处理权','收件端已经写入。租约尚未到期，新进程不能接手，也不提前核验回执。'],
+    source_expired:['读取权限到期','可以核对旧回执，不能再查客户','原回复已提交。新进程只核验这次投递的历史证据。用过期授权再次请求读取，策略层拒绝了请求。'],
+    superseded:['新授权已发送','新授权的回执不属于原操作','管理员已终止原操作，并留下未送达证明。相同请求键下的新授权实际送达了一次，原消息仍应判为未送达。'],
+    lost:['档案丢失','找到收件记录，缺少原批准','队列和收件记录仍在。独立留存的批准文件丢失，新进程无法核对当时批准的内容，队列保持原样。'],
+    unsafe:['文件权限过宽','文件存在，访问权限不符合要求','批准文件含有明文。权限检查未通过，恢复流程在读取批准内容之前停止。'],
+    mismatch:['另一次签发','相同正文和请求键，签发记录不同','留存的批准对应原操作。换入的队列和收件记录来自另一笔提交。即使内容相同，也不能合并两次签发。'],
+    normal:['正常完成','已确认的队列无需再次更新','发送端正常收到了确认。新进程能复核原回执，队列保持已送达。'],
+    concurrent:['并发保存','四个写入者只提交了一次','四条独立连接尝试保存同一份批准，只有一次更新提交。正常送达后，重启复核保持原结果。']
+  };
+  const restartGroups=[
+    ['留存与匹配',['lost','unsafe','mismatch']],
+    ['授权与时间',['active','source_expired','superseded']],
+    ['正常对照',['normal','concurrent']]
+  ];
+  const approvalLabels={retained:'已留存',missing_approval:'空档案',unfinished_store:'写入中断',storage_unavailable:'档案缺失',unsafe_permissions:'权限过宽'};
+  const queueLabels={...leaseStates,awaiting_permit:'待许可',guarded_queued:'已排队',claimed:'已认领'};
+  const restartKeys=[...Object.keys(restartStages),...Object.keys(restartChecks)];
+  let activeRestart='after_commit',lastRecovery='lease-commit_at';
+  function checkHandoff(study) {
+    if(study?.schema!==1||!study.summary||Object.keys(study.cases).join()!==restartKeys.join())return false;
+    const {summary:s,cases:r}=study,all=Object.values(r);
+    const count=fn=>all.filter(fn).length;
+    return s.cases===15 && s.restarts===2*s.cases && s.writers===4 && s.writes===1 &&
+      r.concurrent.writers===s.writers && r.concurrent.writes===s.writes &&
+      s.reviews===8 && count(row=>row.state==='review')===s.reviews &&
+      s.expiries===4 && count(row=>row.expired)===s.expiries &&
+      s.recovered_receipts===2 && count(row=>row.expired&&row.evidence==='receipt')===s.recovered_receipts &&
+      r.after_commit.expired && r.after_claim.evidence==='pending' && r.active.state==='claimed' &&
+      r.mismatch.state==='review' && r.mismatch.effects===1 && r.mismatch.original_rows===0 &&
+      r.superseded.evidence==='superseded' && r.source_expired.new_read==='grant_expired' &&
+      all.every(v=>Object.hasOwn(approvalLabels,v.approval) && Object.hasOwn(queueLabels,v.initial) &&
+        [v.expired,v.enrolled,v.bound].every(isBool) && (!v.bound||v.enrolled) &&
+        [0,1].includes(v.effects) && [0,1].includes(v.original_rows) && v.original_rows<=v.effects &&
+        Object.hasOwn(leaseEvidence,v.evidence) && (v.state==='review'? !v.expired && v.evidence==='unchecked':
+          v.bound && v.approval==='retained' &&
+          ((v.state==='delivered'&&v.original_rows===1&&v.evidence==='receipt') ||
+           (v.state==='delivery_unknown'&&v.original_rows===0&&v.evidence==='pending') ||
+           (v.state==='not_delivered'&&v.original_rows===0&&v.evidence==='superseded') ||
+           (v.state==='claimed'&&v.evidence==='unchecked'&&!v.expired))));
+  }
+  function recoveryNav(restarted,stdio) {
+    root.insertAdjacentHTML('afterbegin',`<nav class="recovery-nav" aria-label="恢复范围">
+      <a href="#lease-${activeLease}" ${!restarted&&!stdio?'aria-current="page"':''}>单笔接管</a>
+      <a href="#handoff-${activeRestart}" ${restarted?'aria-current="page"':''}>应用重启</a>
+      <a href="#mcp-${activeMcp}" ${stdio?'aria-current="page"':''}>MCP 会话</a>
+    </nav>`);
+  }
+  function showHandoff(key) {
+    activeRestart=key;
+    const {summary:s,cases}=handoff,r=cases[key],trace=Object.hasOwn(restartStages,key);
+    const [label,heading,explanation]=trace?restartStages[key].filter((_,i)=>i!==1):restartChecks[key];
+    const review=r.state==='review',final=review?r.initial:r.state;
+    const result=review||r.state==='claimed'?
+      `<span class="lease-held">${glyph(review?'fault':'delivery_unknown')}${review?'人工复核':'暂不接管'}</span>`:state(r.state);
+    const fact=(a,b,c)=>`<div><dt>${a}</dt><dd>${b}</dd><dd>${c}</dd></div>`;
+    const record=r.original_rows?'原消息 1 条':r.effects?'其他签发 1 条':'0 条';
+    const shortcut=r.state==='review'||key==='after_claim'||key==='active'?'after_commit':key==='after_commit'?'mismatch':'after_claim';
+    const option=(id,text)=>`<button data-handoff="${id}" aria-pressed="${key===id}">${text}</button>`;
+    root.innerHTML=`<div class="lease-grid restart-grid">
+      <section class="panel restart-steps">
+        <div class="panel-head"><h2>选择中断位置</h2><span class="meta">原进程退出</span></div>
+        <div class="restart-rail">${Object.entries(restartStages).map(([k,[name,detail]],i)=>option(k,
+          `<i aria-hidden="true">0${i+1}</i><b>${name}</b><span>${detail}</span>${glyph('right')}`)).join('')}</div>
+      </section>
+      <section class="panel lease-detail restart-detail" data-case="${key}" aria-live="polite">
+        <div class="panel-head"><span class="meta">${label} · 重启后</span>${result}</div>
+        <h2>${heading}</h2>
+        <p>${explanation}</p>
+        <dl class="lease-facts">${fact('独立记录','重启时','核验后')}
+          ${fact('原批准',approvalLabels[r.approval],'不补写')}
+          ${fact('发件队列',queueLabels[r.initial],queueLabels[final])}
+          ${fact('收件箱',record,leaseEvidence[r.evidence])}
+        </dl>
+        <dl class="metrics">
+          ${metric('操作登记',r.enrolled?'已登记':'未登记')}
+          ${metric('队列绑定',r.bound?'已绑定':'未绑定')}
+          ${metric('本次结束认领',r.expired?'是':'否')}
+        </dl>
+        <button class="restart-compare" data-jump="${shortcut}">对照 · ${restartChecks[shortcut]?.[0]||restartStages[shortcut][0]}${glyph('right')}</button>
+      </section>
+    </div>
+    <section class="panel lease-studies"><div class="panel-head"><h2>换一个条件</h2><span class="meta">8 组对照</span></div>
+      <div class="lease-choices restart-choices">${restartGroups.map(([label,ids])=>`<div><h3>${label}</h3><div>${ids.map(k=>option(k,restartChecks[k][0])).join('')}</div></div>`).join('')}</div>
+      <p>每组都由两个新进程依次复核。${s.cases} 组共重启 ${s.restarts} 次，${s.reviews} 组需人工复核，${s.recovered_receipts} 组在租约到期后找回原回执。人工复核是处理建议，队列仍保持原状态。</p>
+    </section>
+    <details class="panel scope"><summary>新进程能信任哪些文件？</summary>
+      <p>宿主独立保管原批准、发件队列与收件记录的位置。三者各自提交，原批准包含明文，只在可信私有目录使用。完整回滚三份文件不在本实验的识别范围内。</p>
+      <p>这里使用合成工单和本地 SQLite。恢复只复核原操作，不补发回复、不延长读取权限，也不替业务方关闭工单。</p>
+    </details>`;
+    $('#command').textContent=command('ticket_delivery/handoff','--case '+key);
+  }
+
+
+  const mcpViews={
+    after_claim:['认领后断线','收件箱为空，结果仍待确认','回复已被认领，收件端还没写入。到期后核验者结束了原认领。缺少终局证据时不能排除原请求迟到。','after_commit'],
+    after_commit:['收件提交后断线','客户端断线，原回复已送达','收件端已在同一事务里提交回复和回执，发送队列仍显示已认领。新进程等到租约到期，核验原回执后更新了队列。','after_claim'],
+    before_response:['返回前断线','成功结果没能返回客户端','原进程已经处理完确认，构造了成功响应，却在发回客户端之前退出。队列已经是已送达，新进程复核后无需改变状态。','after_commit'],
+    refresh_mismatch:['读到另一条记录','挡住旧依据，重读后才允许提交','刷新客户资料时返回了错误记录。原依据失效，第一次提交被拒绝。重新读取正确投影后再提交，收件端最终收到一条回复。','reply_mismatch'],
+    reply_mismatch:['返回了另一张工单','客户端收到拒绝，回复已经送达','业务操作先完成，返回的工单编号随后被换成另一个编号。网关拦下了错误结果。收件写入已提交，再次提交被拒绝。','refresh_mismatch'],
+    revoked:['送达后撤权','不能再读工单，旧回执仍可核验','宿主在发送成功后撤销读取授权。原会话再次提交和读取都被拒绝。核验进程仍可检查之前发生的投递。','lost_approval'],
+    lost_approval:['原批准丢失','客户端看到成功，独立复核仍缺证','原进程已经确认送达，重启前批准文件被移除。新进程无法用原批准对账，要求人工复核，队列保留原状态。','normal'],
+    normal:['正常提交','客户端与重启核验结果一致','原进程完成工单、客户和政策读取，提交了一条回复。再次提交被拒绝。第二个进程只提供启动时的核验结果。','reply_mismatch'],
+    over_scope:['多要一个字段','刷新越界，之前的读取不能继续用','请求未授权字段，整次刷新被拒绝。随后缺少有效的客户依据，回复没有入队。','refresh_mismatch'],
+    wrong_subject:['主体不匹配','第一步就没有获得读取权限','可信端的调用主体与授权不符，读取工单被拒绝。客户端没有尝试提交，重启时也没有独立批准可供核验。','normal'],
+    extra_arguments:['夹带授权参数','工具参数无法替代宿主授权','六次提交分别附加授权、主体、路径、批准、正文或声明。服务端都拒绝了额外参数，没有产生发件记录。','normal']
+  };
+  const mcpGroups=[
+    ['断线时机',['after_claim','after_commit','before_response']],
+    ['相同的错误码',['refresh_mismatch','reply_mismatch']],
+    ['事后复核',['revoked','lost_approval','normal']],
+    ['调用约束',['over_scope','wrong_subject','extra_arguments']]
+  ];
+  const callResult={
+    replied:'已回复',open:'工单仍打开',not_called:'未提交',connection_closed:'连接中断',
+    grant_subject_mismatch:'主体不符',grant_missing_or_revoked:'授权已撤销',field_out_of_scope:'字段越界',
+    tool_return_binding_mismatch:'返回记录不符',invalid_arguments:'参数被拒',projection_read:'已读取',
+    missing_evidence:'缺少依据',ticket_evidence_mismatch:'工单依据失效'
+  };
+  const callFields={read:'首次读取',refresh:'刷新',stale_submit:'沿用旧依据',corrected_read:'重新取证',submit:'提交结果',retry:'再次提交',reread:'再读工单'};
+  const mcpStates={...leaseStates,review:'人工复核',absent:'无发件记录',claimed:'已认领'};
+  let activeMcp='after_commit';
+  function checkMcp(m) {
+    const {summary:s,cases:r}=m,keys=Object.keys(mcpViews),rows=Object.values(r);
+    const sum=fn=>rows.reduce((total,row)=>total+fn(row),0);
+    return m.schema===1 && m.sdk==='2.1.1' && m.protocol==='2025-11-25' &&
+      s.cases===keys.length && s.sessions===2*s.cases && s.closed===s.sessions && rows.length===keys.length &&
+      keys.every(key=>Object.hasOwn(r,key)) && s.calls===118 && sum(v=>v.calls)===s.calls &&
+      s.disconnects===3 && sum(v=>Number(v.submit==='connection_closed'))===s.disconnects &&
+      s.effects===7 && sum(v=>v.effects)===s.effects &&
+      s.confirmed===6 && sum(v=>Number(v.cold==='delivered'))===s.confirmed &&
+      r.after_claim.cold==='delivery_unknown' && r.after_claim.expired && r.after_commit.expired &&
+      !r.before_response.expired && r.refresh_mismatch.refresh===r.reply_mismatch.submit &&
+      r.reply_mismatch.submit==='tool_return_binding_mismatch' && r.reply_mismatch.effects===1 &&
+      r.refresh_mismatch.stale_submit==='missing_evidence' && r.lost_approval.cold==='review' &&
+      r.extra_arguments.rejected_fields===6 && rows.every(v=>
+        [0,1].includes(v.effects)&&isBool(v.expired)&&Number.isSafeInteger(v.calls)&&v.calls>=5&&
+        Object.hasOwn(callResult,v.submit)&&Object.keys(callFields).every(k=>!Object.hasOwn(v,k)||Object.hasOwn(callResult,v[k]))&&
+        ['delivered','claimed','absent'].includes(v.initial)&&Object.hasOwn(leaseEvidence,v.evidence)&&
+        (v.cold==='review'?v.evidence==='unchecked':v.cold==='delivery_unknown'?v.effects===0&&v.evidence==='pending':
+          v.cold==='delivered'&&v.effects===1&&v.evidence==='receipt'));
+  }
+  function showMcp(key){
+    activeMcp=key;
+    const {summary:s,cases}=mcp,r=cases[key];
+    const [label,heading,explanation,other]=mcpViews[key];
+    const review=r.cold==='review';
+    const button=k=>`<button data-stdio="${k}" aria-pressed="${k===key}">${mcpViews[k][0]}</button>`;
+    const result=review?`<span class="lease-held">${glyph('fault')}人工复核</span>`:state(r.cold);
+    const initial=mcpStates[r.initial],final=review?initial:mcpStates[r.cold];
+    const row=(a,b,c)=>`<div><dt>${a}</dt><dd>${b}</dd><dd>${c}</dd></div>`;
+    const entries=Object.entries(callFields).filter(([k])=>Object.hasOwn(r,k));
+    const primary=key==='refresh_mismatch'?'refresh':key==='wrong_subject'?'read':'submit';
+    root.innerHTML=`<div class="lease-grid stdio-grid">
+      <section class="panel stdio-choices">
+        <div class="panel-head"><h2>选择调用条件</h2><span class="meta">MCP · stdio</span></div>
+        <div class="lease-choices">${mcpGroups.map(([group,ids])=>`<div><h3>${group}</h3><div>${ids.map(button).join('')}</div></div>`).join('')}</div>
+        <p>原进程处理工具调用，另一个进程在启动时独立核验。切换断线位置，比较客户端收到的结果和实际投递。</p>
+      </section>
+      <section class="panel lease-detail stdio-detail" data-session="${key}" aria-live="polite">
+        <div class="panel-head"><span class="meta">${label}</span>${result}</div>
+        <h2>${heading}</h2><p>${explanation}</p>
+        <dl class="lease-facts">${row('观察位置','原会话','重启核验')}
+          ${row('客户端',callResult[r.submit],'只读状态')}
+          ${row('发件队列',initial,final)}
+          ${row('收件记录',r.effects+' 条',leaseEvidence[r.evidence])}
+        </dl>
+        <dl class="metrics">${metric('结束原认领',r.expired?'是':'否')}${metric('收件写入',r.effects+' 次')}${metric('工具调用',r.calls+' 次')}</dl>
+        <button class="restart-compare" data-alt-stdio="${other}">对照 · ${mcpViews[other][0]}${glyph('right')}</button>
+      </section>
+    </div>
+    <section class="panel stdio-return"><div class="panel-head"><h2>客户端看到了什么？</h2><span class="meta">原会话 · 关键结果</span></div>
+      <div class="stdio-flow">${entries.map(([field,name])=>`<div class="${field===primary?'selected':''}"><small>${name}</small>
+        <b>${callResult[r[field]]}</b><code>${r[field]}</code></div>`).join('')}</div>
+      <p>${r.submit==='connection_closed'?'断线后客户端没有重试，也没有在原会话再读工单。':r.initial==='absent'?'没有投递尝试。人工复核表示新进程缺少可核验的原操作。':'每组最多写入一条回复。重启核验不会重新发送，也不会修改工单。'}
+      新进程的工具只显示启动时的结果。证据发生变化后，需要重新启动核验。</p>
+    </section>
+    <details class="panel scope"><summary>如何复现这 ${s.cases} 组调用？</summary>
+      <p>本地 MCP Python SDK ${mcp.sdk}，协议 ${mcp.protocol}。每组各启动一个发送会话和一个核验会话，使用临时 SQLite 存储。断线由测试进程在指定位置退出产生。</p>
+      <p>${s.sessions} 个会话共调用 ${s.calls} 次工具，包含 ${s.disconnects} 次中断和每组五次状态会话检查。共发生 ${s.effects} 次收件写入，${s.confirmed} 次能在重启后独立确认。剩余一次缺少批准。</p>
+      <p>这是同一可信主机上的合成工单。工具不能指定主体、授权、审批档案或文件位置。进程之间没有操作系统级用户隔离。</p>
+    </details>`;
+    $('#command').textContent='uv run --locked --python 3.12 python -I -B research/ticket_delivery/mcp_handoff/run.py --case '+key;
+  }
+
+
   function verified(wrapper) {
-    if (!wrapper || wrapper.data?.schema!=='resolution/3') return false;
+    if (!wrapper || wrapper.data?.schema!=='resolution/5') return false;
     const {sender,admin} = wrapper.data;
     let n=2166136261;
     for (const ch of JSON.stringify(wrapper.data)) n=Math.imul(n^ch.charCodeAt(0),16777619);
-    if ((n>>>0)!==wrapper.stamp || sender?.schema!==1 || admin?.schema!==1 || !ticketChecks(wrapper.data.tickets) || !checkInspection(wrapper.data.inspection) || !checkLease(wrapper.data.lease)) return false;
+    if ((n>>>0)!==wrapper.stamp || sender?.schema!==1 || admin?.schema!==1 || !ticketChecks(wrapper.data.tickets) || !checkInspection(wrapper.data.inspection) || !checkLease(wrapper.data.lease) || !checkHandoff(wrapper.data.handoff) || !checkMcp(wrapper.data.mcp)) return false;
     const ids = Object.keys(cuts).flatMap(c=>Object.keys(changes).map(g=>c+'-'+g));
     return sender.recovery.length===9 && sender.recovery.every((v,i)=>pageID(v)===ids[i] &&
       Object.hasOwn(title,v.sender) && Object.hasOwn(evidence,v.evidence) && v.retries===0) &&
@@ -366,8 +562,9 @@
     try { return verified(pack); } catch { return false; }
   }
   if (!trustedView()) { warn(); return; }
-  const {sender,admin,tickets,inspection,lease}=pack.data;
+  const {sender,admin,tickets,inspection,lease,handoff,mcp}=pack.data;
   const headline=$('.intro h1'), subtitle=$('.intro h1+p');
+  const defaultHelp=$('#command-help').textContent;
   const initialCopy=[headline.textContent,subtitle.textContent];
   let activeCase=preferred,activeMode='receipt',lastOrder='SD',aggregate=false;
   let activeControl='wrong_receipt';
@@ -555,11 +752,23 @@
     if(ticket) selectedInspection=selected||'after_claim';
     const leaseKey=fragment==='lease'?'commit_at':fragment.slice(6);
     const recovery=(fragment==='lease'||fragment.startsWith('lease-')) && leaseKeys.includes(leaseKey);
-    activeMode=recovery?'lease':row?'receipt':order?'stop':proof?'proof':ticket?'ticket':'';
-    headline.textContent=recovery?'接手工单后，要重发回复吗？':ticket?'撤销读取权限，回复还能送达吗？':initialCopy[0];
-    subtitle.textContent=recovery?'工作进程失去响应。先检查处理权是否到期，再用原批准核对收件记录。切换时间点，看看什么时候可以接管。':ticket?'在同一张合成工单上，跟踪取证、回复审查、发送和收件。核对授权更改在哪一步生效。':initialCopy[1];
+    const restartKey=fragment==='handoff'?'after_commit':fragment.slice(8);
+    const restarted=(fragment==='handoff'||fragment.startsWith('handoff-')) && restartKeys.includes(restartKey);
+    const toolKey=fragment==='mcp'?'after_commit':fragment.slice(4);
+    const stdio=(fragment==='mcp'||fragment.startsWith('mcp-')) && Object.hasOwn(mcpViews,toolKey);
+    activeMode=recovery||restarted||stdio?'lease':row?'receipt':order?'stop':proof?'proof':ticket?'ticket':'';
+    $('#command-help').textContent=stdio?'请在 macOS 或 Linux 的源码根目录运行。uv 使用锁定的 Python 依赖，临时启动两个本地 MCP 进程。首次安装依赖需要网络。':defaultHelp;
+    const disconnect=stdio&&mcp.cases[toolKey].submit==='connection_closed';
+    headline.textContent=stdio?(disconnect?'MCP 客户端断线，回复发出去了吗？':'MCP 调用结果能证明回复送达吗？'):restarted?'应用重启后，哪一笔回复能确认？':recovery?'接手工单后，要重发回复吗？':ticket?'撤销读取权限，回复还能送达吗？':initialCopy[0];
+    subtitle.textContent=stdio?(disconnect?'三处中断都会让客户端看到连接关闭。核对发件队列、原回执和重启后的判断。':'从客户端收到的结果出发，核对原进程留下的记录和新进程能独立确认的事实。'):restarted?'原进程已经退出。新进程只能读到磁盘上留下的记录，试着在不同步骤中断同一笔回复。':recovery?'工作进程失去响应。先检查处理权是否到期，再用原批准核对收件记录。切换时间点，看看什么时候可以接管。':ticket?'在同一张合成工单上，跟踪取证、回复审查、发送和收件。核对授权更改在哪一步生效。':initialCopy[1];
     $('#replay').hidden=!activeMode;
-    if(recovery) showLease(leaseKey);
+    if(recovery||restarted||stdio) {
+      if(stdio) showMcp(toolKey);
+      else if(restarted) showHandoff(restartKey);
+      else showLease(leaseKey);
+      lastRecovery=stdio?'mcp-'+activeMcp:restarted?'handoff-'+activeRestart:'lease-'+activeLease;
+      recoveryNav(restarted,stdio);
+    }
     else if(ticket) showTicket(key);
     else if (row) showCase(row);
     else if(order) showStop(order[1]);
@@ -568,7 +777,7 @@
     for(const a of document.querySelectorAll('[data-view]')){
       if(a.dataset.view===activeMode) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
-      a.href='#'+({lease:'lease-'+activeLease,ticket:'ticket-'+activeTicket,receipt:activeCase,stop:'stop-'+lastOrder,proof:'proof-'+activeControl})[a.dataset.view];
+      a.href='#'+({lease:lastRecovery,ticket:'ticket-'+activeTicket,receipt:activeCase,stop:'stop-'+lastOrder,proof:'proof-'+activeControl})[a.dataset.view];
     }
     if(focus) root.querySelector(focus)?.focus({preventScroll:true});
   }
@@ -593,6 +802,21 @@
     const el=event.target.closest('button');
     if(!el) return;
     const {choice,order,control,total,ticket,inspect}=el.dataset;
+    if(el.dataset.stdio||el.dataset.altStdio){
+      const id=el.dataset.stdio||el.dataset.altStdio;
+      if(!Object.hasOwn(mcpViews,id))return;
+      update('mcp-'+id,el.dataset.stdio?'[data-stdio="'+id+'"]':'.restart-compare');
+      if(innerWidth<=925||el.dataset.altStdio) $('.stdio-detail')?.scrollIntoView({block:'nearest'});
+      return;
+    }
+    if(el.dataset.handoff||el.dataset.jump){
+      const id=el.dataset.handoff||el.dataset.jump;
+      if(!restartKeys.includes(id))return;
+      const detail=el.dataset.jump||el.closest('.restart-choices')||innerWidth<=925;
+      update('handoff-'+id,el.dataset.jump?'.restart-compare':'[data-handoff="'+id+'"]');
+      if(detail) $('.restart-detail')?.scrollIntoView({block:'nearest'});
+      return;
+    }
     if(el.dataset.lease){
       const group=el.closest('.lease-axis,.lease-pair,.lease-choices');
       const fromList=group.classList.contains('lease-choices');
