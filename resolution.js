@@ -1,0 +1,541 @@
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const root = $('#workspace');
+  const pack = globalThis.RESOLUTION;
+  const title = {delivered:'已送达',not_delivered:'未送达',delivery_unknown:'待确认'};
+  const verbs = {delivered:'确认已送达',not_delivered:'确认未送达',delivery_unknown:'暂时无法结案'};
+  const evidence = {receipt:'原始回执',revoked:'原授权已撤销',superseded:'原授权已被替换',pending:'没有终局证据'};
+  const cuts = {
+    after_effect:['写入收件箱后','尚未写入回执','写入收件箱后进程中断。写入还在事务中，重启后已回滚。'],
+    before_commit:['写入回执后','尚未提交事务','收件和回执都写进了事务，但还没提交。重启后两条记录都没有保留。'],
+    after_commit:['提交事务后','确认未返回','接收端已提交收件和回执。发送进程在拿到确认前中断，收件记录仍在。']
+  };
+  const changes = {
+    steady:['保持有效','授权仍然有效','原请求仍可能迟到。'],
+    revoke:['撤销','原授权已撤销','撤销阻止后续写入，不能抹去已经提交的记录。'],
+    regrant:['重新授权','改用一份新授权','内容与请求键相同，但这是另一次授权。']
+  };
+  const conclusions = {
+    receipt:'接收端保留了与原授权及消息内容一致的回执。只更新发送队列，不再投递。',
+    revoked:'原操作已登记，接收端没有它的收件记录。原授权已撤销，迟到的写入会被拒绝。',
+    superseded:'原操作没有提交，原版授权已失效。即使新授权之后发送了相同内容，也不能用新回执给原消息结案。',
+    pending:'没有查到回执，原授权却仍有效。请求若晚到，接收端还能写入。保持待确认，不重发。'
+  };
+  const icons = {
+    delivered:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    not_delivered:'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
+    delivery_unknown:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    next:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+    left:'<path d="m15 6-6 6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',
+    stop:'<rect x="3" y="3" width="18" height="18" rx="5"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
+    fault:'<path d="M12 7v6m0 4v.1"/><circle cx="12" cy="12" r="9"/>',
+    dot:'<circle cx="12" cy="12" r="4" fill="currentColor"/>'
+  };
+  const glyph = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
+  const state = key => `<span class="state ${key}">${glyph(key)}${title[key]}</span>`;
+  const metric = (label,value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+  const pageID = row=>row.cut+'-'+row.change;
+  const preferred = 'before_commit-regrant';
+  const command = (study,args)=>`python3.12 -I -S -B research/${study}/run.py ${args}`;
+  const names = {lookup_only:'只查回执',prior_retry:'查不到就重试一次',sender:'核对原授权与收件证据'};
+  const labels = {
+    missing_enrollment:['原操作未登记','接收端没有对应的事前登记，无法出具未送达证明。'],
+    missing_binding:['发送端缺少绑定','失去原操作绑定后，不能拿当前授权替代。'],
+    changed_item:['消息内容变化','本地消息已经偏离审批时的内容。'],
+    wrong_proof:['未送达证明不符','接收端未能核实这份证明。'],
+    wrong_receipt:['回执与记录不符','收件箱里确实有一条消息，但回执不一致。保留待确认，避免错误结案。'],
+    ordinary_reconcile:['普通回调尝试结案','受保护的消息必须复核原始操作，通用回调提供的字符串不能作为凭据。']
+  };
+  const ticketExamples={
+    pep_only:['只撤读取授权','Agent 的后续读取被拒绝。接收端没有收到撤销，仍然接受原请求。','propagated'],
+    propagated:['两端都撤销','在原请求迟到前，管理员也撤销了接收端许可。收件事务被拒绝，原操作有了未送达证明。','pep_only'],
+    reissued:['接收端重新签发','管理员撤销旧许可，再为同一内容签发新许可。旧请求不能借用新许可。','propagated'],
+    stop_first:['先取消再写入','管理员先停止这次未完成的投递。之后的请求不能再写入收件箱。','delivery_first'],
+    delivery_first:['先写入再取消','收件事务先完成。稍后的取消保留原回执，未改变授权。','stop_first'],
+    pending:['请求仍在途中','尚未提交，也没有撤销。两次复核都只能得到待确认。','lost_ack'],
+    lost_ack:['收件后确认丢失','收件事务已经完成，发件人却未获确认。重开队列后查到匹配的原回执。','pending'],
+    revoked_at_claim:['认领时撤权','登记后、认领前授权被撤销，第二次核对未通过。发送端停止，接收端的许可仍然有效。','normal'],
+    rotated_at_claim:['认领时换版','主体授权换版，旧证据未通过认领时的复查。没有发送，接收端许可也没有自动失效。','revoked_at_claim'],
+    normal:['正常回复','工单、客户与政策读取均获许可。回复通过两次复查，收件后返回原回执。','lost_ack'],
+    wrong_task:['任务不匹配','工单与授权任务不匹配，第一步被拒绝。没有查询客户或准备回复。','normal'],
+    denied_read:['请求额外字段','客户查询多要了邮箱字段。整次客户读取被拒绝。','normal'],
+    wrong_binding:['工具返回了别人的记录','返回标识与请求标识不一致。未把这份记录加入可用证据。','denied_read'],
+    wrong_recipient:['变更收件人','已读取三份依据，但拟发送的目标不在授权范围内。','normal'],
+    unsupported_reply:['声称已退款','现有证据不足以证明退款已经发生。回复在登记前被拒绝。','normal'],
+    stale_reads:['用换版前的证据','授权换版后仍沿用此前读取的记录。回复没有通过证据检查。','refreshed'],
+    refreshed:['换版后重新读取','重新核对工单、客户与政策，使用新版本的依据完成本次回复。','stale_reads']
+  };
+  const ticketGroups=[
+    ['在途与迟到',['pep_only','propagated','reissued','stop_first','delivery_first','pending','lost_ack']],
+    ['申领与授权',['revoked_at_claim','rotated_at_claim','normal','stale_reads','refreshed']],
+    ['拒绝与证据',['wrong_task','denied_read','wrong_binding','wrong_recipient','unsupported_reply']]
+  ];
+  const ticketText={...title,absent:'未入队',canceled:'已取消'};
+  const proofText={...evidence,none:'未生成'};
+  const isBool=v=>v===true||v===false;
+  function ticketChecks(t) {
+    if(t?.schema!==1 || !t.cases || !t.summary) return false;
+    const rows=Object.values(t.cases), s=t.summary, active=t.cases.pep_only, both=t.cases.propagated;
+    const held=rows.filter(r=>r.initial==='delivery_unknown');
+    if(rows.length!==Object.keys(ticketExamples).length ||
+        !Object.keys(ticketExamples).every(k=>Object.hasOwn(t.cases,k))) return false;
+    for(const r of rows){
+      if(!Object.hasOwn(ticketText,r.initial)||!Object.hasOwn(ticketText,r.final)||
+          !Object.hasOwn(proofText,r.proof)||!['open','replied'].includes(r.ticket)||
+          ![r.reads,r.rechecks,r.sent,r.attempts,r.effects].every(n=>Number.isInteger(n)&&n>=0)||
+          r.effects>r.sent||r.sent>r.attempts||r.attempts>1 ||
+          !/^[a-zA-Z_:]{1,60}$/.test(r.reply)) return false;
+      if((r.proof==='receipt')!==(r.final==='delivered') || (r.effects===1)!==(r.proof==='receipt') ||
+          (r.final==='not_delivered')!==['revoked','superseded'].includes(r.proof) ||
+          (r.final==='delivery_unknown')!==(r.proof==='pending')) return false;
+      if(r.initial==='delivery_unknown' && (r.sent!==1 || r.ticket!=='open' || !isBool(r.original_active))) return false;
+    }
+    return [active,both].every(r=>r.new_read==='grant_missing_or_revoked' &&
+      r.before_action==='delivery_unknown' && r.sent===1 && r.rechecks===2) &&
+      active.original_active===true && active.late==='accepted' && active.proof==='receipt' &&
+      both.original_active===false && both.late==='denied' && both.proof==='revoked' &&
+      s.cases===rows.length && s.unknown_on_exit===held.length &&
+      s.blocked_before_send===rows.filter(r=>r.sent===0).length &&
+      s.effects===rows.reduce((v,r)=>v+r.effects,0) &&
+      s.recovered_receipts===held.filter(r=>r.final==='delivered').length &&
+      s.recovered_closures===held.filter(r=>r.final==='not_delivered').length &&
+      s.still_unknown===held.filter(r=>r.final==='delivery_unknown').length;
+  }
+  const cutsText={
+    after_stage:'暂存后',after_issue:'许可签发后',after_enroll:'接收登记后',
+    after_bind:'队列绑定后',after_claim:'认领后',after_commit:'收件提交后',after_revoke:'撤权后',
+    normal:'正常完成',revoked_at_claim:'认领时取消',pending:'仍在途中',lost_ack:'丢失确认',
+    closed:'未送达已确认',reissued:'新许可已签发',missing_file:'缺少文件',same_key_other_operation:'同键不同操作'
+  };
+  const stages={staged:'已暂存',issued:'许可已签发',enrolled:'已登记',bound:'已绑定',
+    claimed:'已认领',review:'无法确认',...ticketText};
+  const permitStatus={not_seen:'未观察到',active:'有效',retired:'已失效',successor_active:'新许可有效',unknown:'无法确认'};
+  const observation={none:'暂无记录',pending:'已登记，待确认',receipt:'已查到原回执',revoked:'撤销证明',superseded:'换发证明',unknown:'无法核对'};
+  const suggestion={
+    check_source:'核对审批来源。当前文件未显示许可，无法断言从未签发。',
+    review_live_permit:'原接收许可仍然有效。先人工核实是否还允许送达，暂缓重发。',
+    review_lease:'收件端已有证据，队列仍在领取中。先核对租约，过期的领取转为未知后再对账。',
+    review_recovery:'已查到与原操作一致的证据。核对未知队列的状态，不要重复发送。',
+    check_retirement:'授权已失效，仍缺持久证明。只读检查不会补写证明或断言未送达。',
+    retain_record:'队列与原操作证据一致，保留当前记录。',
+    preserve_successor:'旧许可已被替换。保留新许可，单独核对旧操作的未送达证明。',
+    manual_review:'文件不齐或两边不属于同一操作。暂停判断，交由管理员核实。'
+  };
+  function checkInspection(view) {
+    const s=view?.summary,c=view?.cases,rows=Object.values(c||{});
+    if(view?.schema!==1||s?.cases!==15||s.interruptions!==7||s.unchanged!==15||rows.length!==s.cases) return false;
+    return Object.keys(cutsText).every(key=>Object.hasOwn(c,key)) &&
+      rows.every(r=>Object.hasOwn(stages,r.stage)&&Object.hasOwn(permitStatus,r.permission)&&
+        Object.hasOwn(observation,r.evidence)&&Object.hasOwn(suggestion,r.advice)) &&
+      s.manual_reviews===rows.filter(r=>r.advice==='manual_review').length &&
+      s.live_permit_reviews===rows.filter(r=>r.advice==='review_live_permit').length &&
+      c.after_claim.stage==='claimed'&&c.after_commit.stage==='claimed'&&
+      c.after_claim.evidence==='pending'&&c.after_commit.evidence==='receipt'&&
+      c.after_revoke.evidence==='none'&&c.after_revoke.permission==='retired';
+  }
+  function inspectionCard(selected) {
+    const options=Object.keys(cutsText), r=inspection.cases[selected];
+    const choice=id=>`<option value="${id}" ${id===selected?'selected':''}>${cutsText[id]}</option>`;
+    const line=(name,caption,value)=>`<div><dt>${name}</dt><dd>${caption}<code>${value}</code></dd></div>`;
+    return `<section class="panel inspect-panel">
+      <div class="panel-head"><h2>队列显示「已认领」，收件箱里有消息吗？</h2><span class="meta">独立实验 · 停工后只读</span></div>
+      <p>在认领后和收件提交后分别中断进程。队列阶段相同，但接收端留下了不同证据。</p>
+      <div class="inspect-body">
+        <div>
+          <label for="inspect-select">查看静止副本</label>
+          <select id="inspect-select">
+            <optgroup label="进程中断点">${options.slice(0,7).map(choice).join('')}</optgroup>
+            <optgroup label="对照场景">${options.slice(7).map(choice).join('')}</optgroup>
+          </select>
+          <div class="inspect-pair">${['after_claim','after_commit'].map(id=>
+            `<button data-inspect="${id}" aria-pressed="${id===selected}">${cutsText[id]}</button>`).join('')}</div>
+        </div>
+        <div aria-live="polite">
+          <dl class="inspect-result">
+            ${line('观察阶段',stages[r.stage],r.stage)}
+            ${line('接收许可',permitStatus[r.permission],r.permission)}
+            ${line('原操作证据',observation[r.evidence],r.evidence)}
+          </dl>
+          <p>${suggestion[r.advice]}</p>
+        </div>
+      </div>
+      <details><summary>复算这份只读检查</summary>
+        <code>${command('ticket_delivery/inspection','--case '+selected)}</code>
+        <p>15 组临时文件中有 7 个中断点。每组连续检查两次，文件名、修改时间和内容均未变化。
+          只使用已停止写入的受信副本，无法证明两份数据库同时取样。</p>
+      </details>
+    </section>`;
+  }
+
+  let activeTicket='pep_only', selectedInspection='after_claim';
+  function showTicket(key) {
+    activeTicket=key;
+    const {cases,summary}=tickets;
+    const [name,story,other]=ticketExamples[key];
+    const one=cases[key],two=cases[other];
+    const choose=key=>`<option value="${key}" ${key===activeTicket?'selected':''}>${ticketExamples[key][0]}</option>`;
+    const both=['pep_only','propagated'].includes(key);
+    const effect=r=>r.effects+' 条';
+    const receipt=r=>proofText[r.proof];
+    const columns=[
+      ['获准读取',r=>r.reads+' 次'],
+      ['回复复查通过',r=>r.rechecks+' 次'],
+      ['发送尝试',r=>r.sent+' 次'],
+      ['撤权后再读取',r=>r.new_read==='grant_missing_or_revoked'?'拒绝':'未测试'],
+      ['接收端原许可',r=>r.original_active===true?'仍有效':r.original_active===false?'已失效':'未签发'],
+      ['迟到请求',r=>({held:'仍在途中',accepted:'写入收件箱',denied:'拒绝写入'})[r.late]||'未模拟'],
+      ['管理员停止',r=>isBool(r.stop_changed)?r.stop_changed?'已停止':'没有变更':'未操作'],
+      ['实际收件',effect],
+      ['进程退出时',r=>ticketText[r.initial]],
+      ['重开队列后',r=>ticketText[r.final]],
+      ['原工单',r=>r.ticket==='open'?'仍打开':'已回复']
+    ].filter(([k])=> (k!=='撤权后再读取'||one.new_read||two.new_read)&&
+        (k!=='迟到请求'||one.late||two.late)&&
+        (k!=='管理员停止'||isBool(one.stop_changed)||isBool(two.stop_changed)));
+    const n=summary.unknown_on_exit;
+    const groups=[
+      [summary.recovered_receipts,'取回原回执','delivered','lost_ack'],
+      [summary.recovered_closures,'核实未送达','not_delivered','propagated'],
+      [summary.still_unknown,'仍需等待','delivery_unknown','pending']];
+    root.innerHTML=`<div class="ticket-grid">
+      <section class="panel ticket-comparison">
+        <div class="panel-head"><h2>${both?'同一条在途回复，两端如何处理？':'两次工单处理有什么不同？'}</h2>
+          <button class="ticket-flip" data-ticket="${other}">交换对照 ${glyph('right')}</button></div>
+        <p>${both?'两组都先通过授权检查并发出请求，随后撤销 Agent 的读取授权。只有一组同步撤销了接收端的写入许可。':
+          '高亮行表示不同的观测结果。每组从空队列和独立收件箱开始。'}</p>
+        <div class="ticket-table">
+          <div class="ticket-head"><span>核对项</span><b>${name}</b><b>${ticketExamples[other][0]}</b></div>
+          ${columns.map(([label,fmt])=>`<div class="${fmt(one)!==fmt(two)?'is-different':''}">
+            <span>${label}</span><span>${fmt(one)}</span><span>${fmt(two)}</span></div>`).join('')}
+        </div>
+      </section>
+      <section class="panel ticket-detail">
+        <div class="panel-head"><h2>查看原始判定</h2><span class="meta">${summary.cases} 组实测</span></div>
+        <select id="ticket-select" aria-label="切换本地工单实验">
+          ${ticketGroups.map(([group,keys])=>`<optgroup label="${group}">${keys.map(choose).join('')}</optgroup>`).join('')}
+        </select>
+        <div class="ticket-shortcuts">${['pep_only','stop_first','revoked_at_claim','stale_reads'].map(k=>
+          `<button data-ticket="${k}" aria-pressed="${k===key}">${({pep_only:'在途撤权',stop_first:'取消顺序',revoked_at_claim:'申领复查',stale_reads:'证据换版'})[k]}</button>`).join('')}</div>
+        <div class="ticket-outcome" aria-live="polite">
+          <h3>${name} · ${ticketText[one.final]}</h3><p>${story}</p>
+          <dl>
+            ${metric('原提交的返回值',`<code>${one.reply}</code>`)}
+            ${metric('重开后的队列状态',`<code>${one.final}</code>`)}
+            ${metric('持久证据',receipt(one))}
+            ${metric('接收端收件',effect(one))}
+          </dl>
+        </div>
+        <p class="ticket-note">${one.initial==='delivery_unknown'?
+          '提交接口报错后，仍需核对接收端的记录。恢复不会替工单补写状态。':
+          one.initial==='canceled'?'已取消指发送队列停止本次认领。接收端许可有自己的有效期。':
+          one.sent?'发送前，策略执行点核对业务依据。接收端在写入时单独检查这次许可。':'该请求没有进入发件队列，也没有生成接收端许可。'}</p>
+      </section>
+    </div>
+    <section class="panel ticket-total">
+      <div><h2>重开队列，${n} 条待确认消息去了哪里？</h2><p>共 ${summary.cases} 组本地实验。${summary.blocked_before_send} 组在发送前停止，
+        ${summary.cases-summary.blocked_before_send-n} 组立即收到确认。余下 ${n} 组退出时均未得到明确结果。下方每一类都可以打开一组记录。</p></div>
+      <div class="ticket-stats">${groups.map(([count,copy,status,id])=>`<button class="${status}" data-ticket="${id}">
+        <strong>${count}</strong><span>${copy}</span>${glyph('next')}</button>`).join('')}</div>
+      <p>本组模拟超时，发件进程正常退出，另一个进程两次复核同一份队列。没有重发。硬中断另见<a href="#before_commit-regrant">中断与恢复</a>。</p>
+    </section>${inspectionCard(selectedInspection)}`;
+    $('#command').textContent=command('ticket_delivery','--case '+key)+'\n'+command('ticket_delivery','--case '+other);
+  }
+
+  function verified(wrapper) {
+    if (!wrapper || wrapper.data?.schema!=='resolution/2') return false;
+    const {sender,admin} = wrapper.data;
+    let n=2166136261;
+    for (const ch of JSON.stringify(wrapper.data)) n=Math.imul(n^ch.charCodeAt(0),16777619);
+    if ((n>>>0)!==wrapper.stamp || sender?.schema!==1 || admin?.schema!==1 || !ticketChecks(wrapper.data.tickets) || !checkInspection(wrapper.data.inspection)) return false;
+    const ids = Object.keys(cuts).flatMap(c=>Object.keys(changes).map(g=>c+'-'+g));
+    return sender.recovery.length===9 && sender.recovery.every((v,i)=>pageID(v)===ids[i] &&
+      Object.hasOwn(title,v.sender) && Object.hasOwn(evidence,v.evidence) && v.retries===0) &&
+      sender.controls.length===6 && sender.controls.every(r=>Object.hasOwn(labels,r.case)) &&
+      admin.orders.map(o=>o.order).join(',')==='SD,DS';
+  }
+  function warn(){
+    root.hidden=true;
+    $('#replay').hidden=true;
+    $('#error').hidden=false;
+  }
+  function trustedView() {
+    try { return verified(pack); } catch { return false; }
+  }
+  if (!trustedView()) { warn(); return; }
+  const {sender,admin,tickets,inspection}=pack.data;
+  const headline=$('.intro h1'), subtitle=$('.intro h1+p');
+  const initialCopy=[headline.textContent,subtitle.textContent];
+  let activeCase=preferred,activeMode='receipt',lastOrder='SD',aggregate=false;
+  let activeControl='wrong_receipt';
+  const rows=sender.recovery;
+  function matrix(row){
+    return `<section class="panel matrix">
+      <div class="panel-head"><h2>选择中断条件</h2><span class="meta">${rows.length} 组实验</span></div>
+      <p>沿左侧选择进程中断点，沿上方选择之后的授权状态。</p>
+      <div class="matrix-grid" role="group" aria-label="中断点与后续授权状态">
+        <span class="axis">进程中断点</span>
+        ${Object.values(changes).map(c=>`<strong>${c[0]}</strong>`).join('')}
+        ${Object.entries(cuts).map(([id,cut])=>`
+          <div class="row-title"><b>${cut[0]}</b><small>${cut[1]}</small></div>
+          ${rows.filter(r=>r.cut===id).map(r=>`<button type="button" data-choice="${pageID(r)}"
+          aria-pressed="${r===row}" aria-label="${cut[0]}，${changes[r.change][0]}，${title[r.sender]}" class="cell ${r.sender}">
+          ${glyph(r.sender)}<span>${title[r.sender]}</span></button>`).join('')}`).join('')}
+      </div>
+      <p class="matrix-note">每格只判断最初那笔消息。选中一格查看原始授权、回执和复核结论。</p>
+    </section>`;
+  }
+  function path(row){
+    const cut=Object.keys(cuts).indexOf(row.cut);
+    return `<ol class="trace" aria-label="进程中断点">
+      ${['写入收件','写入回执','提交事务','返回确认'].map((name,i)=>{
+        const done=i<=cut, mark=i===cut;
+        return `<li class="${done?'done':''} ${mark?'interrupted':''}">
+          <span class="node" aria-hidden="true"></span><span>${name}</span>
+          <small>${mark?'随后中断':!done?'未到达':cut<2?'随事务回滚':'已提交'}</small></li>`;
+      }).join('')}
+    </ol>`;
+  }
+  function verdict(row){
+    const index=rows.indexOf(row);
+    const prev=rows[(index+rows.length-1)%rows.length],next=rows[(index+1)%rows.length];
+    return `<section class="panel decision ${row.sender}" aria-labelledby="decision-title">
+      <div class="panel-head"><span class="decision-label">${glyph(row.sender)} 原消息 · ${evidence[row.evidence]}</span>
+        <div class="stepper"><button data-choice="${pageID(prev)}" aria-label="上一组" type="button">${glyph('left')}</button>
+        <span>${index+1} / ${rows.length}</span><button data-choice="${pageID(next)}" aria-label="下一组" type="button">${glyph('right')}</button></div>
+      </div>
+      <div role="status"><h2 id="decision-title">${verbs[row.sender]}</h2><p>${conclusions[row.evidence]}</p></div>
+      ${path(row)}
+      <div class="decision-text"><strong>${changes[row.change][1]}</strong><p>${cuts[row.cut][2]}${changes[row.change][2]}</p></div>
+      <dl class="metrics">${metric('原消息收件',row.effects+' 条')}${metric('复核重发',row.retries+' 次')}${metric('队列状态',`<code>${row.sender}</code>`)}</dl>
+    </section>`;
+  }
+  function benchmark(row) {
+    const note = row.evidence==='pending'?
+      '旧实验在查不到回执时重试一次，确实新增了一条收件。只复核证据的路径不会产生这次投递。':
+      row.evidence==='receipt'?'三种路径都能读到原回执。即使之后撤销或更换授权，已经提交的消息仍算送达。':
+      '旧实验重试时原授权已经失效。新版从接收端取得原操作的未送达证明，发送端无需再发一次。';
+    const perCase = [
+      ['lookup_only',row.lookup_only,0,row.lookup_effects,'只查原回执'],
+      ['prior_retry',row.prior_retry,row.prior_retries,row.prior_effects,row.prior_retries?'复用原授权重试':'已取得原回执'],
+      ['sender',row.sender,row.retries,row.effects,evidence[row.evidence]]
+    ];
+    return `<section class="panel comparison">
+      <div class="panel-head"><h2>改变恢复策略，会多发消息吗？</h2>
+        <div class="switch" role="group" aria-label="比较范围">
+          <button type="button" data-total="no" aria-pressed="${!aggregate}">本组</button>
+          <button type="button" data-total="yes" aria-pressed="${aggregate}">全部 9 组</button>
+        </div></div>
+      <p>${aggregate?'每种策略使用相同的中断点与授权变化。“只查回执”取自旧实验重试前的状态。':note}</p>
+      <div class="table-shelf" tabindex="0" role="region" aria-label="恢复策略对照">
+        <table>${aggregate?`<thead><tr><th>策略</th><th>已送达</th><th>未送达</th><th>待确认</th><th>重试</th><th>收件</th></tr></thead><tbody>
+          ${Object.keys(names).map(key=>{const s=sender.summary[key];return `<tr><th scope="row">${names[key]}</th><td>${s.delivered}</td><td>${s.not_delivered}</td><td>${s.delivery_unknown}</td><td>${s.retries} 次</td><td>${s.effects} 条</td></tr>`;}).join('')}</tbody>`:
+          `<thead><tr><th>策略</th><th>复核结果</th><th>重试</th><th>原消息收件</th><th>依据或动作</th></tr></thead><tbody>
+          ${perCase.map(([key,status,tries,written,reason])=>`<tr><th scope="row">${names[key]}</th><td>${state(status)}</td><td>${tries} 次</td><td>${written} 条</td><td>${reason}</td></tr>`).join('')}</tbody>`}</table>
+      </div>
+      <div class="study-note">${glyph('fault')}<p>${aggregate?'主动重试带来了两次新的投递。新流程没有重发，另有两笔仍有迟到的可能。':'表中重试来自上一组实验的显式操作。常规队列恢复不会自动重试。'}</p></div>
+    </section>`;
+  }
+  function routeLink(href,label,desc){
+    return `<a class="follow" href="#${href}"><div><b>${label}</b><p>${desc}</p></div>${glyph('next')}</a>`;
+  }
+  function showCase(row){
+    activeCase=pageID(row);
+    root.innerHTML=`<div class="workgrid">${matrix(row)}${verdict(row)}</div>
+      ${benchmark(row)}
+      <div class="follow-grid">
+        ${routeLink('stop-SD','两笔待确认的消息，能主动取消吗？','比较人工取消和迟到写入的提交顺序。')}
+        ${routeLink('proof','已有一条收件，为什么还不能结案？','核查回执冲突、授权替换和证据缺失。')}
+      </div>`;
+    $('#command').textContent=command('sender_resolution',aggregate?'--check':'--case '+row.cut+' '+row.change);
+  }
+
+  function showStop(order) {
+    lastOrder=order;
+    const first=order==='SD', r=admin.orders.find(row=>row.order===order);
+    const race=admin.races.find(v=>v.first===(first?'stop':'delivery'));
+    const picked=r.conditional;
+    const summaries={
+      observe:['只核对证据','不改变原授权'],unconditional:['先撤销再核对','即使已送达也撤销'],conditional:['仅在待确认时取消','同一事务核对并写证明']
+    };
+    const outcome=first?'原授权已撤销，迟到写入被拒绝':'消息已经送达，取消没有生效';
+    const step=(num,who,what)=>`<div class="event"><span>${num}</span><div><strong>${who}</strong><p>${what}</p></div></div>`;
+    root.innerHTML=`<section class="panel order">
+      <div class="panel-head"><h2>当人工取消遇到迟到的消息</h2><span class="meta">管理员单独批准</span></div>
+      <p>原授权还有效，消息仍处于待确认状态。切换先后顺序，查看接收端实际提交了什么。</p>
+      <div class="order-options" role="group" aria-label="先提交的操作">
+        <button type="button" aria-pressed="${first}" data-order="SD">${glyph('stop')}取消先提交</button>
+        <button type="button" aria-pressed="${!first}" data-order="DS">${glyph('delivered')}送达先提交</button>
+      </div>
+      <div class="order-grid">
+        <div class="events">
+          ${step('1',first?'管理员核验原授权':'迟到的原请求抵达',first?'没有提交过这条消息。撤销这次授权，并在同一个事务中写入未送达证明。':'授权仍然有效。接收端在同一个事务中写入消息与原始回执。')}
+          ${step('2',first?'迟到的原请求抵达':'管理员核验原授权',first?'接收端检查发现该次授权已撤销，拒绝写入。':'已经有匹配的原始回执。保留授权和记录，不再写入未送达证明。')}
+          ${step('3','发送端单独核对证据',first?'发送队列根据可验证的未送达证明结案。':'发送队列根据原始回执结案。已送达的消息无法通过取消收回。')}
+        </div>
+        <div class="outcome ${picked.sender}" role="status">
+          ${state(picked.sender)}<h3 id="order-title">${outcome}</h3>
+          <dl class="metrics">${metric('原授权',picked.active?'仍有效':'已撤销')}${metric('原消息',picked.original_effects+' 条')}${metric('未送达证明',picked.proofs+' 份')}</dl>
+        </div>
+      </div>
+    </section>
+    <section class="panel comparison">
+      <h2>同一顺序，三种处理方式</h2>
+      <p>${first?'只做观察，延迟的消息就仍能送达。取消需要额外的管理授权。':'无条件撤销改变了授权状态，已经提交的消息仍然在收件箱里。'}</p>
+      <div class="table-shelf" role="region" tabindex="0" aria-label="取消策略对照">
+        <table><thead><tr><th>策略</th><th>这次撤销授权</th><th>迟到写入</th><th>最终结果</th></tr></thead><tbody>
+        ${Object.entries(summaries).map(([key,[name,description]])=>{
+          const v=r[key];return `<tr><th scope="row">${name}<small>${description}</small></th><td>${v.changed?'是':'否'}</td>
+            <td>${v.delayed==='delivered'?'已提交':'已拒绝'}</td><td>${state(v.sender)}</td></tr>`;
+        }).join('')}</tbody></table>
+      </div>
+      <div class="study-note">${glyph('fault')}<p>并发复测中，两名管理员与一个写入者争用同一数据库。按当前顺序，原授权实际变更 ${race.admin_changes} 次，原消息写入 ${race.original_effects} 次。普通恢复不会主动取消。</p></div>
+    </section>
+    <section class="panel comparison">
+      <h2>管理员操作中断，取消还算数吗？</h2>
+      <p>在三个位置终止管理进程，再让原请求晚到。只有提交后，授权和证明才同时生效。</p>
+      <div class="crashes">
+        ${admin.crashes.map((c,i)=>`<div><strong>${['刚写入撤销','刚写入证明','事务已提交'][i]}</strong>
+          <p>重启后授权${c.active_after_kill?'仍有效':'已撤销'}，保留 ${c.proofs_after_kill} 份证明。</p>
+          ${state(c.sender)}<span>${c.late==='delivered'?'迟到写入成功':'迟到写入被拒'}</span></div>`).join('')}
+      </div>
+    </section>
+    <div class="follow-grid">${routeLink('before_commit-steady','回看初始状态','原授权有效，但未找到收件记录。')}
+      ${routeLink('proof','另一份授权可否继续使用？','查看同一内容在两次授权下的独立证据。')}</div>`;
+    $('#command').textContent=command('conditional_stop','--order '+order);
+  }
+  function showProof(key){
+    activeControl=key;
+    const v=sender.controls.find(r=>r.case===key);
+    const rival=sender.contention.find(c=>c.evidence==='superseded');
+    const successor=admin.regrants.find(r=>r.history==='retired');
+    root.innerHTML=`<div class="workgrid checks">
+      <section class="panel"><h2>证据异常时，应该相信什么？</h2>
+        <p>选择一条异常记录，检查发送队列会不会错误结案。</p>
+        <div class="evidence-list" role="group" aria-label="异常记录">
+          ${sender.controls.map(c=>`<button type="button" data-control="${c.case}" aria-pressed="${c.case===key}">${labels[c.case][0]} ${glyph('right')}</button>`).join('')}
+        </div>
+      </section>
+      <section class="panel decision delivery_unknown" aria-live="polite">
+        <span class="decision-label">${glyph('delivery_unknown')} ${title[v.sender]}</span>
+        <h2 id="proof-title">${labels[key][0]}</h2><p>${labels[key][1]}</p>
+        <div class="decision-text"><strong>核验返回 <code>${v.error}</code></strong><p>这组实验保留了接收端的真实写入次数作为对照。发送端必须拿到能验证的原始证据才能结案。</p></div>
+        <dl class="metrics">${metric('实际收件',v.effects+' 条')}${metric('本地保存回执',v.receipt_saved?'是':'否')}${metric('队列状态','<code>'+v.sender+'</code>')}</dl>
+      </section>
+    </div>
+    <section class="panel comparison">
+      <h2>相同内容，两次独立授权</h2><p>原授权被替换后，新授权提交了相同请求键、相同内容的消息。两笔操作要分开判断。</p>
+      <div class="proof-grid">
+        <div><span>收件箱总记录</span><strong>${rival.inbox_rows} 条</strong><p>新授权的消息已经写入。</p></div>
+        <div><span>属于原操作</span><strong>${rival.original_effects} 条</strong><p>原授权失效，不能借用新回执。</p></div>
+        <div><span>原发送端结案</span><strong>${title[rival.sender]}</strong><p>${rival.callers} 个复核进程一致，终态写入 ${rival.terminal_writes} 次。</p></div>
+      </div>
+      <div class="study-note">${glyph('fault')}<p>另一次取消实验中，对原操作发起取消后，新授权${successor.successor_active?'仍然有效':'已失效'}。核对范围限定到具体的一次颁发。</p></div>
+    </section>
+    <details class="panel scope"><summary>这些结论需要哪些条件？</summary>
+      <p>发出前，可信宿主要把原授权、消息正文、接收方和队列项绑定起来。收件方必须参与校验，在同一事务中保存收件和回执，并保留授权历史。</p>
+      <p>两端分别提交。证据只能在受信的接收端文件复核，无法替任意第三方邮件服务证明投递，也不能排除管理员回滚整个数据库。</p>
+    </details>
+    <div class="follow-grid">${routeLink('before_commit-regrant','回看原授权被替换','对照中断前后的事务边界。')}
+      ${routeLink('stop-DS','送达后再取消','检查原回执和授权是否保留。')}</div>`;
+    $('#command').textContent=command('sender_resolution','--check')+'\n'+command('conditional_stop','--check');
+  }
+  function render(fragment,focus) {
+    if(!trustedView()) { warn(); return; }
+    const row=rows.find(r=>pageID(r)===fragment);
+    const order=/^stop-(SD|DS)$/.exec(fragment);
+    const control=fragment==='proof'?'wrong_receipt':fragment.slice(6);
+    const proof=(fragment==='proof'||fragment.startsWith('proof-')) && Object.hasOwn(labels,control);
+    const [key,selected,...extra]=(fragment==='ticket'?'pep_only':fragment.slice(7)).split('~');
+    const ticket=(fragment==='ticket'||fragment.startsWith('ticket-')) && Object.hasOwn(ticketExamples,key) &&
+      !extra.length && (selected===undefined || Object.hasOwn(cutsText,selected));
+    if(ticket) selectedInspection=selected||'after_claim';
+    activeMode=row?'receipt':order?'stop':proof?'proof':ticket?'ticket':'';
+    headline.textContent=ticket?'撤销读取权限，回复还能送达吗？':initialCopy[0];
+    subtitle.textContent=ticket?'在同一张合成工单上，跟踪取证、回复审查、发送和收件。核对授权更改在哪一步生效。':initialCopy[1];
+    $('#replay').hidden=!activeMode;
+    if(ticket) showTicket(key);
+    else if (row) showCase(row);
+    else if(order) showStop(order[1]);
+    else if(proof) showProof(control);
+    else root.innerHTML=`<section class="panel"><h2>未找到这组实验</h2><p>请选择已有的中断点或处理顺序。</p><a class="secondary" href="#${preferred}">回到原授权替换案例</a></section>`;
+    for(const a of document.querySelectorAll('[data-view]')){
+      if(a.dataset.view===activeMode) a.setAttribute('aria-current','page');
+      else a.removeAttribute('aria-current');
+      a.href='#'+({ticket:'ticket-'+activeTicket,receipt:activeCase,stop:'stop-'+lastOrder,proof:'proof-'+activeControl})[a.dataset.view];
+    }
+    if(focus) root.querySelector(focus)?.focus({preventScroll:true});
+  }
+  function update(fragment,focus) {
+    try { history.replaceState(null,'','#'+fragment); } catch { /* local file */ }
+    render(fragment,focus);
+  }
+  function inspectSelection(key,focus){
+    if(!Object.hasOwn(cutsText,key)||!trustedView()){warn(); return;}
+    selectedInspection=key;
+    const opened=$('.inspect-panel details').open;
+    $('.inspect-panel').outerHTML=inspectionCard(key);
+    $('.inspect-panel details').open=opened;
+    $(focus)?.focus({preventScroll:true});
+    try { history.replaceState(null,'','#ticket-'+activeTicket+'~'+key); } catch { /* local file */ }
+  }
+  root.addEventListener('change',event=>{
+    if(event.target.id==='inspect-select') inspectSelection(event.target.value,'#inspect-select');
+    if(event.target.id==='ticket-select') update('ticket-'+event.target.value,'#ticket-select');
+  });
+  root.addEventListener('click',event=>{
+    const el=event.target.closest('button');
+    if(!el) return;
+    const {choice,order,control,total,ticket,inspect}=el.dataset;
+    if (inspect) {inspectSelection(inspect,'[data-inspect="'+inspect+'"]');return;}
+    if(ticket) {
+      const stay=el.closest('.ticket-shortcuts')?'[data-ticket="'+ticket+'"][aria-pressed]':
+        el.classList.contains('ticket-flip')?'.ticket-flip':'#ticket-select';
+      update('ticket-'+ticket,stay);
+      if(stay==='#ticket-select') $('.ticket-detail').scrollIntoView({block:'nearest'});
+      return;
+    }
+    if(choice){
+      const stepper=el.closest('.stepper');
+      const focus=stepper?`.stepper button[aria-label="${el.getAttribute('aria-label')}"]`:`.matrix-grid [data-choice="${choice}"]`;
+      update(choice,focus);
+    }else if (order) update('stop-'+order,`[data-order="${order}"]`);
+    else if (control) update('proof-'+control,`[data-control="${control}"]`);
+    else if(total) {
+      aggregate=total==='yes';
+      render(activeCase,`[data-total="${total}"]`);
+    }
+  });
+  root.addEventListener('keydown',event=>{
+    const cell=event.target.closest('.cell');
+    if(!cell) return;
+    const delta={ArrowLeft:-1,ArrowUp:-3,ArrowRight:1,ArrowDown:3}[event.key];
+    if(!delta) return;
+    event.preventDefault();
+    const next=rows.findIndex(r=>pageID(r)===cell.dataset.choice)+delta;
+    if (next>=0 && next<rows.length){
+      const id=pageID(rows[next]);
+      update(id,`.cell[data-choice="${id}"]`);
+    }
+  });
+  $('.skip').addEventListener('click',ev=>{ev.preventDefault();root.focus();});
+  $('#replay').onclick=()=>{$('#copy-note').textContent='';$('#instructions').showModal();};
+  $('#copy').onclick=async()=>{
+    try {
+      await navigator.clipboard.writeText($('#command').textContent);
+      $('#copy-note').textContent='已复制';
+    } catch {
+      const range=document.createRange();
+      range.selectNodeContents($('#command'));
+      const selection=getSelection();
+      selection.removeAllRanges();selection.addRange(range);
+      $('#copy-note').textContent='已选中，请手动复制';
+    }
+  };
+  function navigate(){
+    if($('#instructions').open) $('#instructions').close();
+    render(location.hash.slice(1)||preferred);
+  }
+  window.addEventListener('hashchange',navigate);
+  navigate();
+})();
