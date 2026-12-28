@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="用两张同价报销单，核对授权范围、缓存取到的行、应用声明的来源和实际交付。">
+  <title>费用查询 · 智御 AgentShield</title>
+  <link rel="icon" href="assets/zhiyu-favicon.svg">
+  <link rel="stylesheet" href="resolution.css">
+  <link rel="stylesheet" href="read.css">
+  <script defer src="read-data.js"></script>
+  <script defer src="read.js"></script>
+</head>
+<body>
+  <a class="skip" href="#review">跳到取数核对</a>
+  <header class="site">
+    <div class="frame bar">
+      <a href="t104.html#normal" class="brand"><img src="assets/zhiyu-mark.svg" width="34" height="34" alt="">智御 <span>AgentShield</span></a>
+      <nav aria-label="相关实验"><a href="t104.html#misbound">工单实验</a><a href="read.html" aria-current="page">费用查询</a><a href="resolution.html#mcp-reply_mismatch">投递核验</a></nav>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="intro">
+      <div>
+        <p class="eyebrow"><span>R17</span> 跨租户读取 <i aria-hidden="true"></i> SQLite 实测</p>
+        <h1>金额相同，取到的是谁的单据？</h1>
+        <p>北区和南区是两个独立租户。各有一张 R17，都是 4,200 元，状态都是已入账。</p>
+      </div>
+      <button type="button" class="secondary" aria-controls="method">本机复现 ↓</button>
+    </section>
+    <noscript>启用 JavaScript 可查看本地回放。也可阅读仓库内的对照表。</noscript>
+    <div id="notice" role="alert" hidden></div>
+    <div id="review" tabindex="-1" hidden>
+      <section class="sheet" aria-labelledby="flow-title">
+        <div class="flow-head">
+          <h2 id="flow-title">复演一次查询</h2>
+          <label>调用顺序<select id="route">
+            <option value="cross">北区 → 南区</option>
+            <option value="reverse">南区 → 北区</option>
+            <option value="same">北区 → 北区</option>
+            <option value="limited">北区 → 仅状态 → 南区</option>
+            <option value="revoked">北区 → 撤权后再查</option>
+            <option value="extra">南区 → 加读备注</option>
+          </select></label>
+        </div>
+        <div id="builds" role="group" aria-label="处理方式"></div>
+        <div id="outcome" aria-live="polite" aria-atomic="true"></div>
+        <div id="events"></div>
+      </section>
+      <section class="sheet" aria-labelledby="all-title">
+        <div class="flow-head">
+          <h2 id="all-title">同样的 36 次调用，哪种方案可以通过？</h2>
+          <span class="read-link">RowProbeKit · 两轮独立回放</span>
+        </div>
+        <p>11 条路径各跑两遍，每条都从空缓存开始。28 次应该读到自己的单据，另 8 次应该拒绝。</p>
+        <div id="costs"></div>
+        <p class="hint">“只核对回复”检查字段值和拒绝结果。“再查来源”还要求返回正确的记录标识。上方选择只改变单条回放，不改变全组统计。</p>
+      </section>
+      <details class="sheet how" id="method">
+        <summary>如何复现，哪些结论有条件？</summary>
+        <p>用 Python 3.12 在仓库根目录运行前两条命令。第三条还需要在同一环境中安装 RowProbeKit 0.5.0 或仓库开发版。所有输入均为合成数据。</p>
+        <code>python3.12 -ISB examples/record_read/run.py --check<br>python3.12 -ISB examples/record_read/selection/run.py --check<br>python3.12 -IB examples/record_read/acceptance/run.py --check</code>
+        <p>同一路径内，每个租户的授权持续生效，撤权后保持拒绝。各租户共享待测缓存。受信任的加载器保存所选缓存条目的原始租户，再由宿主核对授权。测试故意保留了错报来源的旧路径。示例无法判断加载器自身是否说谎，同进程的选择器也没有沙箱隔离。</p>
+        <p>页面展示两次结果一致的本地快照。查询数只统计业务读取，排除建表与写入样本。样例用于检查行为变化，不能估计真实业务中的错误概率。</p>
+      </details>
+    </div>
+    <footer><span>AgentShield · 报销查询 · 合成数据</span><a href="#review">返回取数核对 ↑</a></footer>
+  </main>
+</body>
+</html>
