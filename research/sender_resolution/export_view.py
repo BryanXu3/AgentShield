@@ -16,6 +16,7 @@ from research.sender_resolution import oracle as sender_oracle
 from research.sender_resolution import run as sender
 from research.ticket_delivery import run as tickets
 from research.ticket_delivery.inspection import run as inspect
+from research.ticket_delivery.recovery import run as lease
 
 TARGET = Path(__file__).resolve().parents[2] / "web/resolution-data.js"
 
@@ -42,8 +43,17 @@ def render() -> bytes:
         comparison["cases"]
     ):
         raise ValueError("Inconsistent stopped database comparison")
+    recovery_rows = json.loads(lease.SNAPSHOT.read_bytes())
+    if (
+        recovery_rows.get("schema") != 1
+        or tuple(recovery_rows["cases"]) != tuple(lease.CASES)
+        or recovery_rows["summary"]["process_exits"] != len(lease.INTERRUPTED)
+        or recovery_rows["summary"]["targeted_other_changes"] != 0
+    ):
+        raise ValueError("Unexpected targeted T-104 recovery results")
     data = {
-        "schema": "resolution/2",
+        "schema": "resolution/3",
+        "lease": recovery_rows,
         "sender": recovery,
         "admin": admin,
         "tickets": integration,

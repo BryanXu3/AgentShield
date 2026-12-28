@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "summary": {
+    "cases": 14,
+    "process_exits": 11,
+    "live_claims_preserved": 2,
+    "batch_other_changes": 1,
+    "targeted_other_changes": 0,
+    "racing_supervisors": 4,
+    "race_expiries": 1
+  },
+  "cases": {
+    "claim_before": {
+      "state": "claimed",
+      "expired": false,
+      "evidence": "unchecked",
+      "original_rows": 0,
+      "other_changed": false
+    },
+    "claim_at": {
+      "state": "delivery_unknown",
+      "expired": true,
+      "evidence": "pending",
+      "original_rows": 0,
+      "other_changed": false
+    },
+    "claim_after": {
+      "state": "delivery_unknown",
+      "expired": true,
+      "evidence": "pending",
+      "original_rows": 0,
+      "other_changed": false
+    },
+    "commit_before": {
+      "state": "claimed",
+      "expired": false,
+      "evidence": "unchecked",
+      "original_rows": 1,
+      "other_changed": false
+    },
+    "commit_at": {
+      "state": "delivered",
+      "expired": true,
+      "evidence": "receipt",
+      "original_rows": 1,
+      "other_changed": false
+    },
+    "commit_after": {
+      "state": "delivered",
+      "expired": true,
+      "evidence": "receipt",
+      "original_rows": 1,
+      "other_changed": false
+    },
+    "revoked_only": {
+      "state": "delivery_unknown",
+      "expired": true,
+      "evidence": "none",
+      "original_rows": 0,
+      "other_changed": false
+    },
+    "stopped": {
+      "state": "not_delivered",
+      "expired": true,
+      "evidence": "revoked",
+      "original_rows": 0,
+      "other_changed": false
+    },
+    "superseded": {
+      "state": "not_delivered",
+      "expired": true,
+      "evidence": "superseded",
+      "original_rows": 0,
+      "other_changed": false
+    },
+    "batch": {
+      "expired_rows": 2,
+      "original_rows": 1,
+      "other_changed": true
+    },
+    "race": {
+      "callers": 4,
+      "expiries": 1,
+      "writes": [
+        "delivery_unknown",
+        "delivered"
+      ],
+      "state": "delivered",
+      "original_rows": 1,
+      "other_changed": false
+    },
+    "late_accept": {
+      "at_expiry": "delivery_unknown",
+      "after_arrival": "delivered",
+      "ticket": "open",
+      "transport_calls": 1,
+      "evidence": "receipt",
+      "original_rows": 1,
+      "other_changed": false
+    },
+    "late_stopped": {
+      "at_expiry": "not_delivered",
+      "after_arrival": "not_delivered",
+      "ticket": "open",
+      "transport_calls": 1,
+      "evidence": "revoked",
+      "original_rows": 0,
+      "other_changed": false
+    },
+    "late_ack": {
+      "at_expiry": "delivered",
+      "after_arrival": "delivered",
+      "ticket": "open",
+      "transport_calls": 1,
+      "evidence": "receipt",
+      "original_rows": 1,
+      "other_changed": false
+    }
+  }
+}

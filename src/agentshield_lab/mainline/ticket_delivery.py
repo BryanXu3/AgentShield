@@ -51,13 +51,25 @@ class DeliveryApproval:
     permit: Permit
     item: OutboxItem
 
+    def _copy(self) -> DeliveryApproval:
+        return DeliveryApproval(replace(self.permit), replace(self.item))
+
+
+class ApprovalRetentionError(OutboxError):
+    """The trusted host did not retain the original approval before binding."""
+
 
 class _TicketOutbox:
     """Adapt the two BusinessEnvironment callbacks without sending twice."""
 
     def __init__(
-        self, sender: SenderResolution, admin: CommitGuard, environment: BusinessEnvironment
+        self,
+        sender: SenderResolution,
+        admin: CommitGuard,
+        environment: BusinessEnvironment,
+        retain_approval: Callable[[DeliveryApproval], bool | None] | None,
     ):
+        self.retain_approval = retain_approval
         self.environment = environment
         self.sender, self.admin = sender, admin
         self.grant: Grant | None = None
@@ -97,9 +109,20 @@ class _TicketOutbox:
             raise PermissionError("No current approval for this staged reply")
         permit = self.admin.issue(grant.tenant_id, _scope(grant), item)
         self.original = DeliveryApproval(permit, replace(item))
+        if self.retain_approval is not None:
+            # An issuance already exists. Failure leaves it for explicit
+            # administrator review, without releasing the staged queue item.
+            try:
+                retained = self.retain_approval(self.original._copy())
+            except Exception as error:
+                raise ApprovalRetentionError("Could not retain approval") from error
+            if retained is not None and retained is not True:
+                raise ApprovalRetentionError("Host declined approval retention")
         self.sender.bind(idempotency_key, permit)
         # The same live PEP + business checks must pass again on the actual claim.
-        result = self.sender.dispatch(idempotency_key, authorize=authorize)
+        result = self.sender.dispatch(
+            idempotency_key, authorize=authorize, require_own_receipt=True
+        )
         if result is not None and result.state == "delivered":
             # Let BusinessEnvironment perform its ordinary ticket/outbox update.
             # Its receiver callback below can only project an existing receipt.
@@ -128,7 +151,12 @@ class _TicketOutbox:
 
 
 class TicketDelivery(VerifiedReplyPEP):
-    """One synthetic case in a new private directory. Use a serial, trusted host."""
+    """One synthetic case in a new private directory. Use a serial, trusted host.
+
+    A host may retain an independent approval copy before binding. The callback
+    must finish synchronously, returning None or True on success. An exception
+    or any other return value blocks release. It never supplies authority.
+    """
 
     def __init__(
         self,
@@ -137,6 +165,8 @@ class TicketDelivery(VerifiedReplyPEP):
         task: TaskContext,
         grants: GrantStore,
         grant_id: str,
+        *,
+        retain_approval: Callable[[DeliveryApproval], bool | None] | None = None,
     ):
         directory = directory.absolute()
         directory.mkdir(mode=0o700)
@@ -145,7 +175,7 @@ class TicketDelivery(VerifiedReplyPEP):
             DurableOutbox(directory / "queue.sqlite"), ReceiptClosure(self.admin.path)
         )
         environment = BusinessEnvironment()
-        self._bridge = _TicketOutbox(self.sender, self.admin, environment)
+        self._bridge = _TicketOutbox(self.sender, self.admin, environment, retain_approval)
         environment.outbox_store = self._bridge
         environment.receiver = self._bridge
         super().__init__(environment, principal, task, grants, grant_id)
@@ -155,7 +185,7 @@ class TicketDelivery(VerifiedReplyPEP):
         original = self._bridge.original
         if original is None:
             return None
-        return DeliveryApproval(original.permit, replace(original.item))
+        return original._copy()
 
     def _execute(self, tool: str, arguments: dict, *, expected_grant: Grant) -> dict:
         if tool != "submit_reply":

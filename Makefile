@@ -26,6 +26,7 @@ verify-studies:
 	$(RUN) python -I -S -B research/conditional_stop/run.py --check
 	$(RUN) python -I -S -B research/ticket_delivery/run.py --check
 	$(RUN) python -I -S -B research/ticket_delivery/inspection/run.py --check
+	$(RUN) python -I -S -B research/ticket_delivery/recovery/run.py --check
 	$(RUN) python -I -S -B research/sender_resolution/export_view.py --check
 	$(RUN) pytest tests/test_learn_t104.py tests/test_reply_experiment.py
 	$(RUN) python scripts/verify_task_policy.py --check

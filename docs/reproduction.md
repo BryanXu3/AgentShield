@@ -57,7 +57,23 @@ python3.12 -ISB research/conditional_stop/run.py --order DS
 2. [重发许可的案例](https://bryanxu3.github.io/AgentShield/resolution.html#before_commit-regrant)在原请求提交前终止子进程。对账程序核对原消息及原许可被替换的证明。新的许可不能替代旧请求的凭据。
 3. 在[管理员有条件停止](https://bryanxu3.github.io/AgentShield/resolution.html#stop-SD)实验中，`S` 表示管理员操作，`D` 表示消息提交。先执行 `S` 会阻止尚待处理的请求。先完成 `D` 则返回原回执，保留授权。超时不会自动触发管理员操作。
 
-以上分别测试受控超时、进程中断以及提交顺序。样本有各自的条件和分母，不能相加得到生产环境成功率。可在[工单实验](../research/ticket_delivery/README.md)、[发送端对账](../research/sender_resolution/README.md)和[条件停止](../research/conditional_stop/README.md)中定位程序和完整记录。
+### 复核到期的认领
+
+[移动时间点](https://bryanxu3.github.io/AgentShield/resolution.html#lease-claim_at)，区分“工作进程不再持有任务”和“消息没有送达”。六个时点样例使用独立文件。每次测试都记录另一笔已到期任务的状态，便于比较全队列批处理和单笔接管。
+
+```sh
+python3.12 -ISB research/ticket_delivery/recovery/run.py --case claim_before
+python3.12 -ISB research/ticket_delivery/recovery/run.py --case claim_at
+python3.12 -ISB research/ticket_delivery/recovery/run.py --case commit_at
+python3.12 -ISB research/ticket_delivery/recovery/run.py --case late_ack
+python3.12 -ISB research/ticket_delivery/recovery/run.py --check
+```
+
+前两行只差一秒。`claimed` 表示仍由原进程持有，`delivery_unknown` 表示接管后仍缺少结案证据。第三行中收件端已提交，`receipt` 使队列转为 `delivered`。第四行让旧进程在接管完成后返回，确认工单仍为 `open`、发送调用只有一次。最后一行重建 [14 组观察](../research/ticket_delivery/recovery/results.json)，其中 11 组中断子进程，3 组暂停后恢复线程。
+
+[接入说明](../research/ticket_delivery/recovery/README.md)给出独立留存批准的接口。若要在浏览器核对结果，安装 Playwright 及相应浏览器后运行 `uv run --locked --group browser python scripts/verify_resolution_view.py --browser webkit`，也可将 `webkit` 换成 `chrome`。
+
+各组实验分别测试受控超时、进程中断、认领到期以及提交顺序。样本有各自的条件和分母，不能相加得到生产环境成功率。可在[工单实验](../research/ticket_delivery/README.md)、[发送端对账](../research/sender_resolution/README.md)和[条件停止](../research/conditional_stop/README.md)中定位程序和完整记录。
 
 ## 在控制台复核内部报告
 

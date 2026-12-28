@@ -86,6 +86,17 @@ python3.12 -ISB research/ticket_delivery/inspection/run.py --case after_commit
 
 前两行比较受控超时。第三行在收件箱提交后中断本机子进程，再[只读检查两份已停写的数据库](research/ticket_delivery/inspection/README.md)。此时收件端已有回执，队列却还停在 `claimed`。
 
+## 进程中断后，谁能接管工单？
+
+把[核验时刻](https://bryanxu3.github.io/AgentShield/resolution.html#lease-commit_at)从到期前一秒调到正好到期。两条队列记录原先都显示“已认领”。到期前，原进程仍有处理权。到期后，[定向接管](research/ticket_delivery/recovery/README.md)用发送前独立留存的原批准核验，只更新匹配的那一次认领。
+
+| 中断时刻 | 到期前一秒 | 正好到期 | 收件箱中的原消息 |
+| --- | --- | --- | ---: |
+| 刚认领 | 已认领 | 待确认 | 0 条 |
+| 收件事务提交后 | 已认领 | 已送达 | 1 条 |
+
+再看[回执晚到](https://bryanxu3.github.io/AgentShield/resolution.html#lease-late_ack)。接管程序已经核实送达，旧进程不能再把工单改成“已回复”。收件箱里只有一条消息，工单仍需单独授权处理。实验使用受控时钟、可信主机和本地 SQLite 文件。
+
 ## 可选的接收端实验
 
 这些实验在控制台之外运行，需要接收端配合，将许可、收件箱和证明放在同一个 SQLite 数据库中。

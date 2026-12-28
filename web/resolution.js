@@ -242,12 +242,115 @@
     $('#command').textContent=command('ticket_delivery','--case '+key)+'\n'+command('ticket_delivery','--case '+other);
   }
 
+  const leaseTimes={before:'到期前 1 秒',at:'正好到期',after:'到期后 1 秒'};
+  const leaseCuts={claim:'认领后中断',commit:'收件提交后中断'};
+  const leaseRows={
+    revoked_only:['仅撤销许可','只能确认许可已撤销','接收端没有存下这次操作的未送达证明。接管程序只查证据，不替管理员出具证明。'],
+    stopped:['停止原操作','停止时已确认没有写入','管理员在接收端核对了这笔操作，阻止它继续写入，并留下可复核的未送达证明。'],
+    superseded:['换发许可','新许可不能替旧操作结案','接收端已经为旧操作存下失效证明。另一份许可的收件记录归新操作，单独计数。'],
+    late_accept:['原请求晚到','原请求随后写入收件箱','第一次检查没有足够证据。原请求仍可送达，稍后重新核对原回执，队列才转为已送达。'],
+    late_stopped:['先停止再到达','晚到的原请求被拒绝','管理员先在接收端停止原操作。原请求随后到达，证明仍然成立，收件箱没有增加记录。'],
+    late_ack:['回执晚到','旧进程不能把工单改为已回复','接管时已查到原始回执。旧进程随后拿到同一回执，已经无权更新工单。工单仍然打开，业务状态需要单独核对。'],
+    batch:['批量过期','两条认领都被处理','队列里另有一笔已到期的任务。显式批处理会处理所有到期任务。这个对照没有继续核对收件结果。'],
+    race:['并发接管','四个核验者只有一次过期转换','四个线程各自打开连接，核对同一条原始批准。队列先转为待确认，再凭原回执确认已送达。另一笔任务保持原样。']
+  };
+  const leaseGroups=[
+    ['撤销后的证据',['revoked_only','stopped','superseded']],
+    ['旧进程恢复',['late_accept','late_stopped','late_ack']],
+    ['同队列对照',['batch','race']]
+  ];
+  const clockKeys=Object.keys(leaseCuts).flatMap(k=>Object.keys(leaseTimes).map(t=>k+'_'+t));
+  const leaseKeys=[...clockKeys,...Object.keys(leaseRows)];
+  const leaseStates={claimed:'原进程持有',...title};
+  const leaseEvidence={unchecked:'尚未检查',none:'没有证明',pending:'请求仍可到达',receipt:'原回执',revoked:'停止证明',superseded:'失效证明'};
+  let activeLease='commit_at';
+  function checkLease(lab){
+    if(lab?.schema!==1 || !lab.summary || Object.keys(lab.cases).length!==leaseKeys.length)return false;
+    const rows=lab.cases,summary=lab.summary;
+    const is=(key,state,evidence)=>rows[key].state===state&&rows[key].evidence===evidence;
+    return summary.cases===14 && summary.process_exits===11 && summary.live_claims_preserved===2 &&
+      summary.batch_other_changes===1 && summary.targeted_other_changes===0 &&
+      summary.racing_supervisors===rows.race.callers && summary.race_expiries===rows.race.expiries &&
+      leaseKeys.every(k=>rows[k].other_changed===(k==='batch')) &&
+      clockKeys.every(k=>{
+        const r=rows[k],committed=k.startsWith('commit_'),live=k.endsWith('_before');
+        return r.expired===!live && r.original_rows===Number(committed) &&
+          (live?is(k,'claimed','unchecked'):committed?is(k,'delivered','receipt'):is(k,'delivery_unknown','pending'));
+      }) &&
+      ['revoked_only','stopped','superseded'].every(k=>rows[k].expired===true && rows[k].original_rows===0) &&
+      is('revoked_only','delivery_unknown','none') && is('stopped','not_delivered','revoked') &&
+      is('superseded','not_delivered','superseded') &&
+      rows.batch.expired_rows===2 && rows.batch.original_rows===1 &&
+      rows.race.callers===4 && rows.race.expiries===1 && rows.race.original_rows===1 &&
+      rows.race.state==='delivered' && rows.race.writes.join(',')==='delivery_unknown,delivered' &&
+      ['late_accept','late_stopped','late_ack'].every(k=>{
+        const r=rows[k],stop=k==='late_stopped';
+        return r.ticket==='open' && r.original_rows===Number(!stop) && r.transport_calls===1 &&
+          r.evidence===(stop?'revoked':'receipt') && r.after_arrival===(stop?'not_delivered':'delivered') &&
+          r.at_expiry===(k==='late_accept'?'delivery_unknown':r.after_arrival);
+      });
+  }
+  function showLease(key) {
+    activeLease=key;
+    const {cases,summary}=lease,r=cases[key],timing=clockKeys.includes(key);
+    const [cut,when]=key.split('_');
+    const clock=timing?when:'at',waiting=timing&&!r.expired;
+    const late=key.startsWith('late_');
+    const decorate=(s)=>s==='claimed'?'<span class="lease-held">'+glyph('delivery_unknown')+'原进程持有</span>':state(s);
+    const button=(k,label,extra='')=>`<button data-lease="${k}" aria-pressed="${key===k}">${label}${extra}</button>`;
+    const guide=timing?[leaseCuts[cut]+' · '+leaseTimes[when],
+      waiting?'租约仍有效，保留原认领':r.original_rows?'凭原始回执确认送达':'没有回执，先保留待确认',
+      waiting?'租约是这条任务的临时处理权。接管程序不会提前收回它。实验另行检查收件箱，但不会据此改写仍在处理的任务。':
+        r.original_rows?'接收端已经把消息和回执一起提交。租约到期后，接管程序只更新这笔任务的队列状态，收件箱里仍然只有一条。':
+        '原进程在第一次发送前中断。核验者只有原批准和空收件记录，无法据此排除请求仍在途中。复核后保持待确认，避免重复发送。']:leaseRows[key];
+    const stage=late?r.after_arrival:r.state;
+    const trace=timing?[
+      ['发件队列','已认领'],['收件提交',r.original_rows?'已提交':'未提交'],['原认领',waiting?'仍有效':'已到期'],['核验',leaseEvidence[r.evidence]]
+    ]:null;
+    const fact=(a,b,c)=>`<div><dt>${a}</dt><dd>${b}</dd><dd>${c}</dd></div>`;
+    const facts=late?fact('队列状态',leaseStates[r.at_expiry],leaseStates[r.after_arrival])+fact('工单','—',r.ticket==='open'?'仍打开':'已更新'):
+      key==='batch'||key==='race'?fact('过期转换',cases.batch.expired_rows+' 次',cases.race.expiries+' 次')+
+        fact('另一笔任务',cases.batch.other_changed?'已改变':'保持原样',cases.race.other_changed?'已改变':'保持原样'):
+      fact('租约',r.expired?'已到期':'仍有效',leaseEvidence[r.evidence])+fact('收件端','原消息 '+r.original_rows+' 条',leaseStates[stage]);
+    const headings=late?['核对项','接管时','旧进程返回后']:key==='batch'||key==='race'?['核对项','全队列过期','四方定向接管']:['核对项','原始记录','队列核验'];
+    const panel=`<section class="panel lease-detail" aria-live="polite" data-recovery="${key}">
+      <div class="panel-head"><span class="meta">${guide[0]}</span>${stage?decorate(stage):'<span class="lease-held">批量对照</span>'}</div>
+      <h2>${guide[1]}</h2><p>${guide[2]}</p>
+      ${trace?`<ol class="trace">${trace.map(([a,b],i)=>`<li class="${i===0||i===1&&r.original_rows||i>1&&!waiting?'done':''}"><span class="node"></span>${a}<small>${b}</small></li>`).join('')}</ol>`:
+      `<dl class="lease-facts">${fact(...headings)}${facts}</dl>`}
+      <dl class="metrics">${metric('原消息收件',r.original_rows+' 条')}${metric(late?'原发送调用':'核验重发',late?r.transport_calls+' 次':'0 次')}${metric('另一笔任务',r.other_changed?'已改变':'未改变')}</dl>
+      ${late?'<p class="lease-note">原请求只调用了一次发送接口。旧进程恢复后再次提交同一请求，也没有触发第二次发送。</p>':''}
+    </section>`;
+    root.innerHTML=`<div class="lease-grid">
+      <section class="panel lease-clock">
+        <div class="panel-head"><h2>同一条认领，两个中断点</h2><span class="meta">6 次独立运行</span></div>
+        <p>选择核验时刻，再比较两行。进程中断时，发送队列里都显示「已认领」。</p>
+        <div class="lease-axis">${Object.entries(leaseTimes).map(([t,name])=>button((timing?cut:'commit')+'_'+t,name,`<i aria-hidden="true"></i>`)).join('')}</div>
+        <div class="lease-pair">${Object.entries(leaseCuts).map(([c,name])=>{
+          const k=c+'_'+clock,trial=cases[k];
+          return button(k,`<span><b>${name}</b><small>原消息收件 ${trial.original_rows} 条</small></span>`,decorate(trial.state));
+        }).join('')}</div>
+        <p class="lease-note">${timing?leaseTimes[clock]:'到期时的基准对照'} · ${clock==='before'?'先保护仍有效的租约，两个认领都不改变。':'租约到期只结束原处理权。是否已经送达，需要另查收件证据。'}</p>
+      </section>
+      ${panel}</div>
+      <section class="panel lease-studies">
+        <div class="panel-head"><h2>换一个条件再核对</h2><span class="meta">共 ${summary.cases} 组 · ${summary.process_exits} 次子进程中断</span></div>
+        <div class="lease-choices">${leaseGroups.map(([label,ids])=>`<div><h3>${label}</h3><div>${ids.map(k=>button(k,leaseRows[k][0])).join('')}</div></div>`).join('')}</div>
+        <p>由受信任的服务在发送前单独留存原批准。定向核验只更新匹配的队列项。这里使用可控时钟和本地 SQLite，旧进程恢复的三组用同步事件暂停发送线程。</p>
+      </section>
+      <div class="follow-grid">
+        ${routeLink('ticket-pending~after_commit','只查看，不接管','两边都停写后，检查队列和接收端各自留下的记录。')}
+        ${routeLink('stop-DS','取消和送达谁先完成？','调整提交顺序，比较原回执和未送达证明。')}
+      </div>`;
+    $('#command').textContent=command('ticket_delivery/recovery','--case '+key);
+  }
+
   function verified(wrapper) {
-    if (!wrapper || wrapper.data?.schema!=='resolution/2') return false;
+    if (!wrapper || wrapper.data?.schema!=='resolution/3') return false;
     const {sender,admin} = wrapper.data;
     let n=2166136261;
     for (const ch of JSON.stringify(wrapper.data)) n=Math.imul(n^ch.charCodeAt(0),16777619);
-    if ((n>>>0)!==wrapper.stamp || sender?.schema!==1 || admin?.schema!==1 || !ticketChecks(wrapper.data.tickets) || !checkInspection(wrapper.data.inspection)) return false;
+    if ((n>>>0)!==wrapper.stamp || sender?.schema!==1 || admin?.schema!==1 || !ticketChecks(wrapper.data.tickets) || !checkInspection(wrapper.data.inspection) || !checkLease(wrapper.data.lease)) return false;
     const ids = Object.keys(cuts).flatMap(c=>Object.keys(changes).map(g=>c+'-'+g));
     return sender.recovery.length===9 && sender.recovery.every((v,i)=>pageID(v)===ids[i] &&
       Object.hasOwn(title,v.sender) && Object.hasOwn(evidence,v.evidence) && v.retries===0) &&
@@ -263,7 +366,7 @@
     try { return verified(pack); } catch { return false; }
   }
   if (!trustedView()) { warn(); return; }
-  const {sender,admin,tickets,inspection}=pack.data;
+  const {sender,admin,tickets,inspection,lease}=pack.data;
   const headline=$('.intro h1'), subtitle=$('.intro h1+p');
   const initialCopy=[headline.textContent,subtitle.textContent];
   let activeCase=preferred,activeMode='receipt',lastOrder='SD',aggregate=false;
@@ -450,11 +553,14 @@
     const ticket=(fragment==='ticket'||fragment.startsWith('ticket-')) && Object.hasOwn(ticketExamples,key) &&
       !extra.length && (selected===undefined || Object.hasOwn(cutsText,selected));
     if(ticket) selectedInspection=selected||'after_claim';
-    activeMode=row?'receipt':order?'stop':proof?'proof':ticket?'ticket':'';
-    headline.textContent=ticket?'撤销读取权限，回复还能送达吗？':initialCopy[0];
-    subtitle.textContent=ticket?'在同一张合成工单上，跟踪取证、回复审查、发送和收件。核对授权更改在哪一步生效。':initialCopy[1];
+    const leaseKey=fragment==='lease'?'commit_at':fragment.slice(6);
+    const recovery=(fragment==='lease'||fragment.startsWith('lease-')) && leaseKeys.includes(leaseKey);
+    activeMode=recovery?'lease':row?'receipt':order?'stop':proof?'proof':ticket?'ticket':'';
+    headline.textContent=recovery?'接手工单后，要重发回复吗？':ticket?'撤销读取权限，回复还能送达吗？':initialCopy[0];
+    subtitle.textContent=recovery?'工作进程失去响应。先检查处理权是否到期，再用原批准核对收件记录。切换时间点，看看什么时候可以接管。':ticket?'在同一张合成工单上，跟踪取证、回复审查、发送和收件。核对授权更改在哪一步生效。':initialCopy[1];
     $('#replay').hidden=!activeMode;
-    if(ticket) showTicket(key);
+    if(recovery) showLease(leaseKey);
+    else if(ticket) showTicket(key);
     else if (row) showCase(row);
     else if(order) showStop(order[1]);
     else if(proof) showProof(control);
@@ -462,12 +568,12 @@
     for(const a of document.querySelectorAll('[data-view]')){
       if(a.dataset.view===activeMode) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
-      a.href='#'+({ticket:'ticket-'+activeTicket,receipt:activeCase,stop:'stop-'+lastOrder,proof:'proof-'+activeControl})[a.dataset.view];
+      a.href='#'+({lease:'lease-'+activeLease,ticket:'ticket-'+activeTicket,receipt:activeCase,stop:'stop-'+lastOrder,proof:'proof-'+activeControl})[a.dataset.view];
     }
     if(focus) root.querySelector(focus)?.focus({preventScroll:true});
   }
   function update(fragment,focus) {
-    try { history.replaceState(null,'','#'+fragment); } catch { /* local file */ }
+    syncSelection('#'+fragment);
     render(fragment,focus);
   }
   function inspectSelection(key,focus){
@@ -477,7 +583,7 @@
     $('.inspect-panel').outerHTML=inspectionCard(key);
     $('.inspect-panel details').open=opened;
     $(focus)?.focus({preventScroll:true});
-    try { history.replaceState(null,'','#ticket-'+activeTicket+'~'+key); } catch { /* local file */ }
+    syncSelection('#ticket-'+activeTicket+'~'+key);
   }
   root.addEventListener('change',event=>{
     if(event.target.id==='inspect-select') inspectSelection(event.target.value,'#inspect-select');
@@ -487,6 +593,13 @@
     const el=event.target.closest('button');
     if(!el) return;
     const {choice,order,control,total,ticket,inspect}=el.dataset;
+    if(el.dataset.lease){
+      const group=el.closest('.lease-axis,.lease-pair,.lease-choices');
+      const fromList=group.classList.contains('lease-choices');
+      update('lease-'+el.dataset.lease,'.'+group.className+' [data-lease="'+el.dataset.lease+'"]');
+      if(fromList) $('.lease-detail').scrollIntoView({block:'nearest'});
+      return;
+    }
     if (inspect) {inspectSelection(inspect,'[data-inspect="'+inspect+'"]');return;}
     if(ticket) {
       const stay=el.closest('.ticket-shortcuts')?'[data-ticket="'+ticket+'"][aria-pressed]':
@@ -532,7 +645,30 @@
       $('#copy-note').textContent='已选中，请手动复制';
     }
   };
-  function navigate(){
+  // A rapid series of edits can exhaust the browser's history update budget.
+  // Replacing just the fragment also dispatches hashchange. Keep the current
+  // controls, focus and preview when the event reflects our own edit.
+  const editedLinks=[];
+  function syncSelection(hash){
+    $('#route-warning').hidden=true;
+    if(location.hash===hash)return;
+    try { history.replaceState(history.state,'',hash); } catch { /* Same-document fallback below. */ }
+    if(location.hash===hash)return;
+    const oldURL=location.href;
+    try { location.replace(hash); } catch { /* Some local viewers disable navigation. */ }
+    if(location.hash===hash) editedLinks.push([oldURL,location.href]);
+    else $('#route-warning').hidden=false;
+  }
+  function ownEdit(event){
+    if(!event)return false;
+    const i=editedLinks.findIndex(([a,b])=>event.oldURL===a && event.newURL===b);
+    if(i<0)return false;
+    editedLinks.splice(0,i+1);
+    return true;
+  }
+  function navigate(event){
+    if(ownEdit(event))return;
+    $('#route-warning').hidden=true;
     if($('#instructions').open) $('#instructions').close();
     render(location.hash.slice(1)||preferred);
   }

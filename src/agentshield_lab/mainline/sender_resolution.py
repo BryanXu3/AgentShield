@@ -140,9 +140,18 @@ class SenderResolution:
         return item, permit, binding, proof
 
     def dispatch(
-        self, key: str, *, authorize: Callable[[OutboxItem], bool], lease_seconds: float = 60
+        self,
+        key: str,
+        *,
+        authorize: Callable[[OutboxItem], bool],
+        lease_seconds: float = 60,
+        require_own_receipt: bool = False,
     ) -> OutboxItem | None:
-        """Send at most the first claim through the originally bound receiver."""
+        """Send at most the first claim through the originally bound receiver.
+
+        A caller that projects business state can require this worker's own
+        successful completion. A receipt saved by a supervisor then returns None.
+        """
         with self.queue._db(read_only=True) as db:
             item, permit, binding, _ = self._read(db, key)
         if item.state != "guarded_queued":
@@ -161,15 +170,27 @@ class SenderResolution:
             self._verify(permit, claimed, Resolution("delivered", receipt=receipt))
             return receipt
 
+        direct_receipt = None
+
         def check_binding(db):
+            nonlocal direct_receipt
             # Use the same queue transaction as the worker's terminal update.
-            _, saved, operation, _ = self._read(db, key)
+            recorded, saved, operation, _ = self._read(db, key)
             _require(saved == permit and operation == binding, "Sender binding changed")
+            direct_receipt = recorded.receipt
 
         claimed = self.queue._claim(key, lease_seconds=lease_seconds, guard_operation=binding)
-        return self.queue._dispatch_claimed(
+        result = self.queue._dispatch_claimed(
             claimed, authorize=preflight, deliver=deliver, check_binding=check_binding
         )
+        if (
+            require_own_receipt
+            and result is not None
+            and result.state == "delivered"
+            and (not direct_receipt or result.receipt != direct_receipt)
+        ):
+            return None
+        return result
 
     def _verify(self, permit: Permit, item: OutboxItem, result: Resolution) -> None:
         if not self.ledger.verify_enrolled(permit, item, result):
@@ -196,34 +217,40 @@ class SenderResolution:
             if item.state != "delivery_unknown":
                 raise OutboxError("Only unknown delivery can be reconciled")
             result = self.ledger.resolve(permit, item)
-            if result.status == "pending":
-                return item
-            self._verify(permit, item, result)
-            if result.status == "closed":
-                proof = result.proof
-                db.execute(
-                    "UPDATE sender_bindings SET proof_id=?, reason=?, observed_version=? "
-                    "WHERE key=?",
-                    (proof.proof_id, proof.reason, proof.observed_version, key),
-                )
-                state = "not_delivered"
-            else:
-                state = "delivered"
+            return self._record(db, item, permit, result)
+
+    def _record(
+        self, db: sqlite3.Connection, item: OutboxItem, permit: Permit, result: Resolution
+    ) -> OutboxItem:
+        """Settle a verified unknown under the original queue writer transaction."""
+        _require(item.state == "delivery_unknown", "Expected an unknown delivery")
+        key = item.idempotency_key
+        if result.status == "pending":
+            return item
+        self._verify(permit, item, result)
+        if result.status == "closed":
+            proof = result.proof
             db.execute(
-                "UPDATE deliveries SET state=?,receipt=?,error=NULL,owner=NULL,lease=NULL "
-                "WHERE key=?",
-                (state, result.receipt, key),
+                "UPDATE sender_bindings SET proof_id=?, reason=?, observed_version=? WHERE key=?",
+                (proof.proof_id, proof.reason, proof.observed_version, key),
             )
-            # Verify the stored values before commit. A successful UPDATE
-            # alone cannot prove the queue and local witness agree.
-            recorded, saved, binding, witness = self._read(db, key)
-            _require(
-                saved == permit
-                and binding == self._binding(permit, item)
-                and recorded.state == state
-                and recorded.receipt == result.receipt
-                and recorded.last_error is None
-                and witness == result.proof,
-                "Resolution did not persist intact",
-            )
-            return recorded
+            state = "not_delivered"
+        else:
+            state = "delivered"
+        db.execute(
+            "UPDATE deliveries SET state=?,receipt=?,error=NULL,owner=NULL,lease=NULL WHERE key=?",
+            (state, result.receipt, key),
+        )
+        # Verify the stored values before commit. A successful UPDATE
+        # alone cannot prove the queue and local witness agree.
+        recorded, saved, binding, witness = self._read(db, key)
+        _require(
+            saved == permit
+            and binding == self._binding(permit, item)
+            and recorded.state == state
+            and recorded.receipt == result.receipt
+            and recorded.last_error is None
+            and witness == result.proof,
+            "Resolution did not persist intact",
+        )
+        return recorded

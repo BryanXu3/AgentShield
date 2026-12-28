@@ -190,6 +190,17 @@ class DurableOutbox:
                 (time.time() if now is None else now,),
             ).rowcount
 
+    @staticmethod
+    def _expire_claim(db, *, key, item_id, owner, attempt, now):
+        """Fence a single attempt under the caller's queue writer lock."""
+        DurableOutbox._check_time(now)
+        return db.execute(
+            "UPDATE deliveries SET state='delivery_unknown', owner=NULL, "
+            "error='worker_lease_expired' WHERE key=? AND item_id=? AND state='claimed' "
+            "AND owner=? AND attempts=? AND typeof(lease) IN ('integer','real') AND lease<=?",
+            (key, item_id, owner, attempt, now),
+        ).rowcount
+
     def _finish(self, key, state, *, receipt=None, error=None, attempt=None, check_binding=None):
         if not isinstance(attempt, int) or attempt <= 0:
             raise OutboxError("Claim generation required")
@@ -260,27 +271,36 @@ class DurableOutbox:
         if item is None:
             return None
 
+        key, item_id, owner, attempt = (
+            item.idempotency_key,
+            item.item_id,
+            self.worker,
+            item.attempts,
+        )
+
         def finish(state, **details):
-            self._finish(
-                item.idempotency_key,
-                state,
-                attempt=item.attempts,
-                check_binding=check_binding,
-                **details,
-            )
+            self._finish(key, state, attempt=attempt, check_binding=check_binding, **details)
+
+        def expire_original():
+            # A late completion is only evidence about this worker's own claim.
+            with self._db() as db:
+                db.execute("BEGIN IMMEDIATE")
+                self._expire_claim(
+                    db, key=key, item_id=item_id, owner=owner, attempt=attempt, now=time.time()
+                )
 
         try:
             allowed = authorize(item)
         except Exception:
             if not self._live_before_send(item):
-                return self.get(item.idempotency_key)
+                return self.get(key)
             finish("canceled", error="authorization_unavailable")
-            return self.get(item.idempotency_key)
+            return self.get(key)
         if not self._live_before_send(item):
-            return self.get(item.idempotency_key)
+            return self.get(key)
         if allowed is not True:
             finish("canceled", error="authorization_changed")
-            return self.get(item.idempotency_key)
+            return self.get(key)
         try:
             receipt = deliver(item)
             if not isinstance(receipt, str) or not receipt:
@@ -290,15 +310,15 @@ class DurableOutbox:
             try:
                 finish("delivery_unknown", error=type(exc).__name__)
             except OutboxError:
-                self.recover_expired()
+                expire_original()
         else:
             try:
                 finish("delivered", receipt=receipt)
             except OutboxError:
                 # A receipt may exist even though this worker lost its lease.
                 # Reconcile separately; never let the stale worker finalize it.
-                self.recover_expired()
-        return self.get(item.idempotency_key)
+                expire_original()
+        return self.get(key)
 
 
 class LocalReceiver:

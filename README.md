@@ -86,6 +86,17 @@ python3.12 -ISB research/ticket_delivery/inspection/run.py --case after_commit
 
 The first two commands use controlled timeouts. The third [interrupts a local worker](research/ticket_delivery/inspection/README.md) after the inbox commit. Inspect the stopped pair of databases to see how a receipt can coexist with a queue still marked `claimed`.
 
+## The worker disappears. Can another process take over?
+
+[Move the clock by one second](https://bryanxu3.github.io/AgentShield/resolution.html#lease-commit_at). Before the lease expires, the queue preserves the worker’s claim even if the recipient has already committed. At expiry, [targeted recovery](research/ticket_delivery/recovery/README.md) checks the retained approval and updates only the matching attempt.
+
+| Worker stopped | One second before expiry | At expiry | Original inbox rows |
+| --- | --- | --- | ---: |
+| After claiming | Claimed | Unknown | 0 |
+| After the inbox commit | Claimed | Delivered | 1 |
+
+In [the late receipt case](https://bryanxu3.github.io/AgentShield/resolution.html#lease-late_ack) the returning worker cannot mark the ticket as replied. The recipient saw one delivery. Updating the ticket still needs separate authorization. These cases use a controlled clock, a trusted host and local SQLite files.
+
 ## Optional recipient experiments
 
 These studies use a cooperating local SQLite recipient outside the demo console. They address different decisions.
