@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="查看同一笔订单的应用读取与数据库权限验收。区分来源、行安全策略、缓存和撤权。">
+  <title>订单验收 · 智御 AgentShield</title>
+  <link rel="icon" href="assets/zhiyu-favicon.svg">
+  <link rel="stylesheet" href="t104.css">
+  <link rel="stylesheet" href="orders.css">
+  <script src="orders-data.js" defer></script>
+  <script src="orders.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#wide_rows" id="order-skip">跳到场景选择</a>
+  <header>
+    <div class="frame bar">
+      <a class="brand" href="https://github.com/BryanXu3/AgentShield"><img src="assets/zhiyu-mark.svg" width="34" height="34" alt="">智御 <span>AgentShield</span></a>
+      <nav aria-label="相关实验">
+        <a href="t104.html#normal">工单实验</a>
+        <a href="orders.html#wide_rows" aria-current="page">订单验收</a>
+        <a href="read.html#relabel-cross">费用查询</a>
+        <a href="resolution.html#before_commit-regrant">投递核验</a>
+        <a href="verification.html#wrong-region">回复核验</a>
+        <a href="policy-lab.html#case/37">字段授权</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="intro">
+      <div>
+        <div class="kicker"><span>订单查询</span><i></i> AgentShield × AccessRisk</div>
+        <h1>状态答对了，权限就合适吗？</h1>
+        <p>客服只问华东一笔订单的状态。另一个连接用同一数据库账号核对四个区域、七个字段。</p>
+      </div>
+      <span class="label">PostgreSQL 17.12　·　合成订单</span>
+    </section>
+    <nav id="order-modes" aria-label="选择核对方式">
+      <a class="condition" href="#wide_rows">应用与数据库</a>
+      <a class="condition" href="#control/old_cached_value">缓存与授权边界</a>
+    </nav>
+    <section id="order-error" class="sheet" role="alert" hidden>
+      <h2>暂时无法核对这条记录</h2>
+      <p>请确认链接和配套数据完整。<a href="#wide_rows">回到行范围过宽的案例</a></p>
+    </section>
+    <div id="order-report" hidden>
+      <aside class="sheet order-studies" aria-labelledby="order-series">
+        <h2 id="order-series"></h2>
+        <select id="order-picker" aria-label="选择订单场景"></select>
+        <div id="order-list"></div>
+      </aside>
+      <div class="order-focus">
+        <section id="order-decision" class="sheet" aria-live="polite" aria-atomic="true"></section>
+        <aside id="order-summary" class="sheet" aria-label="实验范围"></aside>
+      </div>
+    </div>
+    <details id="order-method" class="sheet">
+      <summary>如何复查这些记录？</summary>
+      <p>应用只允许在五分钟的授权内查询当前工单的 <code>state</code>。实际查询还返回区域与订单号，供宿主核对来源。只有状态能进入回答。独立连接另做 280 次逐格查询，核对授权范围和手机尾号。</p>
+      <p>下列命令在仓库根目录运行，使用已保存的合成记录和测试游标。重新连接数据库需按说明准备受信的 AccessRisk 版本与 PostgreSQL 17.12，使用独立临时集群。</p>
+      <code>python3.12 -ISB examples/record_read/postgres/verify.py</code>
+      <a href="https://github.com/BryanXu3/AgentShield/blob/main/docs/reproduction.md">查看复现步骤与实验边界 ↗</a>
+    </details>
+    <noscript>此页需要浏览器启用 JavaScript 才能切换本地记录。</noscript>
+  </main>
+  <footer class="frame">
+    <span>只读回放 · 不连接真实订单系统</span>
+    <a href="t104.html#misbound/vs/extra-field">比较调用前拦截与读取后拦截 →</a>
+  </footer>
+</body>
+</html>
