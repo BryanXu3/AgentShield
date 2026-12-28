@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="复盘九组回执丢失实验，区分消息已送达、确认未送达和证据不足。查看显式取消与迟到写入的两种提交顺序。">
+  <meta name="description" content="复盘九组回执丢失实验，区分消息已送达、确认未送达和证据不足。对照工单撤权、认领超时和取消与迟到写入的提交顺序。">
   <title>投递核验 · 智御 AgentShield</title>
   <link rel="icon" href="assets/zhiyu-favicon.svg">
   <link rel="stylesheet" href="resolution.css">
@@ -36,11 +36,13 @@
       <nav aria-label="投递实验">
         <a href="#before_commit-regrant" data-view="receipt">中断与恢复</a>
         <a href="#ticket-pep_only" data-view="ticket">撤权传播</a>
-        <a href="#stop-SD" data-view="stop">取消与迟到写入</a>
+        <a href="#lease-commit_at" data-view="lease">超时接管</a>
+        <a href="#stop-SD" data-view="stop">取消顺序</a>
         <a href="#proof" data-view="proof">证据异常</a>
       </nav>
       <span>只读回放</span>
     </div>
+    <p id="route-warning" role="status" hidden>浏览器没有更新地址栏。复制链接前请重新选择。</p>
     <div id="workspace" tabindex="-1">
       <div id="loading">正在校验实验记录…</div>
     </div>
