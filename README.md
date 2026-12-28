@@ -2,7 +2,7 @@
 
 AgentShield is a local authorization gateway for AI agents and Model Context Protocol (MCP) tools. It checks which fields an agent can read for a task, validates the tool’s response and rechecks permission before sending a queued reply.
 
-[Replay a blocked read (中文)](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
+[Replay a blocked read (中文)](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [Follow a reply after revocation](https://bryanxu3.github.io/AgentShield/resolution.html#ticket-pep_only) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
 
 ## What happens if the agent asks for an email address?
 
@@ -66,18 +66,35 @@ The [approval workflow](src/agentshield_lab/platform/workflows.py) uses a separa
 
 **Keep the demo on loopback.** Anyone with access to the demo port can switch roles without signing in. Use synthetic data only. The demo makes no model calls, sends no external messages and issues no refunds.
 
-## Optional recipient experiments
+## Can a reply still arrive after the agent loses access?
 
-These experiments require a cooperating recipient that stores grants, inbox entries and receipts in the same SQLite database. They run separately from the console and the five ticket scenarios.
+[Compare two runs of T-104](https://bryanxu3.github.io/AgentShield/resolution.html#ticket-pep_only). A support agent has checked a reply and handed it to the transport. Now revoke the agent’s grant. A fresh ticket read fails in both runs.
 
-- [**Revocation and reissue**](research/commit_guard/). Checking only the active flag allowed 3 stale writes in 7 forbidden event orders. Checking the original grant and message in the write transaction blocked all 7 and preserved all 3 permitted deliveries.
-- [**Missing receipts**](research/receipt_closure/). In 3 of 20 event orders, a message arrived after an empty lookup. With advance registration the recipient kept 6 queries pending and made no premature closures. In 9 separate crash scenarios, it confirmed 5 deliveries and ruled out 4. The sender still showed those 4 as unknown.
+| Before the delayed request arrives | Inbox writes | Evidence available after restart |
+| --- | ---: | --- |
+| Revoke at the gateway alone | 1 | Original receipt |
+| Also retire the recipient permit | 0 | Proof that the original permit was revoked |
+| Replace that permit with a new issuance | 0 | Proof that the old issuance was superseded |
+
+The [ticket adapter](research/ticket_delivery/README.md) runs the actual field checks, evidence validation, queue and recipient on synthetic data. In 17 local cases, 8 stopped before transport, 2 succeeded immediately and 7 timed out. On reopening the files without resending, the sender confirmed 3 deliveries and ruled out 3. One authorized request could still arrive. Even a recovered receipt can leave the ticket open.
 
 ```sh
-python3.12 -I -S -B research/commit_guard/run.py --order PRGC
-python3.12 -I -S -B research/receipt_closure/run.py --order QD
+python3.12 -ISB research/ticket_delivery/run.py --case pep_only
+python3.12 -ISB research/ticket_delivery/run.py --case propagated
+python3.12 -ISB research/ticket_delivery/inspection/run.py --case after_commit
 ```
 
-Run `make verify-studies` to compare fresh results with the saved evidence, including controlled interruptions of local test workers. Run `uv run --locked pytest -ra` for the full test suite. The results cover the listed event orders and local storage model. They give no guarantee of exactly-once delivery to external services.
+The first two commands use controlled timeouts. The third [interrupts a local worker](research/ticket_delivery/inspection/README.md) after the inbox commit. Inspect the stopped pair of databases to see how a receipt can coexist with a queue still marked `claimed`.
+
+## Optional recipient experiments
+
+These studies use a cooperating local SQLite recipient outside the demo console. They address different decisions.
+
+- **Which authority counts?** [Commit-time validation](research/commit_guard/README.md) binds a grant issuance to an exact message. Checking only an active flag admitted 3 stale writes in 7 forbidden event orders. The bound check blocked all 7 and retained all 3 permitted deliveries.
+- **Is an empty lookup final?** In [3 of 20 orders](research/receipt_closure/README.md) the message arrived later. Advance enrollment lets the recipient distinguish a pending request from one that can no longer commit.
+- **What survives a crash?** [Replay nine process interruptions](https://bryanxu3.github.io/AgentShield/resolution.html#before_commit-regrant). With no new send, [receipt and retirement checks](research/sender_resolution/README.md) resolve 7 cases, versus 3 for receipt lookup alone. The two pending cases stay open.
+- **Can an operator stop just the pending operation?** [Swap the commit order](https://bryanxu3.github.io/AgentShield/resolution.html#stop-DS). An explicit [conditional stop](research/conditional_stop/README.md) retires a pending permit. A completed delivery returns the original receipt and leaves the grant unchanged.
+
+Run `make verify-studies` to compare fresh results with saved evidence, including controlled interruptions of local test workers. Run `uv run --locked pytest -ra` for the test suite. These results depend on the trusted host and local storage model. External services would need their own authorization, revocation and receipt contracts.
 
 [MIT license](LICENSE)

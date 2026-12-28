@@ -16,6 +16,7 @@ from typing import Literal, NamedTuple
 from uuid import uuid4
 
 from .commit_guard import GuardedReceiver, Permit, ReceiptConflict, _message
+from .delivery_schema import RECIPIENT, installed
 from .outbox import OutboxItem
 
 
@@ -67,8 +68,12 @@ def _require(condition: bool, detail: str) -> None:
 class ReceiptClosure:
     """Install an enrollment and non-delivery ledger alongside a trusted CommitGuard."""
 
-    def __init__(self, path: str | Path):
+    def __init__(self, path: str | Path, *, install: bool = True):
         self.path = str(Path(path).absolute())
+        if not install:
+            with self._db(write=False) as db:
+                _require(installed(db, RECIPIENT), "Missing recipient ledger")
+            return
         with self._db(write=True) as db:
             for name in ("guard_authority", "guard_inbox", "guard_receipts"):
                 _require(
@@ -238,15 +243,33 @@ class ReceiptClosure:
         message = _message(item)
         with self._db(write=True) as db:
             result = self._inspect(db, permit, message, record=True)
+            if result.status == "closed":
+                # A trigger can suppress an INSERT without raising an error.
+                _require(
+                    self._inspect(db, permit, message, record=False) == result,
+                    "Retirement evidence did not persist",
+                )
         return result
 
     def verify(self, permit: Permit, item: OutboxItem, proof: NonDeliveryProof) -> bool:
         """Recheck stored negative evidence in a read-only snapshot. Never create a proof."""
-        if type(proof) is not NonDeliveryProof or type(proof.observed_version) is not int:
+        if type(proof) is not NonDeliveryProof:
+            return False
+        return self.verify_enrolled(permit, item, Resolution("closed", proof=proof))
+
+    def verify_enrolled(self, permit: Permit, item: OutboxItem, result: Resolution) -> bool:
+        """Recheck a result against an exact enrollment in one read-only snapshot."""
+        if type(result) is not Resolution:
+            return False
+        proof = result.proof
+        if proof is not None and (
+            type(proof) is not NonDeliveryProof or type(proof.observed_version) is not int
+        ):
             return False
         try:
             with self._db(write=False) as db:
-                result = self._inspect(db, permit, _message(item), record=False)
-                return result.status == "closed" and result.proof == proof
+                if self._registration(db, permit) is None:
+                    return False
+                return self._inspect(db, permit, _message(item), record=False) == result
         except (ReceiptConflict, ValueError):
             return False

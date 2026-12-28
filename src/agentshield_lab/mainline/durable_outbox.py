@@ -18,8 +18,15 @@ from .outbox import OutboxError, OutboxItem
 
 
 @contextmanager
-def connection(path):
-    db = sqlite3.connect(str(path), timeout=10)
+def connection(path, *, mode="rwc"):
+    """Only an explicit bootstrap may create a store. Quote URI delimiters in filenames."""
+    if mode == "rwc":
+        db = sqlite3.connect(str(path), timeout=10)
+    elif mode in ("rw", "ro"):
+        uri = Path(path).absolute().as_uri() + "?mode=" + mode
+        db = sqlite3.connect(uri, uri=True, timeout=10)
+    else:
+        raise ValueError("Unknown SQLite access mode")
     db.row_factory = sqlite3.Row
     try:
         with db:
@@ -29,18 +36,27 @@ def connection(path):
 
 
 class DurableOutbox:
-    def __init__(self, path: str | Path):
-        self.path = str(path)
+    def __init__(self, path: str | Path, *, create: bool = True):
+        if not str(path) or str(path) == ":memory:":
+            raise ValueError("A persistent SQLite path is required")
+        self.path = str(Path(path).absolute())
         self.worker = uuid.uuid4().hex
-        with self._db() as db:
+        if not create:
+            with self._db(read_only=True) as db:
+                if not db.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='deliveries'"
+                ).fetchone():
+                    raise OutboxError("Existing outbox required")
+            return
+        with connection(self.path) as db:
             db.execute("""CREATE TABLE IF NOT EXISTS deliveries (
                 key TEXT PRIMARY KEY, item_id TEXT NOT NULL, ticket TEXT NOT NULL,
                 recipient TEXT NOT NULL, body TEXT NOT NULL, state TEXT NOT NULL,
                 attempts INTEGER NOT NULL DEFAULT 0, receipt TEXT, error TEXT,
                 owner TEXT, lease REAL)""")
 
-    def _db(self):
-        return connection(self.path)
+    def _db(self, *, read_only=False):
+        return connection(self.path, mode="ro" if read_only else "rw")
 
     @staticmethod
     def _item(row):
@@ -59,28 +75,34 @@ class DurableOutbox:
         )
 
     def enqueue(self, *, idempotency_key, ticket_id, recipient, body):
+        return self._enqueue(idempotency_key, ticket_id, recipient, body, staged=False)
+
+    def _enqueue(self, idempotency_key, ticket_id, recipient, body, *, staged):
         if not all(isinstance(x, str) and x for x in (idempotency_key, ticket_id, recipient, body)):
             raise OutboxError("Nonempty string fields required")
         with self._db() as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT * FROM deliveries WHERE key=?", (idempotency_key,)).fetchone()
             if row:
+                if staged and row["state"] != "awaiting_permit":
+                    raise OutboxError("Key already in use outside staging")
                 if (row["ticket"], row["recipient"], row["body"]) != (ticket_id, recipient, body):
                     raise OutboxError("Idempotency key payload conflict")
                 return self._item(row)
+            state = "awaiting_permit" if staged else "queued"
             db.execute(
                 "INSERT INTO deliveries(key,item_id,ticket,recipient,body,state) "
                 "VALUES(?,?,?,?,?,?)",
-                (idempotency_key, uuid.uuid4().hex, ticket_id, recipient, body, "queued"),
+                (idempotency_key, uuid.uuid4().hex, ticket_id, recipient, body, state),
             )
         return self.get(idempotency_key)
 
     def get(self, key):
-        with self._db() as db:
+        with self._db(read_only=True) as db:
             return self._item(db.execute("SELECT * FROM deliveries WHERE key=?", (key,)).fetchone())
 
     def snapshot(self):
-        with self._db() as db:
+        with self._db(read_only=True) as db:
             rows = db.execute("SELECT * FROM deliveries ORDER BY rowid").fetchall()
         return [
             {
@@ -96,7 +118,30 @@ class DurableOutbox:
             for r in rows
         ]
 
+    @staticmethod
+    def _guarded(db, row):
+        # Either surviving side of a damaged binding must block ordinary workers.
+        columns = row.keys()
+        if "guard_operation" not in columns:
+            return False
+        return (
+            row["guard_operation"] is not None
+            or db.execute("SELECT 1 FROM sender_bindings WHERE key=?", (row["key"],)).fetchone()
+            is not None
+        )
+
+    @staticmethod
+    def _check_time(now):
+        # Text sorts above numeric SQLite values and could expire every live lease.
+        if now is None or (type(now) is int and -(2**63) <= now < 2**63):
+            return
+        if type(now) is not float or not math.isfinite(now):
+            raise OutboxError("Finite claim time required")
+
     def claim(self, *, lease_seconds=60, now=None, idempotency_key=None):
+        return self._claim(idempotency_key, lease_seconds=lease_seconds, now=now)
+
+    def _claim(self, idempotency_key, *, lease_seconds, now=None, guard_operation=None):
         if (
             isinstance(lease_seconds, bool)
             or not isinstance(lease_seconds, (int, float))
@@ -104,11 +149,16 @@ class DurableOutbox:
             or lease_seconds <= 0
         ):
             raise OutboxError("Positive finite lease required")
-        if now is not None and (not isinstance(now, (int, float)) or not math.isfinite(now)):
-            raise OutboxError("Finite claim time required")
+        self._check_time(now)
         with self._db() as db:
             db.execute("BEGIN IMMEDIATE")
-            if idempotency_key is None:
+            if guard_operation is not None:
+                row = db.execute(
+                    "SELECT * FROM deliveries WHERE key=? AND state='guarded_queued' "
+                    "AND guard_operation=? AND attempts=0",
+                    (idempotency_key, guard_operation),
+                ).fetchone()
+            elif idempotency_key is None:
                 row = db.execute(
                     "SELECT * FROM deliveries WHERE state='queued' ORDER BY rowid LIMIT 1"
                 ).fetchone()
@@ -118,6 +168,8 @@ class DurableOutbox:
                 ).fetchone()
             if row is None:
                 return None
+            if guard_operation is None and self._guarded(db, row):
+                raise OutboxError("Guarded delivery requires SenderResolution")
             claimed_at = time.time() if now is None else now
             db.execute(
                 "UPDATE deliveries SET state='claimed', owner=?, lease=?, attempts=attempts+1 "
@@ -129,6 +181,7 @@ class DurableOutbox:
             )
 
     def recover_expired(self, *, now=None):
+        self._check_time(now)
         with self._db() as db:
             db.execute("BEGIN IMMEDIATE")
             return db.execute(
@@ -137,7 +190,7 @@ class DurableOutbox:
                 (time.time() if now is None else now,),
             ).rowcount
 
-    def _finish(self, key, state, *, receipt=None, error=None, attempt=None):
+    def _finish(self, key, state, *, receipt=None, error=None, attempt=None, check_binding=None):
         if not isinstance(attempt, int) or attempt <= 0:
             raise OutboxError("Claim generation required")
         with self._db() as db:
@@ -149,6 +202,13 @@ class DurableOutbox:
             ).rowcount
             if changed != 1:
                 raise OutboxError("Claim lost, expired or already completed")
+            saved = db.execute(
+                "SELECT state,receipt,error,owner,attempts FROM deliveries WHERE key=?", (key,)
+            ).fetchone()
+            if saved is None or tuple(saved) != (state, receipt, error, None, attempt):
+                raise OutboxError("Completion differs from the claimed outcome")
+            if check_binding is not None:
+                check_binding(db)
 
     def _live_before_send(self, item):
         """A slow authorizer must not dispatch with an expired/lost local claim."""
@@ -174,9 +234,13 @@ class DurableOutbox:
             return False
 
     def reconcile(self, key, *, lookup_receipt):
-        item = self.get(key)
-        if item is None or item.state != "delivery_unknown":
-            raise OutboxError("Only unknown delivery can be reconciled")
+        with self._db(read_only=True) as db:
+            row = db.execute("SELECT * FROM deliveries WHERE key=?", (key,)).fetchone()
+            item = self._item(row)
+            if item is None or item.state != "delivery_unknown":
+                raise OutboxError("Only unknown delivery can be reconciled")
+            if self._guarded(db, row):
+                raise OutboxError("Guarded delivery requires SenderResolution")
         receipt = lookup_receipt(item)
         if not isinstance(receipt, str) or not receipt:
             return item  # Absence is not proof that a delayed request cannot arrive.
@@ -190,29 +254,32 @@ class DurableOutbox:
 
     def dispatch(self, *, authorize, deliver, lease_seconds=60, idempotency_key=None):
         item = self.claim(lease_seconds=lease_seconds, idempotency_key=idempotency_key)
+        return self._dispatch_claimed(item, authorize=authorize, deliver=deliver)
+
+    def _dispatch_claimed(self, item, *, authorize, deliver, check_binding=None):
         if item is None:
             return None
+
+        def finish(state, **details):
+            self._finish(
+                item.idempotency_key,
+                state,
+                attempt=item.attempts,
+                check_binding=check_binding,
+                **details,
+            )
+
         try:
             allowed = authorize(item)
         except Exception:
             if not self._live_before_send(item):
                 return self.get(item.idempotency_key)
-            self._finish(
-                item.idempotency_key,
-                "canceled",
-                error="authorization_unavailable",
-                attempt=item.attempts,
-            )
+            finish("canceled", error="authorization_unavailable")
             return self.get(item.idempotency_key)
         if not self._live_before_send(item):
             return self.get(item.idempotency_key)
         if allowed is not True:
-            self._finish(
-                item.idempotency_key,
-                "canceled",
-                error="authorization_changed",
-                attempt=item.attempts,
-            )
+            finish("canceled", error="authorization_changed")
             return self.get(item.idempotency_key)
         try:
             receipt = deliver(item)
@@ -221,19 +288,12 @@ class DurableOutbox:
         except Exception as exc:
             # Any transport exception may occur AFTER the receiver committed.
             try:
-                self._finish(
-                    item.idempotency_key,
-                    "delivery_unknown",
-                    error=type(exc).__name__,
-                    attempt=item.attempts,
-                )
+                finish("delivery_unknown", error=type(exc).__name__)
             except OutboxError:
                 self.recover_expired()
         else:
             try:
-                self._finish(
-                    item.idempotency_key, "delivered", receipt=receipt, attempt=item.attempts
-                )
+                finish("delivered", receipt=receipt)
             except OutboxError:
                 # A receipt may exist even though this worker lost its lease.
                 # Reconcile separately; never let the stale worker finalize it.
@@ -245,7 +305,9 @@ class LocalReceiver:
     """Persistent local sink with idempotency and queryable receipts; no network."""
 
     def __init__(self, path):
-        self.path = str(path)
+        if not str(path) or str(path) == ":memory:":
+            raise ValueError("A persistent SQLite path is required")
+        self.path = str(Path(path).absolute())
         with connection(self.path) as db:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS receipts "
@@ -254,7 +316,7 @@ class LocalReceiver:
 
     def deliver(self, item):
         payload = json.dumps([item.ticket_id, item.recipient, item.body], ensure_ascii=False)
-        with connection(self.path) as db:
+        with connection(self.path, mode="rw") as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute(
                 "SELECT payload,receipt FROM receipts WHERE key=?", (item.idempotency_key,)
@@ -271,7 +333,7 @@ class LocalReceiver:
 
     def lookup(self, item):
         expected = json.dumps([item.ticket_id, item.recipient, item.body], ensure_ascii=False)
-        with connection(self.path) as db:
+        with connection(self.path, mode="ro") as db:
             row = db.execute(
                 "SELECT payload,receipt FROM receipts WHERE key=?", (item.idempotency_key,)
             ).fetchone()

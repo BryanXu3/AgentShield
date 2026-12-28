@@ -47,6 +47,7 @@ SNAPSHOT_ASSETS = {
     "policy-lab-data.js",
     "return-binding-data.js",
     "arrival-data.js",
+    "resolution-data.js",
 }
 _ENTITY_TAG = r'(?:W/)?"[\x21\x23-\x7e\x80-\xff]*"'
 
@@ -709,6 +710,9 @@ def create_app(
             "return-binding.html",
             "return-binding.js",
             "return-binding.css",
+            "resolution.html",
+            "resolution.js",
+            "resolution.css",
             "arrival.html",
             "arrival.js",
             "arrival.css",

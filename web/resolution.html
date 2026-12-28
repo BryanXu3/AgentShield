@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="复盘九组回执丢失实验，区分消息已送达、确认未送达和证据不足。查看显式取消与迟到写入的两种提交顺序。">
+  <title>投递核验 · 智御 AgentShield</title>
+  <link rel="icon" href="assets/zhiyu-favicon.svg">
+  <link rel="stylesheet" href="resolution.css">
+  <script defer src="resolution-data.js"></script>
+  <script defer src="resolution.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">跳到实验区</a>
+  <header class="site">
+    <div class="frame bar">
+      <a href="t104.html#normal" class="brand"><img src="assets/zhiyu-mark.svg" width="34" height="34" alt="">智御 <span>AgentShield</span></a>
+      <nav aria-label="相关实验"><a href="t104.html#normal">工单实验</a><a href="verification.html#receipt-recovery?case=concurrent">回执恢复</a><a href="resolution.html" aria-current="page">投递核验</a></nav>
+    </div>
+  </header>
+  <main class="frame">
+    <noscript>请启用 JavaScript 查看随页面保存的实验结果。</noscript>
+    <section class="intro">
+      <div>
+        <p class="eyebrow"><span>T-104</span> 客服回复 <i aria-hidden="true"></i> SQLite 本机实测</p>
+        <h1>回执丢了，消息送到了吗？</h1>
+        <p>发送进程中断后，空回执可能意味着消息仍在路上。核对原授权和接收记录，看哪些情况可以结案。</p>
+      </div>
+      <button type="button" class="secondary" id="replay" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l7 7-7 7m9-1h7"/></svg>本机复现
+      </button>
+    </section>
+    <div class="subnav">
+      <nav aria-label="投递实验">
+        <a href="#before_commit-regrant" data-view="receipt">中断与恢复</a>
+        <a href="#ticket-pep_only" data-view="ticket">撤权传播</a>
+        <a href="#stop-SD" data-view="stop">取消与迟到写入</a>
+        <a href="#proof" data-view="proof">证据异常</a>
+      </nav>
+      <span>只读回放</span>
+    </div>
+    <div id="workspace" tabindex="-1">
+      <div id="loading">正在校验实验记录…</div>
+    </div>
+    <div id="error" role="alert" hidden>实验记录与页面版本不一致。请核对同一版本的 resolution-data.js 和 resolution.js。</div>
+  </main>
+  <footer class="frame"><p>合成工单 · 接收端和发送队列分别使用本地 SQLite，未连接实际消息服务。</p><a href="t104.html#normal">回到 T-104 工单实验 →</a></footer>
+  <dialog id="instructions" aria-labelledby="dialog-title">
+    <form method="dialog"><button type="submit" aria-label="关闭复现说明">×</button></form>
+    <h2 id="dialog-title">在本机重跑</h2>
+    <p>从 AgentShield 源码根目录运行。使用 Python 3.12 和标准库，在临时目录重建本地收件箱。进程中断实验需要 Linux 或 macOS。</p>
+    <pre><code id="command"></code></pre>
+    <button class="secondary" type="button" id="copy">复制命令</button>
+    <span id="copy-note" role="status"></span>
+    <a href="../docs/reproduction.md">复现实验指南 ↗</a>
+  </dialog>
+</body>
+</html>

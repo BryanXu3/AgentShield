@@ -62,10 +62,10 @@ def _sender(folder: Path, table: str, cut: str, pipe: Connection) -> None:
     )
 
     @contextmanager
-    def observed_connection(path):
-        with connection(path) as db:
+    def observed_connection(path, **options):
+        with connection(path, **options) as db:
             probe_insert = cut == "before_commit" or (cut == "after_effect" and guarded)
-            if Path(path) == trial.sink and probe_insert:
+            if Path(path) == trial.sink and probe_insert and options.get("mode") != "ro":
                 observed_table = "guard_receipts" if guarded else "receipts"
                 if cut == "after_effect" and guarded:
                     observed_table = "guard_inbox"

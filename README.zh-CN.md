@@ -2,7 +2,7 @@
 
 AgentShield 是一个在本机运行的 AI Agent 与 MCP 工具授权网关。它按任务限制 Agent 可以读取的字段，核对工具返回的记录，并在投递已入队的回复前复查授权。
 
-[回放一次越权拦截](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [English](README.md) · [复现指南](docs/reproduction.md) · [安全边界](SECURITY.md)
+[回放一次越权拦截](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [撤权后仍然送达的回复](https://bryanxu3.github.io/AgentShield/resolution.html#ticket-pep_only) · [English](README.md) · [复现指南](docs/reproduction.md) · [安全边界](SECURITY.md)
 
 ## 客服 Agent 多要一个邮箱字段，会发生什么？
 
@@ -66,18 +66,35 @@ uv run --locked python scripts/control_plane.py --demo
 
 **请将演示服务限制在本机回环地址。** 任何能访问演示端口的人都可以免登录切换角色。请只使用合成数据。演示不会调用模型、对外发送消息或执行真实退款。
 
-## 可选的接收端实验
+## 已撤销 Agent 权限，回复为什么还能送达？
 
-这两项实验需要接收端配合，把授权记录、收件箱和回执放在同一个 SQLite 数据库中。它们独立于控制台和上面的五种工单情景。
+打开[同一张工单的两次回放](https://bryanxu3.github.io/AgentShield/resolution.html#ticket-pep_only)。客服回复已经通过核对并交给发送程序。这时管理员撤销授权，两次实验里 Agent 都不能再读工单。区别在于收件方是否在请求到达前收到了撤权决定。
 
-- [**撤销后重新授权**](research/commit_guard/)。同一条消息重新获批后，旧请求看起来也有了权限。只查当前授权是否有效，在 7 种应拒绝的事件顺序中误写了 3 次。在写入事务内核对原授权和消息内容后，7 种全部拦截，另 3 种应放行的投递均成功。
-- [**查不到回执**](research/receipt_closure/)。20 种事件顺序中，有 3 种在首次查不到回执后仍然送达。提前登记请求后，接收端对其中 6 种情况给出「待确认」，没有把后来送达的请求误判为不可能送达。另有 9 种中断恢复情景，接收端确认 5 次已送达、4 次原请求已无法送达。发送队列中的后 4 条记录仍为未知。
+| 请求到达前的操作 | 收件箱写入 | 重启后查到的证据 |
+| --- | ---: | --- |
+| 只撤销网关授权 | 1 次 | 原始回执 |
+| 同时停用收件端的原许可 | 0 次 | 原许可已撤销的证明 |
+| 给同一授权编号重新发证 | 0 次 | 原许可已被替代的证明 |
+
+[端到端工单实验](research/ticket_delivery/README.md)串起字段授权、工具返回校验、回复依据核对、发件队列和收件端提交。17 个合成案例中，8 个在调用发送程序前停止，2 个立即成功，7 个超时。重启后只查证据，确认其中 3 个已送达、3 个原请求已无法送达，剩下 1 个仍有可能到达。查回回执后，工单状态仍可能是 `open`。
 
 ```sh
-python3.12 -I -S -B research/commit_guard/run.py --order PRGC
-python3.12 -I -S -B research/receipt_closure/run.py --order QD
+python3.12 -ISB research/ticket_delivery/run.py --case pep_only
+python3.12 -ISB research/ticket_delivery/run.py --case propagated
+python3.12 -ISB research/ticket_delivery/inspection/run.py --case after_commit
 ```
 
-运行 `make verify-studies` 会复算实验并与已保存的记录对照，其中包括在指定位置中断本机测试子进程。完整测试命令为 `uv run --locked pytest -ra`。上述结果仅覆盖列出的事件顺序和本地存储条件，无法保证外部服务恰好投递一次。
+前两行比较受控超时。第三行在收件箱提交后中断本机子进程，再[只读检查两份已停写的数据库](research/ticket_delivery/inspection/README.md)。此时收件端已有回执，队列却还停在 `claimed`。
+
+## 可选的接收端实验
+
+这些实验在控制台之外运行，需要接收端配合，将许可、收件箱和证明放在同一个 SQLite 数据库中。
+
+- **重新授权后，旧请求能用新权限吗？** [写入时复核](research/commit_guard/README.md)把许可版本和具体消息绑定。只看授权是否有效，7 种应拒绝的顺序中有 3 种误写。核对原许可和消息后，7 种都被拦截，3 种正常投递都成功。
+- **没查到回执就能断定没送达吗？** [20 种事件顺序](research/receipt_closure/README.md)中有 3 种在首次查空后仍然送达。预先登记请求，才能区分仍可能到达和确定无法提交。
+- **发送进程突然退出怎么办？** [切换 9 个中断案例](https://bryanxu3.github.io/AgentShield/resolution.html#before_commit-regrant)。只查回执可确认 3 个。再核对[原许可失效的证据](research/sender_resolution/README.md)，无需重发就能确认 7 个，其余 2 个继续保留未知。
+- **可以只取消尚未送达的请求吗？** [交换提交顺序](https://bryanxu3.github.io/AgentShield/resolution.html#stop-DS)。管理员明确发起[有条件停止](research/conditional_stop/README.md)，若消息已送达就取回原回执并保留授权，否则只停止仍待处理的原许可。
+
+`make verify-studies` 会复现实验并比较保存的证据，其中包含在指定位置中断本机测试子进程。完整测试命令为 `uv run --locked pytest -ra`。结论依赖可信主机和本地存储条件，外部服务还需要独立的授权、撤销和回执约定。
 
 [MIT 许可证](LICENSE)

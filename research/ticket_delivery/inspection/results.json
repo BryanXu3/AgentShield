@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "summary": {
+    "cases": 15,
+    "interruptions": 7,
+    "live_permit_reviews": 6,
+    "manual_reviews": 2,
+    "unchanged": 15
+  },
+  "cases": {
+    "after_stage": {
+      "stage": "staged",
+      "permission": "not_seen",
+      "evidence": "none",
+      "advice": "check_source"
+    },
+    "after_issue": {
+      "stage": "issued",
+      "permission": "active",
+      "evidence": "none",
+      "advice": "review_live_permit"
+    },
+    "after_enroll": {
+      "stage": "enrolled",
+      "permission": "active",
+      "evidence": "pending",
+      "advice": "review_live_permit"
+    },
+    "after_bind": {
+      "stage": "bound",
+      "permission": "active",
+      "evidence": "pending",
+      "advice": "review_live_permit"
+    },
+    "after_claim": {
+      "stage": "claimed",
+      "permission": "active",
+      "evidence": "pending",
+      "advice": "review_live_permit"
+    },
+    "after_commit": {
+      "stage": "claimed",
+      "permission": "active",
+      "evidence": "receipt",
+      "advice": "review_lease"
+    },
+    "after_revoke": {
+      "stage": "delivery_unknown",
+      "permission": "retired",
+      "evidence": "none",
+      "advice": "check_retirement"
+    },
+    "normal": {
+      "stage": "delivered",
+      "permission": "active",
+      "evidence": "receipt",
+      "advice": "retain_record"
+    },
+    "revoked_at_claim": {
+      "stage": "canceled",
+      "permission": "active",
+      "evidence": "pending",
+      "advice": "review_live_permit"
+    },
+    "pending": {
+      "stage": "delivery_unknown",
+      "permission": "active",
+      "evidence": "pending",
+      "advice": "review_live_permit"
+    },
+    "lost_ack": {
+      "stage": "delivery_unknown",
+      "permission": "active",
+      "evidence": "receipt",
+      "advice": "review_recovery"
+    },
+    "closed": {
+      "stage": "not_delivered",
+      "permission": "retired",
+      "evidence": "revoked",
+      "advice": "retain_record"
+    },
+    "reissued": {
+      "stage": "delivery_unknown",
+      "permission": "successor_active",
+      "evidence": "superseded",
+      "advice": "preserve_successor"
+    },
+    "missing_file": {
+      "stage": "review",
+      "permission": "unknown",
+      "evidence": "unknown",
+      "advice": "manual_review"
+    },
+    "same_key_other_operation": {
+      "stage": "review",
+      "permission": "unknown",
+      "evidence": "unknown",
+      "advice": "manual_review"
+    }
+  }
+}

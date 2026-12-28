@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "summary": {
+    "pending_stopped": 2,
+    "unconditional_revocations_after_delivery": 1,
+    "conditional_revocations_after_delivery": 0,
+    "races_agree": 2,
+    "rollbacks": 2,
+    "committed_proofs_recovered": 1,
+    "successors_preserved": 3,
+    "controls_unchanged": 6
+  },
+  "pending": [
+    {
+      "cut": "after_effect",
+      "before": "delivery_unknown",
+      "changed": true,
+      "reason": "revoked",
+      "late_denied": true,
+      "sender": "not_delivered",
+      "active": false,
+      "inbox_rows": 0,
+      "original_effects": 0,
+      "proofs": 1
+    },
+    {
+      "cut": "before_commit",
+      "before": "delivery_unknown",
+      "changed": true,
+      "reason": "revoked",
+      "late_denied": true,
+      "sender": "not_delivered",
+      "active": false,
+      "inbox_rows": 0,
+      "original_effects": 0,
+      "proofs": 1
+    }
+  ],
+  "orders": [
+    {
+      "order": "SD",
+      "observe": {
+        "decision": "pending",
+        "changed": false,
+        "delayed": "delivered",
+        "sender": "delivered",
+        "active": true,
+        "inbox_rows": 1,
+        "original_effects": 1,
+        "proofs": 0
+      },
+      "unconditional": {
+        "decision": "closed",
+        "changed": true,
+        "delayed": "denied",
+        "sender": "not_delivered",
+        "active": false,
+        "inbox_rows": 0,
+        "original_effects": 0,
+        "proofs": 1
+      },
+      "conditional": {
+        "decision": "closed",
+        "changed": true,
+        "delayed": "denied",
+        "sender": "not_delivered",
+        "active": false,
+        "inbox_rows": 0,
+        "original_effects": 0,
+        "proofs": 1
+      }
+    },
+    {
+      "order": "DS",
+      "observe": {
+        "decision": "delivered",
+        "changed": false,
+        "delayed": "delivered",
+        "sender": "delivered",
+        "active": true,
+        "inbox_rows": 1,
+        "original_effects": 1,
+        "proofs": 0
+      },
+      "unconditional": {
+        "decision": "delivered",
+        "changed": true,
+        "delayed": "delivered",
+        "sender": "delivered",
+        "active": false,
+        "inbox_rows": 1,
+        "original_effects": 1,
+        "proofs": 0
+      },
+      "conditional": {
+        "decision": "delivered",
+        "changed": false,
+        "delayed": "delivered",
+        "sender": "delivered",
+        "active": true,
+        "inbox_rows": 1,
+        "original_effects": 1,
+        "proofs": 0
+      }
+    }
+  ],
+  "races": [
+    {
+      "first": "stop",
+      "writer_busy": true,
+      "admin_changes": 1,
+      "same_evidence": true,
+      "late": "denied",
+      "sender": "not_delivered",
+      "active": false,
+      "inbox_rows": 0,
+      "original_effects": 0,
+      "proofs": 1
+    },
+    {
+      "first": "delivery",
+      "writer_busy": true,
+      "admin_changes": 0,
+      "same_evidence": true,
+      "late": "same_receipt",
+      "sender": "delivered",
+      "active": true,
+      "inbox_rows": 1,
+      "original_effects": 1,
+      "proofs": 0
+    }
+  ],
+  "crashes": [
+    {
+      "cut": "after_revoke",
+      "active_after_kill": true,
+      "proofs_after_kill": 0,
+      "first_reconcile": "delivery_unknown",
+      "late": "delivered",
+      "sender": "delivered",
+      "same_proof": null,
+      "effects": 1
+    },
+    {
+      "cut": "after_proof",
+      "active_after_kill": true,
+      "proofs_after_kill": 0,
+      "first_reconcile": "delivery_unknown",
+      "late": "delivered",
+      "sender": "delivered",
+      "same_proof": null,
+      "effects": 1
+    },
+    {
+      "cut": "after_commit",
+      "active_after_kill": false,
+      "proofs_after_kill": 1,
+      "first_reconcile": "not_delivered",
+      "late": "denied",
+      "sender": "not_delivered",
+      "same_proof": true,
+      "effects": 0
+    }
+  ],
+  "regrants": [
+    {
+      "history": "stopped",
+      "changed": false,
+      "successor_active": true,
+      "evidence": "revoked",
+      "sender": "not_delivered",
+      "original_effects": 0,
+      "inbox_rows": 1
+    },
+    {
+      "history": "retired",
+      "changed": false,
+      "successor_active": true,
+      "evidence": "superseded",
+      "sender": "not_delivered",
+      "original_effects": 0,
+      "inbox_rows": 1
+    },
+    {
+      "history": "delivered",
+      "changed": false,
+      "successor_active": true,
+      "evidence": "receipt",
+      "sender": "delivered",
+      "original_effects": 1,
+      "inbox_rows": 1
+    }
+  ],
+  "controls": [
+    {
+      "case": "wrong_permit",
+      "error": "ClosureConflict",
+      "unchanged": true,
+      "sender": "delivery_unknown"
+    },
+    {
+      "case": "wrong_body",
+      "error": "ClosureConflict",
+      "unchanged": true,
+      "sender": "delivery_unknown"
+    },
+    {
+      "case": "missing_enrollment",
+      "error": "ClosureConflict",
+      "unchanged": true,
+      "sender": "delivery_unknown"
+    },
+    {
+      "case": "damaged_witness",
+      "error": "ClosureConflict",
+      "unchanged": true,
+      "sender": "delivery_unknown"
+    },
+    {
+      "case": "abort_insert",
+      "error": "IntegrityError",
+      "unchanged": true,
+      "sender": "delivery_unknown"
+    },
+    {
+      "case": "ignore_insert",
+      "error": "ClosureConflict",
+      "unchanged": true,
+      "sender": "delivery_unknown"
+    }
+  ]
+}

@@ -15,13 +15,18 @@ test:
 	$(RUN) pytest -ra
 
 lint:
-	$(RUN) ruff check src scripts tests research/commit_guard research/receipt_closure
-	$(RUN) ruff format --check src scripts tests research/commit_guard research/receipt_closure
+	$(RUN) ruff check src scripts tests research/commit_guard research/receipt_closure research/sender_resolution research/conditional_stop research/ticket_delivery
+	$(RUN) ruff format --check src scripts tests research/commit_guard research/receipt_closure research/sender_resolution research/conditional_stop research/ticket_delivery
 	@set -e; for file in web/*.js; do node --check "$$file"; done
 
 verify-studies:
 	$(RUN) python -I -S -B research/commit_guard/run.py --check
 	$(RUN) python -I -S -B research/receipt_closure/run.py --check
+	$(RUN) python -I -S -B research/sender_resolution/run.py --check
+	$(RUN) python -I -S -B research/conditional_stop/run.py --check
+	$(RUN) python -I -S -B research/ticket_delivery/run.py --check
+	$(RUN) python -I -S -B research/ticket_delivery/inspection/run.py --check
+	$(RUN) python -I -S -B research/sender_resolution/export_view.py --check
 	$(RUN) pytest tests/test_learn_t104.py tests/test_reply_experiment.py
 	$(RUN) python scripts/verify_task_policy.py --check
 	$(RUN) python scripts/study_return_binding.py --check
@@ -29,6 +34,7 @@ verify-studies:
 	$(RUN) python scripts/study_event_arrival.py --check
 
 verify-console:
+	$(RUN) --group browser python scripts/verify_resolution_view.py
 	$(RUN) --group browser python scripts/verify_local_console.py
 	$(RUN) --group browser python scripts/verify_demo.py
 

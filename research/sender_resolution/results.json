@@ -1,0 +1,279 @@
+{
+  "schema": 1,
+  "summary": {
+    "cases": 9,
+    "lookup_only": {
+      "delivered": 3,
+      "not_delivered": 0,
+      "delivery_unknown": 6,
+      "retries": 0,
+      "effects": 3
+    },
+    "prior_retry": {
+      "delivered": 5,
+      "not_delivered": 0,
+      "delivery_unknown": 4,
+      "retries": 6,
+      "effects": 5
+    },
+    "sender": {
+      "delivered": 3,
+      "not_delivered": 4,
+      "delivery_unknown": 2,
+      "retries": 0,
+      "effects": 3
+    }
+  },
+  "recovery": [
+    {
+      "cut": "after_effect",
+      "change": "steady",
+      "lookup_only": "delivery_unknown",
+      "lookup_effects": 0,
+      "prior_retry": "delivered",
+      "prior_effects": 1,
+      "prior_retries": 1,
+      "sender": "delivery_unknown",
+      "evidence": "pending",
+      "effects": 0,
+      "attempts": 1,
+      "retries": 0
+    },
+    {
+      "cut": "after_effect",
+      "change": "revoke",
+      "lookup_only": "delivery_unknown",
+      "lookup_effects": 0,
+      "prior_retry": "delivery_unknown",
+      "prior_effects": 0,
+      "prior_retries": 1,
+      "sender": "not_delivered",
+      "evidence": "revoked",
+      "effects": 0,
+      "attempts": 1,
+      "retries": 0
+    },
+    {
+      "cut": "after_effect",
+      "change": "regrant",
+      "lookup_only": "delivery_unknown",
+      "lookup_effects": 0,
+      "prior_retry": "delivery_unknown",
+      "prior_effects": 0,
+      "prior_retries": 1,
+      "sender": "not_delivered",
+      "evidence": "superseded",
+      "effects": 0,
+      "attempts": 1,
+      "retries": 0
+    },
+    {
+      "cut": "before_commit",
+      "change": "steady",
+      "lookup_only": "delivery_unknown",
+      "lookup_effects": 0,
+      "prior_retry": "delivered",
+      "prior_effects": 1,
+      "prior_retries": 1,
+      "sender": "delivery_unknown",
+      "evidence": "pending",
+      "effects": 0,
+      "attempts": 1,
+      "retries": 0
+    },
+    {
+      "cut": "before_commit",
+      "change": "revoke",
+      "lookup_only": "delivery_unknown",
+      "lookup_effects": 0,
+      "prior_retry": "delivery_unknown",
+      "prior_effects": 0,
+      "prior_retries": 1,
+      "sender": "not_delivered",
+      "evidence": "revoked",
+      "effects": 0,
+      "attempts": 1,
+      "retries": 0
+    },
+    {
+      "cut": "before_commit",
+      "change": "regrant",
+      "lookup_only": "delivery_unknown",
+      "lookup_effects": 0,
+      "prior_retry": "delivery_unknown",
+      "prior_effects": 0,
+      "prior_retries": 1,
+      "sender": "not_delivered",
+      "evidence": "superseded",
+      "effects": 0,
+      "attempts": 1,
+      "retries": 0
+    },
+    {
+      "cut": "after_commit",
+      "change": "steady",
+      "lookup_only": "delivered",
+      "lookup_effects": 1,
+      "prior_retry": "delivered",
+      "prior_effects": 1,
+      "prior_retries": 0,
+      "sender": "delivered",
+      "evidence": "receipt",
+      "effects": 1,
+      "attempts": 1,
+      "retries": 0
+    },
+    {
+      "cut": "after_commit",
+      "change": "revoke",
+      "lookup_only": "delivered",
+      "lookup_effects": 1,
+      "prior_retry": "delivered",
+      "prior_effects": 1,
+      "prior_retries": 0,
+      "sender": "delivered",
+      "evidence": "receipt",
+      "effects": 1,
+      "attempts": 1,
+      "retries": 0
+    },
+    {
+      "cut": "after_commit",
+      "change": "regrant",
+      "lookup_only": "delivered",
+      "lookup_effects": 1,
+      "prior_retry": "delivered",
+      "prior_effects": 1,
+      "prior_retries": 0,
+      "sender": "delivered",
+      "evidence": "receipt",
+      "effects": 1,
+      "attempts": 1,
+      "retries": 0
+    }
+  ],
+  "crashes": [
+    {
+      "outcome": "delivered",
+      "cut": "before_commit",
+      "after_kill": "delivery_unknown",
+      "local_witnesses": 0,
+      "recovered": "delivered",
+      "evidence": "receipt",
+      "same_witness": true,
+      "effects": 1
+    },
+    {
+      "outcome": "delivered",
+      "cut": "after_commit",
+      "after_kill": "delivered",
+      "local_witnesses": 1,
+      "recovered": "delivered",
+      "evidence": "receipt",
+      "same_witness": true,
+      "effects": 1
+    },
+    {
+      "outcome": "not_delivered",
+      "cut": "before_commit",
+      "after_kill": "delivery_unknown",
+      "local_witnesses": 0,
+      "recovered": "not_delivered",
+      "evidence": "revoked",
+      "same_witness": true,
+      "effects": 0
+    },
+    {
+      "outcome": "not_delivered",
+      "cut": "after_commit",
+      "after_kill": "not_delivered",
+      "local_witnesses": 1,
+      "recovered": "not_delivered",
+      "evidence": "revoked",
+      "same_witness": true,
+      "effects": 0
+    }
+  ],
+  "contention": [
+    {
+      "evidence": "receipt",
+      "callers": 4,
+      "agree": true,
+      "sender": "delivered",
+      "terminal_writes": 1,
+      "inbox_rows": 1,
+      "original_effects": 1
+    },
+    {
+      "evidence": "revoked",
+      "callers": 4,
+      "agree": true,
+      "sender": "not_delivered",
+      "terminal_writes": 1,
+      "inbox_rows": 0,
+      "original_effects": 0
+    },
+    {
+      "evidence": "superseded",
+      "callers": 4,
+      "agree": true,
+      "sender": "not_delivered",
+      "terminal_writes": 1,
+      "inbox_rows": 1,
+      "original_effects": 0
+    },
+    {
+      "evidence": "pending",
+      "callers": 4,
+      "agree": true,
+      "sender": "delivery_unknown",
+      "terminal_writes": 0,
+      "inbox_rows": 0,
+      "original_effects": 0
+    }
+  ],
+  "controls": [
+    {
+      "case": "missing_enrollment",
+      "error": "ClosureConflict",
+      "sender": "delivery_unknown",
+      "receipt_saved": false,
+      "effects": 0
+    },
+    {
+      "case": "missing_binding",
+      "error": "ClosureConflict",
+      "sender": "delivery_unknown",
+      "receipt_saved": false,
+      "effects": 0
+    },
+    {
+      "case": "changed_item",
+      "error": "ClosureConflict",
+      "sender": "delivery_unknown",
+      "receipt_saved": false,
+      "effects": 0
+    },
+    {
+      "case": "wrong_proof",
+      "error": "ClosureConflict",
+      "sender": "delivery_unknown",
+      "receipt_saved": false,
+      "effects": 0
+    },
+    {
+      "case": "wrong_receipt",
+      "error": "ReceiptConflict",
+      "sender": "delivery_unknown",
+      "receipt_saved": false,
+      "effects": 1
+    },
+    {
+      "case": "ordinary_reconcile",
+      "error": "OutboxError",
+      "sender": "delivery_unknown",
+      "receipt_saved": false,
+      "effects": 0
+    }
+  ]
+}

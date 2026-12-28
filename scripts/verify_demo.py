@@ -19,6 +19,9 @@ PAGES = {
     "policy-lab.html#case/37": "#lab",
     "return-binding.html#swap": "#binding",
     "arrival.html#ABEDC-14": "#arrival",
+    "resolution.html#before_commit-regrant": "#decision-title",
+    "resolution.html#stop-DS": "#order-title",
+    "resolution.html#ticket-pep_only": "#ticket-select",
     "verification.html#wrong-region": "#case-title",
     "verification.html#receipt-recovery?case=concurrent": "#rr-result",
 }

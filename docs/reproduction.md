@@ -21,6 +21,44 @@ PYTHONPATH=src python3 -S scripts/learn_t104.py --scenario lost-ack --json
 
 [执行脚本](../scripts/learn_t104.py) 只替换各条件对应的故障点。接收端把回执持久化后再模拟确认丢失。脚本重新打开 SQLite，按幂等键查原回执，避免把超时直接当作发送失败。修复工单镜像是另一个实验，不改变这五组记录。
 
+## 区分撤销读取权和拦截在途消息
+
+[对照页面](https://bryanxu3.github.io/AgentShield/resolution.html#ticket-pep_only)和下列命令使用相同的合成工单。接收端有自己的许可记录和本地事务。这个实验单独运行，不会改写前面五种情景。
+
+```bash
+python3.12 -ISB research/ticket_delivery/run.py --case pep_only
+python3.12 -ISB research/ticket_delivery/run.py --case propagated
+python3.12 -ISB research/ticket_delivery/run.py --case pending
+```
+
+先对比前两行，都有 `new_read = grant_missing_or_revoked`，都已调用一次发送程序。`attempts` 是领取次数，`sent` 是调用发送程序的次数，`effects` 是收件箱实际写入的行数。
+
+| 观察项 | `pep_only` | `propagated` |
+| --- | --- | --- |
+| 新读取 | 拒绝 | 拒绝 |
+| 迟到的写入请求 `late` | `accepted` | `denied` |
+| 收件箱行数 `effects` | 1 | 0 |
+| 核对凭据 `proof` | `receipt` | `revoked` |
+| 恢复后的队列 `final` | `delivered` | `not_delivered` |
+
+第三行保留仍可能送达的请求。`effects = 0` 只说明当下没有记录，缺少终局证据时保持 `delivery_unknown`。三行都不触发重发。业务接口返回的通用拒绝也无法说明收件结果。
+
+### 如果发送进程突然退出
+
+```bash
+python3.12 -ISB research/ticket_delivery/inspection/run.py --case after_commit
+python3.12 -ISB research/ticket_delivery/inspection/run.py --case after_revoke
+python3.12 -ISB research/sender_resolution/run.py --case before_commit regrant
+python3.12 -ISB research/conditional_stop/run.py --order SD
+python3.12 -ISB research/conditional_stop/run.py --order DS
+```
+
+1. 在[收件端提交后中断](https://bryanxu3.github.io/AgentShield/resolution.html#ticket-pending~after_commit)，观察 `claimed / active / receipt`。原回执已经存在，发件队列仍在等待更新。换到 `after_revoke`，许可失效并不代表已存在持久的未送达证明。[只读检查](../research/ticket_delivery/inspection/README.md)不会补写证明。只在两端停写、文件稳定且来源可信时检查现有副本。
+2. [重发许可的案例](https://bryanxu3.github.io/AgentShield/resolution.html#before_commit-regrant)在原请求提交前终止子进程。对账程序核对原消息及原许可被替换的证明。新的许可不能替代旧请求的凭据。
+3. 在[管理员有条件停止](https://bryanxu3.github.io/AgentShield/resolution.html#stop-SD)实验中，`S` 表示管理员操作，`D` 表示消息提交。先执行 `S` 会阻止尚待处理的请求。先完成 `D` 则返回原回执，保留授权。超时不会自动触发管理员操作。
+
+以上分别测试受控超时、进程中断以及提交顺序。样本有各自的条件和分母，不能相加得到生产环境成功率。可在[工单实验](../research/ticket_delivery/README.md)、[发送端对账](../research/sender_resolution/README.md)和[条件停止](../research/conditional_stop/README.md)中定位程序和完整记录。
+
 ## 在控制台复核内部报告
 
 ```bash

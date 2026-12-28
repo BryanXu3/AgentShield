@@ -80,9 +80,9 @@ class CommitGuard:
     """Trusted administration of a dedicated recipient database."""
 
     def __init__(self, path: str | Path):
-        self.path = str(path)
-        if not self.path or self.path == ":memory:":
+        if not str(path) or str(path) == ":memory:":
             raise ValueError("A persistent SQLite path is required")
+        self.path = str(Path(path).absolute())
         with connection(self.path) as db:
             db.executescript(_SCHEMA)
 
@@ -97,7 +97,7 @@ class CommitGuard:
         """Enroll trusted values. Reissue requires the *revoked* predecessor."""
         scope = _strings(tenant, grant_id)
         message = _message(approved)
-        with connection(self.path) as db:
+        with connection(self.path, mode="rw") as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute(
                 "SELECT version, issuance, active FROM guard_authority "
@@ -127,7 +127,7 @@ class CommitGuard:
 
     def revoke(self, permit: Permit) -> bool:
         """A delayed revocation for an old issuance cannot disable its successor."""
-        with connection(self.path) as db:
+        with connection(self.path, mode="rw") as db:
             db.execute("BEGIN IMMEDIATE")
             return (
                 db.execute(
@@ -140,7 +140,7 @@ class CommitGuard:
 
     def effect_count(self, tenant: str, key: str) -> int:
         """Count committed inbox rows for one key, independently of queue state."""
-        with connection(self.path) as db:
+        with connection(self.path, mode="ro") as db:
             return db.execute(
                 "SELECT COUNT(*) FROM guard_inbox WHERE tenant=? AND message_key=?",
                 _strings(tenant, key),
@@ -170,7 +170,7 @@ class GuardedReceiver:
 
     def authorize(self, item: OutboxItem) -> bool:
         """Optional sender preflight. Only deliver can authorize a new inbox write."""
-        with connection(self.path) as db:
+        with connection(self.path, mode="ro") as db:
             return self._current(db, _message(item))
 
     def _binding(self, message: tuple[str, ...], receipt: str) -> str:
@@ -204,12 +204,27 @@ class GuardedReceiver:
 
     def lookup(self, item: OutboxItem) -> str | None:
         """A historical acknowledgement does not grant permission for another write."""
-        with connection(self.path) as db:
+        with connection(self.path, mode="ro") as db:
             return self._receipt(db, _message(item))
+
+    def _enrollment(self, db: sqlite3.Connection) -> str | None:
+        """Remember any opt-in closure obligation before firing receipt triggers."""
+        if (
+            db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='closure_enrollment'"
+            ).fetchone()
+            is None
+        ):
+            return None
+        row = db.execute(
+            "SELECT operation FROM closure_enrollment WHERE tenant=? AND grant_id=? AND version=?",
+            self.permit.identity()[:3],
+        ).fetchone()
+        return row["operation"] if row is not None else None
 
     def deliver(self, item: OutboxItem) -> str:
         message = _message(item)
-        with connection(self.path) as db:
+        with connection(self.path, mode="rw") as db:
             db.execute("PRAGMA foreign_keys=ON")
             db.execute("BEGIN IMMEDIATE")
             receipt = self._receipt(db, message)
@@ -217,6 +232,7 @@ class GuardedReceiver:
                 return receipt
             if not self._current(db, message):
                 raise CommitDenied("No current permit for this message")
+            operation = self._enrollment(db)
             receipt = uuid4().hex
             db.execute(
                 "INSERT INTO guard_inbox VALUES (?,?,?,?,?,?,?,?,?)",
@@ -226,5 +242,19 @@ class GuardedReceiver:
                 "INSERT INTO guard_receipts VALUES (?,?,?,?)",
                 (self.permit.tenant, message[0], receipt, self._binding(message, receipt)),
             )
+            # Check the actual rows, including on databases with the original
+            # closure trigger. An ignored write is not a committed acknowledgement.
+            if self._receipt(db, message) != receipt:
+                raise ReceiptConflict("Receipt did not persist")
+            if (
+                operation is not None
+                and db.execute(
+                    "SELECT 1 FROM closure_enrollment JOIN closure_acceptance USING(operation) "
+                    "WHERE tenant=? AND grant_id=? AND version=? AND operation=? AND receipt=?",
+                    (*self.permit.identity()[:3], operation, receipt),
+                ).fetchone()
+                is None
+            ):
+                raise ReceiptConflict("Missing or inconsistent acceptance witness")
         # The context manager completed COMMIT, including both inserts.
         return receipt

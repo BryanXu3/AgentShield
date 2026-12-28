@@ -1039,3 +1039,6 @@ footer {
 .experiment-nav .verify-link:hover { text-decoration:underline; text-underline-offset:4px }
 @media(max-width:580px){.experiment-nav .verify-link{font-size:13px}}
 @media(max-width:380px){.experiment-nav .verify-link span{display:none}}
+
+@media(min-width:581px) and (max-width:720px){.experiment-nav{gap:8px 11px}.experiment-nav a span{display:none}}
+@media(max-width:480px){.experiment-nav a span{display:none}.experiment-nav{gap:8px 10px}}
