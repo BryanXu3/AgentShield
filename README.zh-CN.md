@@ -33,6 +33,8 @@ PYTHONPATH=src python3.12 -BS scripts/learn_t104.py --scenario extra-field --jso
 
 第一条 Python 命令按步骤标出每种情景与正常路径的首个差异。第二条只输出越权请求的 JSON 记录。[回归测试](tests/test_learn_t104.py)会逐项核对五次执行结果与[网页回放快照](web/t104-data.js)是否一致。
 
+[把两次拦截放在一起看](https://bryanxu3.github.io/AgentShield/t104.html#misbound/vs/extra-field)。两次都没有记录进入上下文，只有客户错绑时读过后端。给脚本加上 `--scenario misbound --against extra-field --json` 可在独立环境中比较这两次执行。五条路径可组成 20 组有方向的对照，逐组核对首个分歧与 11 项结果。
+
 ### 换成自己的业务查询
 
 [接入一个只读报销查询](examples/record_read/README.md)。宿主确定租户、数据集和单号，Agent 只能选择字段。两个租户各有一张 R17，状态相同、金额都是 4,200 元。缓存取错租户时，网关按实际来源拦截。若回调直接把请求里的租户填成来源，错单就会放行。示例保留了这个失败对照。
@@ -45,6 +47,14 @@ python3.12 -ISB examples/record_read/run.py --check
 [回放北区 → 南区的两次读取](https://bryanxu3.github.io/AgentShield/read.html#relabel-cross)。如果让宿主保留原始记录，应用只能在本次加载的[候选对象](examples/record_read/selection/README.md)里选择，拦下错单会带来什么代价？
 
 [用 RowProbeKit 重跑同一组 36 次调用](examples/record_read/acceptance/README.md)。28 次合法读取中，按请求重写来源会放出 6 张错单。只拦截会拒绝这 6 次合法请求。[按租户拆分缓存](https://bryanxu3.github.io/AgentShield/read.html#partition-cross)后，28 次都返回正确来源，另 8 次不合规请求仍在查询前被拒绝。
+
+### 查对了订单状态，能证明权限合适吗？
+
+[看同一账号的两次验收](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows)。Agent 查询一单的状态，[AccessRisk](https://github.com/BryanXu3/AccessRisk) 在另一个连接里逐格复查四个区域、七个字段。10 种 PostgreSQL 配置中有 7 次正确返回，其中 5 次没通过完整验收。3 次存在额外可见项，另两次分别缺少服务列、手机尾号错误。
+
+[只收回数据库权限后再读缓存](https://bryanxu3.github.io/AgentShield/orders.html#control/cache_after_db_revoke)。本次调用没有执行 SQL，应用授权仍允许返回原副本。撤销应用授权后下一次调用才被拒绝。可按[复现说明](examples/record_read/postgres/README.md)运行临时集群或离线检查记录。
+
+[对比三种缓存处理方式](examples/record_read/postgres/freshness/README.md)。订单更新后，在原有的可重复读事务里再查一次仍得到旧值，新事务能看到变化。遇到超时和连接不可用，两种复查方式都暂扣了两条本可返回的结果。即使查到了最新值，查完到发出之间仍可能发生撤权。
 
 ### 费用单查完后才撤权，收件箱还会收到吗？
 

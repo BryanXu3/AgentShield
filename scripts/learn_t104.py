@@ -279,13 +279,91 @@ def print_report(data: dict) -> None:
         )
 
 
+MEASURES = {
+    "requested_fields": "查询字段",
+    "policy": "查询授权",
+    "backend_read": "后端读取",
+    "context_objects": "进入上下文",
+    "admitted_fields": "准入字段",
+    "first_dispatch": "首次投递",
+    "claim_attempts": "队列认领",
+    "receiver_sends": "实际发送",
+    "receiver": "接收回执",
+    "queue": "最终队列",
+    "ticket": "工单状态",
+}
+
+
+def measures(scenario):
+    """Keep the first dispatch separate from the final review after reconciliation."""
+    events = scenario["checkpoints"]
+    query = next(e for e in events if e["facts"].get("tool") == "query_customer")
+    context = next(e["facts"] for e in events if e["checkpoint"] == "context")
+    first = next((e["facts"]["state"] for e in events if e["checkpoint"] == "dispatch"), None)
+    final = scenario["reviews"][-1]
+    summary = scenario["summary"]
+    return {
+        "requested_fields": context["requested_fields"],
+        "policy": query["status"],
+        "backend_read": context["backend_read"],
+        "context_objects": summary["context_objects"],
+        "admitted_fields": context["admitted_fields"],
+        "first_dispatch": first,
+        "claim_attempts": summary["claim_attempts"],
+        "receiver_sends": summary["receiver_sends"],
+        "receiver": final["receiver"],
+        "queue": final["queue"],
+        "ticket": final["ticket"],
+    }
+
+
+def compare(current: dict, reference: dict) -> dict:
+    """Compare two executions without assuming that the reference was successful."""
+    left, right = measures(current), measures(reference)
+    return {
+        "schema": "t104-comparison/1",
+        "ticket": TICKET,
+        "current": current["id"],
+        "reference": reference["id"],
+        "first_difference": first_difference(current["checkpoints"], reference["checkpoints"]),
+        "changed": [name for name in MEASURES if left[name] != right[name]],
+        "observations": left,
+        "reference_observations": right,
+    }
+
+
+def print_comparison(report):
+    print(f"AgentShield · T-104 · {report['current']} / {report['reference']}")
+    first = report["first_difference"]
+    print(f"首个差异在第 {first} 步" if first else "两次执行的检查点一致")
+    for key in report["changed"]:
+        current = json.dumps(report["observations"][key], ensure_ascii=False)
+        reference = json.dumps(report["reference_observations"][key], ensure_ascii=False)
+        print(f"  {MEASURES[key]}  {current} / {reference}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="运行 T-104 本机受控实验")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--json", action="store_true", help="打印脱敏 JSON")
     mode.add_argument("--write-snapshot", action="store_true", help="重算并更新网页快照")
     parser.add_argument("--scenario", choices=SCENARIOS, help="只运行一个情景")
+    parser.add_argument("--against", choices=SCENARIOS, help="在另一份独立环境重跑对照情景")
     arguments = parser.parse_args()
+    if arguments.against:
+        if (
+            not arguments.scenario
+            or arguments.scenario == arguments.against
+            or arguments.write_snapshot
+        ):
+            parser.error("--against requires a different --scenario and cannot write a snapshot")
+        current, reference = run([arguments.scenario, arguments.against])["scenarios"]
+        report = compare(current, reference)
+        if arguments.json:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        else:
+            print_comparison(report)
+        return
     if arguments.write_snapshot and arguments.scenario:
         parser.error("--write-snapshot requires all scenarios")
     data = run([arguments.scenario] if arguments.scenario else SCENARIOS)

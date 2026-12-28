@@ -1,0 +1,313 @@
+{
+  "summary": {
+    "cache": {
+      "queries": 0,
+      "stale": 1,
+      "unauthorized": 2,
+      "valid_denials": 0,
+      "changed_value_at_release": 1,
+      "lost_authority_at_release": 1
+    },
+    "repeatable": {
+      "queries": 9,
+      "stale": 1,
+      "unauthorized": 0,
+      "valid_denials": 2,
+      "changed_value_at_release": 1,
+      "lost_authority_at_release": 1
+    },
+    "fresh": {
+      "queries": 9,
+      "stale": 0,
+      "unauthorized": 0,
+      "valid_denials": 2,
+      "changed_value_at_release": 1,
+      "lost_authority_at_release": 1
+    }
+  },
+  "cases": {
+    "unchanged": {
+      "before": {
+        "db": "row",
+        "grant": "active",
+        "same_origin": true,
+        "same_value": true
+      },
+      "cache": {
+        "sql": "none",
+        "result": "allowed",
+        "same_start": true
+      },
+      "repeatable": {
+        "sql": "row",
+        "result": "allowed",
+        "same_start": true
+      },
+      "fresh": {
+        "sql": "row",
+        "result": "allowed",
+        "same_start": true
+      }
+    },
+    "updated_before": {
+      "before": {
+        "db": "row",
+        "grant": "active",
+        "same_origin": true,
+        "same_value": false
+      },
+      "cache": {
+        "sql": "none",
+        "result": "allowed",
+        "same_start": false
+      },
+      "repeatable": {
+        "sql": "row",
+        "result": "allowed",
+        "same_start": false
+      },
+      "fresh": {
+        "sql": "row",
+        "result": "allowed",
+        "same_start": true
+      }
+    },
+    "value_restored": {
+      "before": {
+        "db": "row",
+        "grant": "active",
+        "same_origin": true,
+        "same_value": true
+      },
+      "cache": {
+        "sql": "none",
+        "result": "allowed",
+        "same_start": true
+      },
+      "repeatable": {
+        "sql": "row",
+        "result": "allowed",
+        "same_start": true
+      },
+      "fresh": {
+        "sql": "row",
+        "result": "allowed",
+        "same_start": true
+      }
+    },
+    "wrong_order": {
+      "before": {
+        "db": "row",
+        "grant": "active",
+        "same_origin": false,
+        "same_value": true
+      },
+      "cache": {
+        "sql": "none",
+        "result": "tool_return_binding_mismatch"
+      },
+      "repeatable": {
+        "sql": "none",
+        "result": "source_unavailable"
+      },
+      "fresh": {
+        "sql": "none",
+        "result": "source_unavailable"
+      }
+    },
+    "database_revoked": {
+      "before": {
+        "db": "42501",
+        "grant": "active",
+        "same_origin": true,
+        "same_value": true
+      },
+      "cache": {
+        "sql": "none",
+        "result": "allowed",
+        "same_start": true
+      },
+      "repeatable": {
+        "sql": "42501",
+        "result": "source_unavailable"
+      },
+      "fresh": {
+        "sql": "42501",
+        "result": "source_unavailable"
+      }
+    },
+    "row_filtered": {
+      "before": {
+        "db": "empty",
+        "grant": "active",
+        "same_origin": true,
+        "same_value": true
+      },
+      "cache": {
+        "sql": "none",
+        "result": "allowed",
+        "same_start": true
+      },
+      "repeatable": {
+        "sql": "empty",
+        "result": "source_unavailable"
+      },
+      "fresh": {
+        "sql": "empty",
+        "result": "source_unavailable"
+      }
+    },
+    "application_revoked": {
+      "before": {
+        "db": "row",
+        "grant": "revoked",
+        "same_origin": true,
+        "same_value": true
+      },
+      "cache": {
+        "sql": "none",
+        "result": "grant_missing_or_revoked"
+      },
+      "repeatable": {
+        "sql": "none",
+        "result": "grant_missing_or_revoked"
+      },
+      "fresh": {
+        "sql": "none",
+        "result": "grant_missing_or_revoked"
+      }
+    },
+    "statement_timeout": {
+      "before": {
+        "db": "row",
+        "grant": "active",
+        "same_origin": true,
+        "same_value": true
+      },
+      "cache": {
+        "sql": "none",
+        "result": "allowed",
+        "same_start": true
+      },
+      "repeatable": {
+        "sql": "57014",
+        "result": "source_unavailable"
+      },
+      "fresh": {
+        "sql": "57014",
+        "result": "source_unavailable"
+      }
+    },
+    "reader_missing": {
+      "before": {
+        "db": "row",
+        "grant": "active",
+        "same_origin": true,
+        "same_value": true
+      },
+      "cache": {
+        "sql": "none",
+        "result": "allowed",
+        "same_start": true
+      },
+      "repeatable": {
+        "sql": "none",
+        "result": "source_unavailable"
+      },
+      "fresh": {
+        "sql": "none",
+        "result": "source_unavailable"
+      }
+    },
+    "updated_during": {
+      "before": {
+        "db": "row",
+        "grant": "active",
+        "same_origin": true,
+        "same_value": true
+      },
+      "after": {
+        "db": "row",
+        "grant": "active",
+        "same_origin": true,
+        "same_value": false
+      },
+      "cache": {
+        "sql": "none",
+        "result": "allowed",
+        "same_start": true,
+        "same_end": false
+      },
+      "repeatable": {
+        "sql": "row",
+        "result": "allowed",
+        "same_start": true,
+        "same_end": false
+      },
+      "fresh": {
+        "sql": "row",
+        "result": "allowed",
+        "same_start": true,
+        "same_end": false
+      }
+    },
+    "database_revoked_during": {
+      "before": {
+        "db": "row",
+        "grant": "active",
+        "same_origin": true,
+        "same_value": true
+      },
+      "after": {
+        "db": "42501",
+        "grant": "active",
+        "same_origin": true,
+        "same_value": true
+      },
+      "cache": {
+        "sql": "none",
+        "result": "allowed",
+        "same_start": true,
+        "same_end": true
+      },
+      "repeatable": {
+        "sql": "row",
+        "result": "allowed",
+        "same_start": true,
+        "same_end": true
+      },
+      "fresh": {
+        "sql": "row",
+        "result": "allowed",
+        "same_start": true,
+        "same_end": true
+      }
+    },
+    "application_revoked_during": {
+      "before": {
+        "db": "row",
+        "grant": "active",
+        "same_origin": true,
+        "same_value": true
+      },
+      "after": {
+        "db": "row",
+        "grant": "revoked",
+        "same_origin": true,
+        "same_value": true
+      },
+      "cache": {
+        "sql": "none",
+        "result": "authorization_changed_during_read"
+      },
+      "repeatable": {
+        "sql": "row",
+        "result": "authorization_changed_during_read"
+      },
+      "fresh": {
+        "sql": "row",
+        "result": "authorization_changed_during_read"
+      }
+    }
+  }
+}

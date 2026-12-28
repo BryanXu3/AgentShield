@@ -1,75 +1,90 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="沿真实本地执行记录排查 T-104 的授权、返回绑定、投递和回执。">
-  <title>T-104 本机实验 · AgentShield</title>
+  <meta name="description" content="跟踪同一张客服工单的五条执行路径，逐项核对请求、实际读取、进入 Agent 上下文的字段和接收回执。">
+  <title>客服工单 T-104 · 智御 AgentShield</title>
   <link rel="icon" href="assets/zhiyu-favicon.svg">
   <link rel="stylesheet" href="t104.css">
   <script src="t104-data.js" defer></script>
   <script src="t104.js" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="frame nav">
-      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>智御 <small>AgentShield</small></a>
-      <nav class="experiment-nav" aria-label="相关实验"><a class="verify-link" href="read.html#relabel-cross">单据归属 <span aria-hidden="true">↗</span></a><a class="verify-link" href="resolution.html#before_commit-regrant">投递核验 <span aria-hidden="true">↗</span></a><a class="verify-link" href="verification.html#wrong-region">回复核验 <span aria-hidden="true">↗</span></a><a class="back" href="policy-lab.html#case/37">字段授权 <span aria-hidden="true">↗</span></a></nav>
+  <button type="button" class="skip" id="skip">跳到实验条件</button>
+  <header>
+    <div class="frame bar">
+      <a class="brand" href="index.html"><img src="assets/zhiyu-mark.svg" width="34" height="34" alt="">智御 <span>AgentShield</span></a>
+      <nav aria-label="相关实验">
+        <a href="t104.html#normal" aria-current="page">工单实验</a>
+        <a href="orders.html#wide_rows">订单验收</a>
+        <a href="read.html#relabel-cross">费用查询</a>
+        <a href="resolution.html#before_commit-regrant">投递核验</a>
+        <a href="verification.html#wrong-region">回复核验</a>
+        <a href="policy-lab.html#case/37">字段授权</a>
+      </nav>
     </div>
   </header>
-  <main class="frame">
-    <section class="hero" aria-labelledby="page-title">
-      <div class="case-heading">
-        <div class="eyebrow"><span aria-hidden="true"></span> 本机执行快照 · 无模型</div>
-        <h1 id="page-title">T-104 边界实验</h1>
-        <p>同一张重复扣款工单，改变一个处理条件。核对后端读取、上下文准入和回复送达记录。</p>
+  <main class="frame" aria-labelledby="page-title">
+    <section class="intro">
+      <div>
+        <div class="kicker"><span>客服支持</span><i></i> T-104</div>
+        <h1 id="page-title">重复扣款工单</h1>
+        <p>客服 Agent 需要查询客户等级和地区，核对扣款政策后回复。切换处理条件，查看哪一步改变了结果。</p>
       </div>
-      <div class="stage-path">
-        <div id="stage-map" role="group" aria-label="当前工单的执行路径"></div>
-        <small>选择一个步骤，定位到对应记录</small>
-      </div>
+      <span class="label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H4zM9 21h6m-3-4v4M8 9h6m-6 4h3"/></svg>本地执行记录 · 合成数据</span>
     </section>
-    <div class="workspace">
-      <aside class="sidebar" aria-label="实验条件">
-        <nav class="conditions" aria-label="选择实验条件" id="conditions"></nav>
-        <div class="run-card">
-          <h2>在本机复算</h2>
-          <p>在 AgentShield 仓库根目录运行。每个条件使用全新的临时 SQLite 数据库和本机回执端。</p>
-          <code>PYTHONPATH=src python3 scripts/learn_t104.py</code>
-          <p>用 <code>--scenario</code> 指定单个条件，用 <code>--json</code> 导出脱敏结果。</p>
-        </div>
-      </aside>
-      <section class="report" aria-labelledby="scenario-title" aria-live="polite">
-        <div class="report-header">
-          <div>
-            <h2 id="scenario-title"></h2>
-            <p id="scenario-description"></p>
+    <nav aria-label="选择实验条件" id="conditions"></nav>
+    <p id="notice" role="alert" hidden></p>
+    <noscript><p>请启用 JavaScript 查看执行记录。页面仅回放合成工单。</p></noscript>
+    <div id="report" hidden>
+      <div class="overview">
+        <section class="sheet workflow" aria-labelledby="scenario-title">
+          <div class="spread" aria-live="polite" aria-atomic="true">
+            <h2 id="scenario-title"></h2><span id="outcome" class="badge"></span>
           </div>
-          <span id="outcome" class="badge"></span>
-        </div>
-        <section class="comparison" aria-labelledby="compare-title">
-          <div class="compare-header">
-            <h3 id="compare-title"></h3>
+          <p id="scenario-description"></p>
+          <div id="stage-map" role="group" aria-label="执行路径，选择步骤可定位记录"></div>
+          <dl id="field-flow"></dl>
+        </section>
+        <section class="sheet audit" aria-labelledby="audit-title">
+          <div class="spread"><h2 id="audit-title">交付核对</h2><span id="review-count"></span></div>
+          <div id="cross-check"></div>
+          <p id="takeaway"></p>
+        </section>
+      </div>
+      <section class="comparison sheet" aria-labelledby="compare-title">
+        <div class="spread compare-header">
+          <h2 id="compare-title">逐项核验</h2>
+          <div class="controls">
+            <label for="reference">对照</label><select id="reference"></select>
             <button type="button" id="differences-only" aria-pressed="false" hidden>只看差异</button>
           </div>
-          <button type="button" id="difference" hidden></button>
-          <table id="metrics" aria-labelledby="compare-title"><tbody></tbody></table>
-        </section>
-        <section class="audit" aria-label="队列、接收器与工单一致性">
-          <h3>三方核对</h3>
-          <div id="cross-check"></div>
-        </section>
-        <div class="trace-header">
-          <h3>检查点</h3>
-          <button type="button" id="back-to-comparison">返回核验表 ↑</button>
         </div>
-        <ol id="trace" class="trace"></ol>
-        <p id="takeaway" class="takeaway"></p>
+        <button type="button" id="difference" hidden></button>
+        <table id="metrics" aria-labelledby="compare-title"><tbody></tbody></table>
+        <div class="examples">
+          <span>对照示例</span>
+          <a href="#misbound/vs/extra-field">两次拦截都没进入上下文，哪次读了数据？</a>
+          <a href="#lost-ack/vs/revoked">工单都没关闭，回复送到了吗？</a>
+        </div>
       </section>
+      <details class="sheet" id="log">
+        <summary>执行记录 <span id="total"></span></summary>
+        <ol id="trace" class="trace"></ol>
+        <button type="button" id="back-to-comparison">返回核验表 ↑</button>
+      </details>
+      <details class="sheet" id="replay">
+        <summary>在本机复算</summary>
+        <p>在 AgentShield 仓库根目录使用 Python 3.12。每条路径会在独立的临时 SQLite 数据库里重新执行，使用本机接收端。</p>
+        <div class="command"><code id="cli"></code><button type="button" id="copy">复制命令</button></div>
+        <p id="copy-status" role="status"></p>
+      </details>
     </div>
-    <noscript><p class="takeaway">启用 JavaScript 后可查看本机执行快照 · 无模型。</p></noscript>
-    <footer>AgentShield · T-104 · 合成数据 · 只读回放 · 不触发实时投递</footer>
   </main>
+  <footer class="frame"><span>只读回放 · 不调用模型或真实消息服务</span>
+    <a href="../docs/reproduction.md">查看本机复现指南 ↗</a>
+  </footer>
 </body>
 </html>

@@ -1,23 +1,24 @@
 "use strict";
 
 const snapshot = window.T104_SNAPSHOT;
-const byId = Object.fromEntries(snapshot.scenarios.map((scenario) => [scenario.id, scenario]));
+const $ = (s) => document.querySelector(s);
+const byId = Object.create(null);
 const overview = {
   normal: {
-    description: "请求支持所需字段，完成企业政策查询并向本机回执端提交合成回复。",
+    description: "只查客户等级和地区。核对政策后，接收端确认已收到回复。",
     outcome: "已投递",
     status: "pass",
     takeaway:
       "请求通过调用前授权，返回通过对象与字段校验。接收端确认后，出站队列标记为已投递，工单标记为已回复。",
   },
   "extra-field": {
-    description: "在正常字段请求中增加 email，其他业务条件保持一致。",
+    description: "客服多要了一个 email 字段。系统在读取客户记录前拒绝了整个请求。",
     outcome: "调用前拦截",
     status: "block",
     takeaway: "拦截点在后端读取之前。请求中的字段名可以保留为诊断元数据，字段值从未读取。",
   },
   misbound: {
-    description: "发送合法请求，再让合成后端返回另一个对象的引用。",
+    description: "请求通过授权，后端却返回了另一位客户的记录。系统在写入上下文前拦截。",
     outcome: "返回时拦截",
     status: "block",
     takeaway: "调用前授权通过，后端确实读取了数据。返回校验拦下错绑记录，上下文对象数保持为零。",
@@ -66,20 +67,12 @@ const reasons = {
 
 function element(tag, value, className) {
   const node = document.createElement(tag);
-  if (value) node.textContent = value;
+  if (value != null) node.textContent = value;
   if (className) node.className = className;
   return node;
 }
 
-const conditions = document.querySelector("#conditions");
-for (const scenario of snapshot.scenarios) {
-  const link = element("a", "", "condition");
-  link.href = "#" + scenario.id;
-  link.dataset.scenario = scenario.id;
-  link.append(element("strong", scenario.title), element("code", scenario.id));
-  conditions.append(link);
-}
-
+const conditions = $("#conditions");
 const receiptStates = {
   absent: "未查到",
   present: "已找到",
@@ -90,6 +83,7 @@ const receiptStates = {
 };
 
 function pointAt(target) {
+  if (target.closest("#log")) $("#log").open = true;
   document.querySelectorAll(".pointed").forEach((row) => row.classList.remove("pointed"));
   target.tabIndex = -1;
   target.classList.add("pointed");
@@ -101,88 +95,184 @@ function pointAt(target) {
   target.addEventListener("blur", () => target.classList.remove("pointed"), { once: true });
 }
 
-function evidence(scenario) {
-  const steps = scenario.checkpoints;
-  const query = steps.find((event) => event.facts.tool === "query_customer");
-  const context = steps.find((event) => event.checkpoint === "context");
-  const dispatch = steps.find((event) => event.checkpoint === "dispatch");
-  const reconcile = steps.find((event) => event.checkpoint === "reconcile");
-  const check = scenario.reviews.at(-1);
-  const summary = scenario.summary;
-  const fields = context.facts.admitted_fields.join(" · ");
+const icon = path => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>';
+const tone = status => status === "skip" ? "skipped" : status;
+const ids = Object.keys(overview);
+const captions = ["正常读取", "字段越界", "客户错绑", "发送前撤权", "确认丢失"];
+const caption = row => captions[ids.indexOf(row.id)];
+const symbols = [
+  "M4 5h16v14H4zM8 12l3 3 5-6",
+  "M4 5h16v14H4zM4 10h16M10 10v9m5-9v9",
+  "M14 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0m5 2 5 5m-5 0 5-5",
+  "M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM8 10V7a4 4 0 0 1 8 0v3m-7 5h6",
+  "M21 12a9 9 0 1 1-9-9m0 4v5l3 2m3-11v3m0 3h.01",
+];
+
+function same(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(k => Object.hasOwn(b, k) && same(a[k], b[k]));
+}
+
+function firstDifference(a, b) {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if (!same(a[i], b[i])) return i + 1;
+  }
+  return null;
+}
+
+// This page supports the five fixed synthetic controls. Reject inconsistent
+// records instead of inferring a successful delivery from missing data.
+function expected(row, index) {
+  const id = ids[index], early = index === 1, wrong = index === 2;
+  const queued = !early && !wrong, revoked = index === 3, lost = index === 4;
+  const delivered = queued && !revoked;
+  const state = !queued ? "not_queued" : revoked ? "canceled" : "delivered";
+  const receipt = queued ? delivered : null;
+  const ticket = !index ? "replied" : "open";
+  const policy = (tool, block = false) => ({
+    checkpoint:"policy", status:block ? "block" : "pass",
+    reason:block ? "field_out_of_scope" : "allowed", facts:{tool},
+  });
+  const events = [policy("get_ticket"), policy("query_customer", early), {
+    checkpoint:"context", status:early ? "skip" : wrong ? "block" : "pass",
+    reason:early ? "field_out_of_scope" : wrong ? "tool_return_binding_mismatch" : "projection_accepted",
+    facts:{
+      backend_read:!early, requested_fields:early ? ["segment","region","email"] : ["segment","region"],
+      admitted_fields:queued ? ["region","segment"] : [], context_objects:Number(queued)
+    }
+  }];
+  const evidence = {
+    state, attempts:Number(queued), receiver_sends:Number(delivered), receiver_receipt:receipt
+  };
+  if (queued) events.push(policy("search_policy"), policy("submit_reply"), {
+    checkpoint:"dispatch", status:lost ? "hold" : revoked ? "block" : "pass",
+    reason:lost ? "TimeoutError" : revoked ? "authorization_changed" : "receipt_confirmed",
+    facts:{
+      ...evidence, state:lost ? "delivery_unknown" : state, grant_status:revoked ? "revoked" : "active",
+      result:revoked || lost ? "business_rejected:PermissionError" : "reply_confirmed"
+    }
+  });
+  if (lost) events.push(policy("submit_reply"),
+    {checkpoint:"retry", status:"block", reason:"business_rejected:PermissionError", facts:{receiver_sends:1}},
+    {checkpoint:"reconcile", status:"pass", reason:"receipt_reconciled", facts:evidence});
+  const reviews = [{
+    result:["consistent","no_queue_record","no_queue_record","canceled","ticket_sync_required"][index],
+    queue:state, receiver:!queued ? "not_checked" : delivered ? "present" : "absent", ticket
+  }];
+  if (lost) reviews.unshift({result:"receipt_available", queue:"delivery_unknown", receiver:"present", ticket:"open"});
+  const summary = {
+    context_objects:Number(queued), outbox_state:state, claim_attempts:Number(queued),
+    receiver_sends:Number(delivered), receiver_receipt:receipt, ticket_state:ticket
+  };
+  const test = {id, title:["正常读取与投递","请求越界字段","后端返回错绑","送达前撤权","确认丢失后对账"][index],
+    reviews, summary, checkpoints:events};
+  if (index) test.comparison = {baseline:"normal", first_difference:firstDifference(snapshot.scenarios[0].checkpoints, events)};
+  return same(row, test);
+}
+
+function valid() {
+  return snapshot?.schema_version === 2 && snapshot.ticket === "T-104" &&
+    Array.isArray(snapshot.scenarios) && snapshot.scenarios.length === ids.length &&
+    ids.every((id, i) => snapshot.scenarios[i]?.id === id) && snapshot.scenarios.every(expected);
+}
+
+function measures(row) {
+  const steps = row.checkpoints, last = row.reviews.at(-1), counts = row.summary;
+  const query = steps.find(e => e.facts.tool === "query_customer");
+  const context = steps.find(e => e.checkpoint === "context");
+  const dispatch = steps.find(e => e.checkpoint === "dispatch");
+  const finish = steps.find(e => e.checkpoint === "reconcile") || dispatch;
   return [
-    ["查询授权", statuses[query.status], query, "query_customer"],
-    ["后端读取", context.facts.backend_read ? "已读取" : "未读取", context, "客户查询记录"],
-    ["进入上下文", summary.context_objects + " 个对象", context, "返回校验", fields],
-    ["首次投递", dispatch ? states[dispatch.facts.state] : "未执行", dispatch, "发送前授权复查"],
-    ["队列认领", summary.claim_attempts + " 次", reconcile || dispatch, "出站队列记录"],
-    ["实际发送", summary.receiver_sends + " 次", reconcile || dispatch, "本机接收端调用"],
-    ["接收回执", receiptStates[check.receiver], null, "接收端查询"],
-    ["最终队列", states[check.queue], null, "出站队列复核"],
-    ["工单状态", states[check.ticket], null, "业务工单复核"],
+    ["requested_fields", "查询字段", context.facts.requested_fields, query, "工具入参"],
+    ["policy", "查询授权", query.status, query, "query_customer"],
+    ["backend_read", "后端读取", context.facts.backend_read, context, "客户查询记录"],
+    ["context_objects", "进入上下文", counts.context_objects, context, "对象准入记录"],
+    ["admitted_fields", "准入字段", context.facts.admitted_fields, context, "响应投影"],
+    ["first_dispatch", "首次投递", dispatch?.facts.state ?? null, dispatch, "发送前复查"],
+    ["claim_attempts", "队列认领", counts.claim_attempts, finish, "出站队列记录"],
+    ["receiver_sends", "实际发送", counts.receiver_sends, finish, "接收端调用"],
+    ["receiver", "接收回执", last.receiver, null, "接收端查询"],
+    ["queue", "最终队列", last.queue, null, "出站队列复核"],
+    ["ticket", "工单状态", last.ticket, null, "工单复核"]
   ];
 }
 
-function showComparison(scenario) {
-  const table = document.getElementById("metrics");
-  const baseline = byId[scenario.comparison?.baseline];
-  const normalRows = baseline && evidence(baseline);
-  const position = scenario.comparison?.first_difference;
-  const trace = document.getElementById("trace");
-  const audit = document.querySelector(".audit");
-  const jump = document.getElementById("difference");
-  const filter = document.getElementById("differences-only");
-  const title = document.getElementById("compare-title");
-  title.textContent = baseline ? "与正常路径对照" : "正常路径核验";
-  jump.hidden = !position;
-  if (position) {
-    const event = scenario.checkpoints[position - 1];
-    const target = trace.children[position - 1];
-    const explanation = event ? reasons[event.reason] || event.reason : "当前轨迹已结束";
-    jump.replaceChildren(
-      element("strong", "首个差异 · 第 " + position + " 步"),
-      element("span", explanation),
-      element("b", "看记录 ↓"),
-    );
-    jump.onclick = () => pointAt(target || audit);
+function fieldList(data, admitted) {
+  const group = element("span", data.length ? "" : "无", "keyset");
+  for (const key of data) {
+    group.append(element("code", key, admitted ? "admit" : key === "email" ? "extra" : ""));
   }
-  const head = table.createTHead();
+  return group;
+}
+
+function display(key, raw) {
+  if (Array.isArray(raw)) return fieldList(raw, key === "admitted_fields");
+  if (raw === null) return "未执行";
+  if (key === "backend_read") return raw ? "已读取" : "未读取";
+  if (key === "context_objects") return raw + " 个对象";
+  if (typeof raw === "number") return raw + " 次";
+  return states[raw] || receiptStates[raw] || statuses[raw];
+}
+
+function showComparison(row, reference) {
+  const table = $("#metrics"), head = table.createTHead(), body = element("tbody");
+  const previous = reference && measures(reference);
+  const difference = reference && firstDifference(row.checkpoints, reference.checkpoints);
+  const jump = $("#difference"), filter = $("#differences-only");
+  const option = $("#reference");
+  option.replaceChildren(new Option("仅看当前记录", ""));
+  for (const id of ids) if (id !== row.id) option.add(new Option(byId[id].title, id));
+  option.value = reference?.id || "";
+  $("#compare-title").textContent = reference ? "路径对照" : "逐项核验";
   head.replaceChildren();
   const header = head.insertRow();
-  for (const text of baseline ? ["核查项", "正常路径", "当前条件"] : ["核查项", "结果", "核查依据"]) {
+  for (const text of ["核查项", caption(row), reference ? caption(reference) : "核查依据"]) {
     const cell = element("th", text);
     cell.scope = "col";
     header.append(cell);
   }
-  const body = element("tbody");
-  for (const [index, [name, value, event, source, detail]] of evidence(scenario).entries()) {
-    const row = body.insertRow();
-    const label = element("th");
-    label.scope = "row";
-    const trigger = element("button", name);
-    trigger.type = "button";
-    trigger.setAttribute("aria-label", "查看" + name + "记录");
-    trigger.onclick = () => pointAt(event ? trace.children[scenario.checkpoints.indexOf(event)] : audit);
-    label.append(trigger);
-    row.append(label);
-    const cell = element("td", value);
-    if (detail) cell.append(element("small", detail));
-    if (baseline) {
-      const [, normal, , , fields] = normalRows[index];
-      const control = element("td", normal);
-      if (fields) control.append(element("small", fields));
-      if (normal !== value || fields !== detail) row.className = "changed";
-      row.append(control, cell);
-    } else {
-      row.append(cell, element("td", source));
-    }
+  for (const [i, [key, name, raw, event, source]] of measures(row).entries()) {
+    const result = body.insertRow();
+    result.dataset.key = key;
+    const h = element("th"), action = element("button", name);
+    h.scope = "row";
+    action.type = "button";
+    action.setAttribute("aria-label", "查看当前路径的" + name + "记录");
+    action.insertAdjacentHTML("beforeend",icon("M6 6l12 12m-9 0h9V9"));
+    action.onclick = () => pointAt(event ? $("#trace").children[row.checkpoints.indexOf(event)] : $(".audit"));
+    h.append(action);
+    result.append(h);
+    const control = previous?.[i]?.[2];
+    if (reference && !same(raw, control)) result.className = "changed";
+    result.insertCell().append(display(key, raw));
+    result.insertCell().append(reference ? display(key, control) : source);
   }
   table.tBodies[0].replaceWith(body);
-  filter.hidden = !baseline || !body.querySelector(".changed");
-  const setFilter = (active) => {
+  jump.hidden = !difference;
+  if (difference) {
+    const step = row.checkpoints[difference - 1];
+    const detail = entry => entry ? reasons[entry.reason] : "路径结束";
+    const other = reference.checkpoints[difference - 1];
+    const sharedResult = row.summary.context_objects === 0 && reference.summary.context_objects === 0
+      ? "两次都没有记录进入上下文。只有客户错绑时，后端已读取数据。"
+      : [row.id, reference.id].sort().join() === "lost-ack,revoked"
+        ? "两个工单都处于打开状态。确认丢失时接收端已收到回复，撤权时没有发送。"
+        : null;
+    jump.replaceChildren(
+      element("strong", "首个差异 · 第 " + difference + " 步"),
+      element("span", sharedResult || caption(row) + "时，" + detail(step) + "。对照路径中，" + detail(other) + "。"),
+      element("b", "看当前记录 ↓")
+    );
+    jump.onclick = () => pointAt($("#trace").children[difference - 1] || $(".audit"));
+  }
+  filter.hidden = !previous || !body.querySelector(".changed");
+  function setFilter(active) {
     filter.setAttribute("aria-pressed", String(active));
     table.classList.toggle("only-changes", active);
-  };
+  }
   setFilter(false);
   filter.onclick = () => setFilter(filter.getAttribute("aria-pressed") !== "true");
 }
@@ -212,7 +302,7 @@ function eventDetail(event) {
 
 function renderEvent(event, index) {
   const row = element("li");
-  const marker = element("span", "", "marker " + event.status);
+  const marker = element("span", "", "marker " + tone(event.status));
   marker.setAttribute("aria-hidden", "true");
   const description = element("div");
   const title = element("p", (index + 1) + ". " + labels[event.checkpoint], "event-label");
@@ -223,46 +313,46 @@ function renderEvent(event, index) {
   if (event.status !== "pass" && event.status !== "skip") description.append(element("code", event.reason, "reason-code"));
   const detail = eventDetail(event);
   if (detail) description.append(element("p", detail, "event-detail"));
-  row.append(marker, description, element("span", statuses[event.status], "badge " + event.status));
+  row.append(marker, description, element("span", statuses[event.status], "badge " + tone(event.status)));
   return row;
 }
 
-const findings = {
-  consistent: ["三方一致", "队列已投递，接收回执与队列相符，工单已回复。"],
-  no_queue_record: ["无待核对记录", "本次未入队，无需查询接收端。"],
-  canceled: ["已取消", "队列已取消，接收端未查到回执。"],
-  receipt_available: ["有回执，待对账", "接收端已提交，队列仍待确认。保留现有记录，禁止盲目重发。"],
-  ticket_sync_required: [
-    "工单待同步",
-    "回执与投递记录已匹配。工单仍为打开，应复核业务状态，避免重复发送。",
-  ],
-  unconfirmed: ["送达情况未知", "尚未查到回执，不能断言未送达。"],
-  evidence_conflict: ["证据冲突", "先核对记录绑定与回执，不自动推进业务状态。"],
-  lookup_unavailable: ["回执查询不可用", "尚未读取到接收端状态。恢复查询后再复核。"],
-  manual_review: ["等待复核", "当前状态需要额外证据。"],
-};
+function audit(row) {
+  const context = row.checkpoints.find(e => e.checkpoint === "context").facts;
+  const fields = (name, items, admitted) => {
+    const line = element("div"), values = element("dd");
+    values.append(fieldList(items, admitted));
+    line.append(element("dt", name), values);
+    return line;
+  };
+  const query = element("div", "", "query");
+  const title = element("dt", "读取状态", "sr-only");
+  const note = element("dd", context.backend_read ? "后端已读取" : "后端未读取",
+    "read-note " + (context.backend_read ? "pass" : "skipped"));
+  note.insertAdjacentHTML("beforeend", icon("M3 12h18m-6-6 6 6-6 6"));
+  query.append(title, note);
+  $("#field-flow").replaceChildren(fields("查询字段", context.requested_fields), query,
+    fields("准入字段", context.admitted_fields, true));
 
-function auditRows(reviews) {
-  return reviews.map((entry, index) => {
-    const el = element("article", "", "audit-row");
-    const [title, message] = findings[entry.result] || findings.manual_review;
-    const phase = reviews.length > 1 ? (index ? "对账后" : "确认丢失时") + " · " : "";
-    el.append(
-      element("strong", phase + title, entry.result === "consistent" ? "pass" : "hold"),
-      element("p", message),
-      element("code", entry.result),
-      element(
-        "small",
-        "队列" +
-          (states[entry.queue] || "待核实") +
-          " · 回执" +
-          receiptStates[entry.receiver] +
-          " · 工单" +
-          states[entry.ticket],
-      ),
-    );
-    return el;
-  });
+  const report = row.reviews, final = report.at(-1);
+  $("#review-count").textContent = report.length > 1 ? "确认丢失 → 对账后" : "处理完成后";
+  const pieces = [
+    ["queue","出站队列","M3 6h18M3 12h18M3 18h18M8 4v4m8 2v4M6 16v4"],
+    ["receiver","接收回执","M5 3h14v18l-4-2-3 2-3-2-4 2zM9 8h6m-6 5 2 2 4-4"],
+    ["ticket","业务工单","M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4zM13 6v2m0 3v2m0 3v2"]
+  ];
+  $("#cross-check").replaceChildren(...pieces.map(([key, label, path]) => {
+    const line = element("div", "", "audit-line"), name = element("span"), evidence = element("b");
+    name.innerHTML = icon(path);
+    name.append(label);
+    if (report[0][key] !== final[key]) evidence.append(element("i", display(key, report[0][key]) + " →"));
+    evidence.append(display(key, final[key]));
+    line.append(name, evidence);
+    return line;
+  }));
+  const titleFor = {consistent:"三方一致", no_queue_record:"没有生成回复", canceled:"发送已取消",
+    ticket_sync_required:"已送达，工单待同步"};
+  $("#takeaway").replaceChildren(element("strong", titleFor[final.result]), overview[row.id].takeaway);
 }
 
 const stageIcons = [
@@ -300,17 +390,11 @@ function showPath(scenario) {
     ...stages.map(([name, step, outcome], i) => {
       const status = i === 3 ? reviewLabel[0] : step?.status || "skip";
       const text = status === "skip" && i !== 3 ? "未执行" : outcome;
-      const button = element("button", "", "stage stage-" + status);
+      const button = element("button", "", "stage " + tone(status));
+      if (status !== "pass") button.classList.add("muted-path");
       button.type = "button";
       const tile = element("span", "", "stage-tile");
-      tile.innerHTML =
-        '<svg viewBox="0 0 86 72" aria-hidden="true">' +
-        '<path class="stone" d="m5 40 38-19 38 19v8L43 67 5 48Z"/>' +
-        '<path class="slab" d="m5 39 38-19 38 19-38 19Z"/>' +
-        '<path class="glass" d="m5 33 38-19 38 19-38 19Z"/>' +
-        '<g class="glyph" transform="translate(27 11)">' +
-        stageIcons[i] +
-        "</g></svg>";
+      tile.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true">' + stageIcons[i] + '</svg>';
       button.append(tile, element("strong", name), element("span", text, "stage-label"));
       // Missing checkpoints have no trace row. The audit summary can still explain why.
       const target = step
@@ -329,26 +413,94 @@ function showPath(scenario) {
   );
 }
 
-function render() {
-  const requested = location.hash.slice(1);
-  const scenario = Object.hasOwn(byId, requested) ? byId[requested] : byId.normal;
-  const copy = overview[scenario.id];
-  conditions.querySelectorAll("a").forEach((link) => {
-    if (link.dataset.scenario === scenario.id) link.setAttribute("aria-current", "true");
-    else link.removeAttribute("aria-current");
-  });
-  document.querySelector("#scenario-title").textContent = scenario.title;
-  document.querySelector("#scenario-description").textContent = copy.description;
-  const outcome = document.querySelector("#outcome");
-  outcome.textContent = copy.outcome;
-  outcome.className = "badge " + copy.status;
-  document.querySelector("#cross-check").replaceChildren(...auditRows(scenario.reviews));
-  document.querySelector("#trace").replaceChildren(...scenario.checkpoints.map(renderEvent));
-  document.querySelector("#takeaway").textContent = copy.takeaway;
-  showPath(scenario);
-  showComparison(scenario);
+function fail(message, invalid = false) {
+  $("#report").hidden = true;
+  $("#notice").textContent = message;
+  $("#notice").hidden = false;
+  conditions.querySelectorAll("[aria-current]").forEach(item => item.removeAttribute("aria-current"));
+  if (invalid) conditions.replaceChildren();
 }
 
-document.getElementById("back-to-comparison").onclick = () => pointAt(document.querySelector(".comparison"));
-window.addEventListener("hashchange", render);
-render();
+function render() {
+  if (!valid()) {
+    fail("工单执行记录缺失或与本页版本不符。请重新载入完整页面再核验。", true);
+    return;
+  }
+  const [id, separator, other, ...rest] = (location.hash.slice(1) || "normal").split("/");
+  const explicit = separator !== undefined;
+  if (!Object.hasOwn(byId, id) || rest.length ||
+      (explicit && (separator !== "vs" || id === other || (!Object.hasOwn(byId, other) && other !== "none")))) {
+    fail("这条对照链接不完整。请从上方选择一个实验条件。");
+    return;
+  }
+  const row = byId[id], copy = overview[id];
+  const ref = explicit ? byId[other] : id === "normal" ? undefined : byId.normal;
+  $("#notice").hidden = true;
+  $("#report").hidden = false;
+  conditions.querySelectorAll("a").forEach(link => {
+    if (link.dataset.scenario === id) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  });
+  document.title = row.title + " · 工单 T-104 · AgentShield";
+  $("#scenario-title").textContent = row.id === "misbound" ? "返回了另一位客户的记录" : row.title;
+  $("#scenario-description").textContent = copy.description;
+  $("#outcome").textContent = copy.outcome;
+  $("#outcome").className = "badge " + copy.status;
+  $("#trace").replaceChildren(...row.checkpoints.map(renderEvent));
+  $("#total").textContent = row.checkpoints.length + " 个检查点";
+  showPath(row);
+  audit(row);
+  showComparison(row, ref);
+  $("#cli").textContent = "PYTHONPATH=src python3.12 -BS scripts/learn_t104.py --scenario " + id +
+    (ref ? " --against " + ref.id : "") + " --json";
+  $("#copy-status").textContent = "";
+}
+
+function start() {
+  if (!valid()) {
+    fail("工单执行记录缺失或与本页版本不符。请重新载入完整页面再核验。", true);
+    return;
+  }
+  for (const [i, row] of snapshot.scenarios.entries()) {
+    byId[row.id] = row;
+    const link = element("a", "", "condition");
+    link.href = "#" + row.id;
+    link.dataset.scenario = row.id;
+    link.innerHTML = icon(symbols[i]);
+    link.append(captions[i]);
+    conditions.append(link);
+  }
+  $("#reference").onchange = event => {
+    const current = conditions.querySelector("[aria-current]").dataset.scenario;
+    const chosen = event.target.value;
+    const hash = "#" + current + ((current === "normal" ? !chosen : chosen === "normal") ? "" : "/vs/" + (chosen || "none"));
+    try { history.replaceState(history.state, "", hash); } catch { /* Some local viewers restrict edits. */ }
+    if (location.hash !== hash) {
+      try { location.replace(hash); } catch { /* Show a warning below. */ }
+    }
+    if (location.hash === hash) render();
+    else fail("地址未更新。请从上方重新选择一条路径再比较。");
+  };
+  $("#copy").onclick = async () => {
+    const command = $("#cli").textContent;
+    let message = "命令已复制";
+    try { await navigator.clipboard.writeText(command); }
+    catch {
+      if ($("#cli").textContent !== command) return;
+      message = "已选中命令，请手动复制。";
+      getSelection().selectAllChildren($("#cli"));
+    }
+    if ($("#cli").textContent === command) $("#copy-status").textContent = message;
+  };
+  $("#back-to-comparison").onclick = () => pointAt($(".comparison"));
+  $("#skip").onclick = () => (conditions.querySelector("[aria-current]") || conditions.firstElementChild)?.focus();
+  for (const link of document.querySelectorAll(".examples a")) {
+    link.onclick = () => {
+      requestAnimationFrame(() => { if (!$("#report").hidden) pointAt($(".comparison")); });
+    };
+  }
+  window.addEventListener("hashchange", render);
+  render();
+}
+
+start();

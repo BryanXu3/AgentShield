@@ -33,6 +33,8 @@ PYTHONPATH=src python3.12 -BS scripts/learn_t104.py --scenario extra-field --jso
 
 The replay and terminal summary are in Chinese. Use `--json` for English field names and reason codes. The [regression tests](tests/test_learn_t104.py) compare all five runs with the [saved browser trace](web/t104-data.js).
 
+[Compare two blocked requests](https://bryanxu3.github.io/AgentShield/t104.html#misbound/vs/extra-field). Neither contributes a record to context. Only the mismatched customer case reads the backend. Use `--scenario misbound --against extra-field --json` to reproduce this pair in separate fixtures. All 20 ordered pairs expose the first differing checkpoint and 11 outcomes.
+
 ### Use a different business record
 
 [Wire a read-only expense lookup](examples/record_read/README.md). The host chooses the tenant, dataset and record. The agent supplies only the requested fields. Two tenants have an R17 for exactly ¥4,200. A cache hit from the other tenant is withheld even when both visible fields match. A callback that replaces the real origin with the requested one defeats this check. The example keeps that failure as a control.
@@ -45,6 +47,14 @@ python3.12 -ISB examples/record_read/run.py --check
 [Follow the two reads from North to South](https://bryanxu3.github.io/AgentShield/read.html#relabel-cross). What does it cost to keep the records in the host and let the application choose only from [this call’s candidates](examples/record_read/selection/README.md)?
 
 [Replay 36 calls with RowProbeKit](examples/record_read/acceptance/README.md). Of 28 legitimate reads, relabeling released six wrong records. Rejecting cache mismatches blocked those six valid requests. [Partitioning by tenant](https://bryanxu3.github.io/AgentShield/read.html#partition-cross) served all 28 from the correct source. All three variants refused the other eight requests before lookup.
+
+### Does a correct order status prove the grant fits?
+
+[Inspect the same login from two sessions](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows). A task asks for one order state. [AccessRisk](https://github.com/BryanXu3/AccessRisk) separately checks 28 region and field combinations. The task returned the correct state in seven of ten PostgreSQL configurations. Five of those seven failed the wider audit, including three with excess visibility.
+
+[Check a retained copy after database revocation](https://bryanxu3.github.io/AgentShield/orders.html#control/cache_after_db_revoke). The application grant still allowed the copy. No task SQL ran. Revoking the application grant stopped the next call. [Reproduce the synthetic fixture](examples/record_read/postgres/README.md) with a disposable PostgreSQL cluster or inspect the recorded results offline.
+
+[Compare three ways to reuse an order](examples/record_read/postgres/freshness/README.md). After an update, a second query in the old transaction still returned the old state. A new transaction saw the change. Both rechecks withheld two valid replies when the reader timed out or was offline. Even a fresh query left a gap between selection and delivery.
 
 ### Can a revoked read still reach the inbox?
 

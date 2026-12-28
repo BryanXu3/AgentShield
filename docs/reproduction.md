@@ -21,6 +21,28 @@ PYTHONPATH=src python3 -S scripts/learn_t104.py --scenario lost-ack --json
 
 [执行脚本](../scripts/learn_t104.py) 只替换各条件对应的故障点。接收端把回执持久化后再模拟确认丢失。脚本重新打开 SQLite，按幂等键查原回执，避免把超时直接当作发送失败。修复工单镜像是另一个实验，不改变这五组记录。
 
+### 自选两次执行作对照
+
+```sh
+PYTHONPATH=src python3.12 -BS scripts/learn_t104.py --scenario misbound --against extra-field --json
+PYTHONPATH=src python3.12 -BS scripts/learn_t104.py --scenario lost-ack --against revoked
+```
+
+第一组在请求授权时就已分开，但最终都没有记录进入上下文。第二组工单均为 `open`，一组收件端已有回执，另一组在发送前被拦截。[浏览器对照](https://bryanxu3.github.io/AgentShield/t104.html#lost-ack/vs/revoked)可筛选差异并跳到实际检查点。两次运行使用独立的临时环境。
+
+## 用独立连接复核订单权限
+
+[应用与数据库](https://bryanxu3.github.io/AgentShield/orders.html#residual)展示 10 种配置的订单查询与独立验收。[缓存与授权边界](https://bryanxu3.github.io/AgentShield/orders.html#control/old_cached_value)另列 11 个对照。应用拒绝读取状态时，其他字段仍可能可读。缓存命中时应用可能完全不访问数据库。
+
+```sh
+python3.12 -ISB examples/record_read/postgres/verify.py
+python3.12 -ISB examples/record_read/postgres/export_web.py --check
+```
+
+第一条核对记录并用模拟游标运行实际应用检查，第二条逐字节比对页面。两条均不连接 PostgreSQL。按[跨仓库实验说明](../examples/record_read/postgres/README.md)可在一次性 PostgreSQL 集群重跑。只使用本地受信的 AccessRisk 版本。
+
+再运行 `python3.12 -ISB examples/record_read/postgres/freshness/verify.py`，离线核对[三种缓存处理方式](../examples/record_read/postgres/freshness/README.md)。先看更新已提交时新旧事务的读值，再看选完记录后才撤权的对照。后者可以检验复查与交付之间的时间差。
+
 ## 查到同金额的其他租户记录
 
 打开 [R17 费用查询](https://bryanxu3.github.io/AgentShield/read.html#relabel-cross)，也可以在本地打开 `web/read.html`。选择北区 → 南区，依次切换三种缓存策略。留意实际来源、声明来源和合法请求是否得到正确回复。只核对金额无法发现错单。

@@ -43,6 +43,7 @@ ROOT = Path(__file__).resolve().parents[3]
 SNAPSHOT_ASSETS = {
     "t104-data.js",
     "read-data.js",
+    "orders-data.js",
     "verification-data.js",
     "recovery-data.js",
     "policy-lab-data.js",
@@ -684,6 +685,13 @@ def create_app(
             html.replace("<head>", '<head><meta name="agentshield-app" content="control-plane">', 1)
         )
 
+    @app.get("/docs/reproduction.md", include_in_schema=False)
+    def reproduction():
+        guide = ROOT / "docs" / "reproduction.md"
+        if guide.is_symlink() or not guide.is_file() or guide.resolve() != guide:
+            raise HTTPException(404)
+        return FileResponse(guide, media_type="text/plain")
+
     @app.get("/{asset:path}")
     def asset(asset: str, request: Request):
         # Fixed allowlist, no source directory or generated secrets are served.
@@ -717,6 +725,9 @@ def create_app(
             "arrival.html",
             "arrival.js",
             "arrival.css",
+            "orders.html",
+            "orders.js",
+            "orders.css",
             "read.html",
             "read.css",
             "read.js",

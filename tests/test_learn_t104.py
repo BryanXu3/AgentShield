@@ -66,6 +66,10 @@ def test_product_serves_only_the_allowlisted_exercise_assets(product):
         "read.css",
         "read.js",
         "read-data.js",
+        "orders.html",
+        "orders.css",
+        "orders.js",
+        "orders-data.js",
     ):
         response = client.get(f"/{name}")
         assert response.status_code == 200
@@ -76,6 +80,12 @@ def test_product_serves_only_the_allowlisted_exercise_assets(product):
     assert root.status_code == homepage.status_code == 200
     assert homepage.content == root.content
     assert '<meta name="agentshield-app" content="control-plane">' in homepage.text
+    guide = client.get("/docs/reproduction.md")
+    assert guide.status_code == 200
+    assert guide.headers["content-type"].startswith("text/plain")
+    assert guide.content == (SNAPSHOT.parents[1] / "docs" / "reproduction.md").read_bytes()
+    assert client.get("/docs/").status_code == 404
+    assert client.get("/docs/unknown.md").status_code == 404
     assert client.get("/unknown-static.html").status_code == 404
     assert client.get("/scripts/learn_t104.py").status_code == 404
 
@@ -113,3 +123,68 @@ def test_comparison_positions_are_derived_from_the_executed_checkpoints(capsys):
     assert report.count("与正常路径的首个差异") == 4
     assert report.count("回执未查询") == 2
     assert report.count("回执未查到") == 1
+
+
+def test_all_twenty_directed_comparisons():
+    from itertools import permutations
+
+    from scripts.learn_t104 import MEASURES, compare
+
+    rows = run()["scenarios"]
+    for current, reference in permutations(rows, 2):
+        result = compare(current, reference)
+        other = compare(reference, current)
+        assert result["current"] == current["id"] and result["reference"] == reference["id"]
+        assert set(result["observations"]) == set(result["reference_observations"]) == set(MEASURES)
+        assert other["reference_observations"] == result["observations"]
+        assert other["changed"] == result["changed"]
+        assert other["first_difference"] == result["first_difference"] in {2, 3, 6}
+        assert result["changed"]
+        assert result["first_difference"] == next(
+            i
+            for i, (a, b) in enumerate(
+                zip(current["checkpoints"], reference["checkpoints"], strict=False), 1
+            )
+            if a != b
+        )
+
+
+def test_failed_reads_and_disputed_replies_have_different_evidence():
+    from scripts.learn_t104 import compare
+
+    normal, extra, wrong, revoked, lost = run()["scenarios"]
+    reads = compare(wrong, extra)
+    assert reads["first_difference"] == 2
+    assert reads["changed"] == ["requested_fields", "policy", "backend_read"]
+    assert reads["observations"]["backend_read"] is True
+    assert reads["reference_observations"]["backend_read"] is False
+    assert reads["observations"]["receiver"] == "not_checked"
+    assert compare(lost, normal)["changed"] == ["first_dispatch", "ticket"]
+    deliveries = compare(lost, revoked)
+    assert deliveries["first_difference"] == 6
+    assert deliveries["changed"] == ["first_dispatch", "receiver_sends", "receiver", "queue"]
+    assert deliveries["observations"]["receiver"] == "present"
+    assert deliveries["reference_observations"]["receiver"] == "absent"
+
+
+def test_comparison_cli(monkeypatch, capsys):
+    import json
+    import sys
+
+    import pytest
+
+    from scripts.learn_t104 import main
+
+    args = ["learn_t104.py", "--scenario", "misbound", "--against", "extra-field"]
+    monkeypatch.setattr(sys, "argv", args)
+    main()
+    assert "首个差异在第 2 步" in capsys.readouterr().out
+    monkeypatch.setattr(sys, "argv", [*args, "--json"])
+    main()
+    report = json.loads(capsys.readouterr().out)
+    assert report["first_difference"] == 2
+    for bad in (args[3:], [*args[1:], "--write-snapshot"], [*args[1:-1], "misbound"]):
+        monkeypatch.setattr(sys, "argv", ["learn_t104.py", *bad])
+        with pytest.raises(SystemExit) as caught:
+            main()
+        assert caught.value.code == 2

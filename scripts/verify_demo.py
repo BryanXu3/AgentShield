@@ -16,6 +16,9 @@ from agentshield_lab.platform.demo_console import demo_app
 WEB = Path(__file__).resolve().parents[1] / "web"
 PAGES = {
     "t104.html#misbound": "#scenario-title",
+    "t104.html#misbound/vs/extra-field": "#metrics",
+    "orders.html#wide_rows": "#order-counts",
+    "orders.html#control/old_cached_value": "[data-state='false']",
     "policy-lab.html#case/37": "#lab",
     "return-binding.html#swap": "#binding",
     "arrival.html#ABEDC-14": "#arrival",
