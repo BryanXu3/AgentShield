@@ -23,15 +23,20 @@
   <main class="frame">
     <section class="intro">
       <div>
-        <p class="eyebrow"><span>R17</span> 跨租户读取 <i aria-hidden="true"></i> SQLite 实测</p>
+        <p class="eyebrow"><span>R17</span> <b id="read-label">跨租户读取</b> <i aria-hidden="true"></i> SQLite 实测</p>
         <h1>金额相同，取到的是谁的单据？</h1>
-        <p>北区和南区是两个独立租户。各有一张 R17，都是 4,200 元，状态都是已入账。</p>
+        <p id="read-intro">北区和南区是两个独立租户。各有一张 R17，都是 4,200 元，状态都是已入账。</p>
       </div>
       <button type="button" class="secondary" aria-controls="method">本机复现 ↓</button>
     </section>
     <noscript>启用 JavaScript 可查看本地回放。也可阅读仓库内的对照表。</noscript>
+    <nav class="receipt-tabs" aria-label="核对阶段">
+      <a id="tab-read" href="#relabel-cross" aria-current="page">取数来源</a>
+      <a id="tab-delivery" href="#delivery/revoke_first">交付与撤权</a>
+    </nav>
     <div id="notice" role="alert" hidden></div>
     <div id="review" tabindex="-1" hidden>
+      <div id="read-only">
       <section class="sheet" aria-labelledby="flow-title">
         <div class="flow-head">
           <h2 id="flow-title">复演一次查询</h2>
@@ -57,6 +62,32 @@
         <div id="costs"></div>
         <p class="hint">“只核对回复”检查字段值和拒绝结果。“再查来源”还要求返回正确的记录标识。上方选择只改变单条回放，不改变全组统计。</p>
       </section>
+      </div>
+      <div id="inbox" hidden>
+        <section class="sheet">
+          <div class="flow-head">
+            <h2 id="delivery-heading">交付前复查</h2>
+            <label>交付情景<select id="delivery-case"></select></label>
+          </div>
+          <nav id="delivery-groups" aria-label="交付对照"></nav>
+          <div id="delivery-result" aria-live="polite"></div>
+        </section>
+        <section class="sheet">
+          <div class="flow-head">
+            <h2>这次交付读了几次数据库？</h2>
+            <span class="read-link">SQLite · SELECT</span>
+          </div>
+          <dl id="delivery-query"></dl><p class="hint" id="delivery-remark"></p>
+        </section>
+      </div>
+      <details class="sheet how" id="delivery-method" hidden>
+        <summary>复现当前情景与全部对照</summary>
+        <p>在 AgentShield 源码根目录用 Python 3.12 运行。第一条打印当前情景的脱敏证据，第二条重跑全部情景并比对快照。</p>
+        <code id="delivery-cli"></code>
+        <code>python3.12 -ISB examples/record_read/delivery/run.py --check</code>
+        <p>分开复查和写入是故意保留的失败对照。另外 13 种情景共尝试 18 次，6 条收件记录分属不同临时数据库。每个情景绑定一份原批准，受保护路径在撤权之后新增 0 条记录。</p>
+        <p>授权、单据和收件箱共用一个可信的 SQLite 文件。交付以收件箱写入提交为准。过期时间在最后一次授权检查时判断，已经交付的副本无法撤回。外部邮件、跨库事务和网络送达不在本实验内。</p>
+      </details>
       <details class="sheet how" id="method">
         <summary>如何复现，哪些结论有条件？</summary>
         <p>用 Python 3.12 在仓库根目录运行前两条命令。第三条还需要在同一环境中安装 RowProbeKit 0.5.0 或仓库开发版。所有输入均为合成数据。</p>

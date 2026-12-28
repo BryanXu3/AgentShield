@@ -18,12 +18,99 @@
   const controls = $('#builds');
   let current='relabel', route='cross';
 
+  const groupings=[
+    ['撤权时序','split_check','revoke_first','commit_first','rotate_first'],
+    ['权限范围','wrong_recipient','read_only','wrong_selection','extra_field'],
+    ['缓存与原表','warm_hit','warm_changed'],
+    ['重试与确认','lost_confirmation','rolled_back','conflicting_retry','concurrent_retry']
+  ];
+  const experiments={
+    split_check:['分两步复查与写入','先撤权，收件箱仍然多了一行','最后一次授权检查已经返回。写入前，另一个连接完成了撤权。两步分开执行，旧的检查结果仍被用于写入。','revoke_first'],
+    revoke_first:['撤权先提交','记录已经选出，交付仍被拦下','原授权在选中记录后被撤销。交付端拿到写锁后再核对，原批准已经失效，没有把单据写进收件箱。','split_check'],
+    commit_first:['交付先拿到写锁','交付先完成，撤权随后生效','另一连接在交付期间尝试撤权，遇到 SQLITE_BUSY。重试后撤权成功。再次交付被拒，已经写入的一行仍然存在。','revoke_first'],
+    rotate_first:['范围相同，换发授权','新授权不能接替原批准','两次授权允许相同的字段。版本已变更，旧操作必须停下。继续交付需要绑定新的批准。','revoke_first'],
+    wrong_recipient:['接收人不在范围内','没有向其他收件人投递','收件人由宿主确定。请求指向授权范围以外的收件箱，在调用选择器之前就被拒绝。','read_only'],
+    read_only:['只有读取权','能看报销单，还不能转交','原批准包含 read_record，未包含 deliver_record。系统在取数前停止。','wrong_recipient'],
+    wrong_selection:['命中其他租户的缓存','同价错单被宿主识别','预热留下了另一租户的记录。选择器返回该条目，记录来源与本次租户不符，交付没有进入写入阶段。','warm_hit'],
+    extra_field:['多要一个备注字段','字段范围不足，未读取业务行','原批准只允许状态和金额。请求中还包含备注，整次读取被拒绝，不回传部分值。','read_only'],
+    warm_hit:['命中有效缓存','命中缓存，交付时再查一次原表','选择阶段没有执行取数 SQL。事务内复读了原始行，核对字段和授权后再提交。','warm_changed'],
+    warm_changed:['缓存后状态变更','单号没变，缓存里的状态已过期','选中的缓存仍为已入账。独立连接已将原表改为已结算。交付时发现两次读取不一致，未把旧状态发出。','warm_hit'],
+    lost_confirmation:['提交后丢失确认','没有收到确认，第一次其实已写入','第一次提交成功，返回确认前发生错误。独立查库已看到一行。沿用相同操作键重试，确认已有记录，未重复写入。','rolled_back'],
+    rolled_back:['写入后回滚','同样缺少确认，第一次却没有写入','本地对照让首次写入的收件人发生偏差。读回检查发现不一致并回滚。独立查库为零行。修正后沿用原键重试，只写入一行。','lost_confirmation'],
+    conflicting_retry:['同一操作键，改了字段','操作键相同，请求内容却不同','第一次投递了金额和状态。第二次只要求状态。系统保留原有记录，拒绝将不同内容算作同一次交付。','lost_confirmation'],
+    concurrent_retry:['两个线程同时重试','两个请求，一条收件记录','两个线程各自选中同一条记录，等待对方就绪后提交。一个首次写入，一个确认已有记录。只在两者结束后查库一次。','conflicting_retry']
+  };
+  const labels={
+    committed:'首次写入',approval_inactive:'原批准失效',recipient_out_of_scope:'收件人不符',
+    delivery_not_granted:'未授予交付权',tool_return_binding_mismatch:'返回来源不符',field_out_of_scope:'字段越界',
+    projection_changed:'数据已变化',unconfirmed:'缺少确认',already_committed:'已存在',operation_conflict:'操作键冲突'
+  };
+  const actions={inbox:'写入收件箱',rotate:'授权换版',edit:'原表状态变更',revoke:'撤销授权'};
+  const isDelivery=key=>Object.hasOwn(experiments,key);
+  const deliveryUrl=key=>'#delivery/'+key;
+  function showPage(delivery){
+    $('#read-only').hidden=delivery;
+    $('#inbox').hidden=!delivery;
+    $('#method').hidden=delivery;
+    $('#delivery-method').hidden=!delivery;
+    const target=delivery?'delivery-method':'method';
+    $('.secondary').setAttribute('aria-controls',target);
+    for(const a of document.querySelectorAll('.receipt-tabs a')){
+      if(a.id===(delivery?'tab-delivery':'tab-read'))a.setAttribute('aria-current','page');
+      else a.removeAttribute('aria-current');
+    }
+    $('.intro h1').textContent=delivery?'获准读取后，还能拦住交付吗？':'金额相同，取到的是谁的单据？';
+    $('#read-intro').textContent=delivery?'南区把 R17 交给复核岗。用独立的 SQLite 连接核对撤权与写入的先后顺序。':
+      '北区和南区是两个独立租户。各有一张 R17，都是 4,200 元，状态都是已入账。';
+    $('#read-label').textContent=delivery?'交付前复查':'跨租户读取';
+    document.title=delivery?'交付前复查 · 智御 AgentShield':'费用查询 · 智御 AgentShield';
+    $('footer a').textContent=delivery?'返回交付核对 ↑':'返回取数核对 ↑';
+  }
+  function deliver(key){
+    warn('');showPage(true);
+    const [name,title,note,peer]=experiments[key], row=data.delivery.cases[key];
+    $('#tab-delivery').href=deliveryUrl(key);
+    $('#delivery-case').value=key;
+    const threads=key==='concurrent_retry', bad=key==='split_check';
+    const tone=bad?'fail':row.rows.at(-1)===0?'hold':'pass';
+    const result=bad?'撤权后写入':row.rows.at(-1)===0?'未写入':'仅一行';
+    const changes=row.order.length?row.order.map((step,i)=>`<li data-write="${step}"><b>${i+1}</b><span>${actions[step]}</span></li>`).join(''):
+      '<li><b>–</b><span>没有提交变更</span></li>';
+    const writes=row.rows.map(n=>`<b>${n} 行</b>`).join('<span aria-hidden="true">→</span>');
+    const receipts=row.outcomes.map((verdict,i)=>`<li data-result="${verdict}">
+      <span>${threads?'并发返回':i?'再次请求':'首次请求'}</span><b>${labels[verdict]}</b><code>${verdict}</code></li>`).join('');
+    const lines=[['选择记录',row.selects.selection],['核对原表',row.selects.current],['读取授权',row.selects.grant],['核对收件',row.selects.inbox]];
+    const selection=row.selections?'执行 '+row.selections+' 次选择':'未调用选择器';
+    $('#delivery-result').className='delivery-result '+tone;
+    $('#delivery-result').innerHTML=`<div class="delivery-explain">
+        <span class="delivery-tone">${result}</span><h3>${title}</h3><p>${note}</p>
+        <a href="${deliveryUrl(peer)}">对照查看 · ${experiments[peer][0]} →</a>
+      </div><div class="delivery-trace">
+        <h3>数据库实际提交顺序</h3><ol class="delivery-order">${changes}</ol>
+        <div class="delivery-balance"><span>${threads?'两次结束后查库':'每次请求后查库'}</span>${writes}</div>
+        <ul class="delivery-returns">${receipts}</ul>
+        ${threads?'<p class="hint">两个返回值按名称排列，不代表线程完成顺序。</p>':''}
+      </div>`;
+    $('#delivery-query').innerHTML=lines.map(([label,n])=>`<div><dt>${label}</dt><dd>${n}</dd></div>`).join('');
+    $('#delivery-remark').textContent=selection+'。'+(row.warmup?'预热时另有 '+row.warmup+' 次业务读取。':'本次没有预热。')+
+      '查询数合计本场景的所有尝试，仅统计交付代码执行的 SELECT，不含独立验收。';
+    $('#delivery-cli').textContent='python3.12 -ISB examples/record_read/delivery/run.py --case '+key;
+    for(const link of document.querySelectorAll('#delivery-groups a')){
+      const group=groupings.find(g=>g[1]===link.dataset.start);
+      if(group.includes(key))link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+    $('#inbox').dataset.case=key;
+    $('#delivery-heading').textContent=key==='split_check'?'失败对照 · '+name:name;
+  }
+
   function matchesFixture(){
-    if (data?.schema !== 'expense-view/1') return false;
+    if (data?.schema !== 'expense-view/2') return false;
     // A version check for mismatched static assets. This is not an authenticity check.
     let stamp = 2166136261;
     for (const c of JSON.stringify(data)) stamp = Math.imul(stamp ^ c.charCodeAt(0), 16777619) >>> 0;
-    if (stamp !== 1146713113) return false;
+    if (stamp !== 937786334 || Object.keys(data.delivery.cases).length!==14) return false;
+    if(!Object.keys(experiments).every(id=>data.delivery.cases[id]?.outcomes.every(v=>Object.hasOwn(labels,v))))return false;
     return modes.every(([id]) => {
       const {paths,cost} = data.traces[id];
       return cost.calls === cost.released+cost.refused_after_lookup+cost.refused_before_lookup
@@ -111,6 +198,8 @@
 
   function paint() {
     warn('');
+    showPage(false);
+    $('#tab-read').href='#'+current+'-'+route;
     const [, , description]=modes.find(m=>m[0]===current);
     const events=data.traces[current].paths[route];
     const [tone,message,reason]=finding(events);
@@ -131,7 +220,12 @@
     }
     let hash=location.hash.slice(1);
     if (hash==='review') {
-      paint();
+      if(!$('#inbox').hidden)deliver($('#delivery-case').value);
+      else paint();
+      return;
+    }
+    if(hash.startsWith('delivery/') && isDelivery(hash.slice(9))){
+      deliver(hash.slice(9));
       return;
     }
     const [mode,scenario,extra]=(hash||'relabel-cross').split('-');
@@ -144,15 +238,33 @@
     paint();
   }
 
+  function syncCase(hash) {
+    if(location.hash===hash)return;
+    try{history.replaceState(history.state,'',hash);}catch{ /* Limited by some local viewers. */ }
+    if(location.hash!==hash){
+      try{location.replace(hash);}catch{ /* Leave the result usable without a new URL. */ }
+    }
+    if(location.hash!==hash)warn('当前地址未更新。分享前请重新选择案例。');
+  }
+
   function choose() {
     if(!matchesFixture()) {load();return;}
     paint();
-    try {history.replaceState(null,'', '#'+current+'-'+route);}
-    catch {warn('当前地址未更新。分享前请重新选择案例。');}
+    syncCase('#'+current+'-'+route);
   }
 
   try {
     if(!matchesFixture()) { load(); return; }
+    $('#delivery-groups').innerHTML=groupings.map(([title,first])=>
+      `<a data-start="${first}" href="${deliveryUrl(first)}">${title}</a>`).join('');
+    $('#delivery-case').innerHTML=groupings.map(([title,...items])=>
+      `<optgroup label="${title}">${items.map(id=>`<option value="${id}">${experiments[id][0]}</option>`).join('')}</optgroup>`).join('');
+    $('#delivery-case').addEventListener('change',event=>{
+      const key=event.target.value;
+      if(!isDelivery(key)||!matchesFixture()){load();return;}
+      deliver(key);
+      syncCase(deliveryUrl(key));
+    });
     controls.innerHTML=modes.map(([id,name])=>`<button type="button" data-mode="${id}">${name}</button>`).join('');
     $('#costs').innerHTML=overview();
     controls.addEventListener('click',e=>{
@@ -163,7 +275,7 @@
     });
     $('#route').addEventListener('change',e=>{route=e.target.value;choose();});
     $('.secondary').addEventListener('click',()=>{
-      const method=$('#method');
+      const method=$('#inbox').hidden?$('#method'):$('#delivery-method');
       method.open=true;
       method.querySelector('summary').focus({preventScroll:true});
       method.scrollIntoView({block:'start'});
