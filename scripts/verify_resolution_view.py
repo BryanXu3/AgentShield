@@ -248,6 +248,133 @@ def leases(page):
     expect(page.locator("#workspace")).to_be_hidden()
 
 
+def handoffs(page):
+    page.goto(URI + "#lease-commit_at")
+    page.reload()
+    page.locator('.recovery-nav a[href^="#handoff"]').click()
+    lab = json.loads((ROOT / "research/ticket_delivery/handoff/results.json").read_bytes())
+    panel = page.locator(".restart-detail")
+    expect(panel).to_have_attribute("data-case", "after_commit")
+    expect(page.locator("[data-handoff]")).to_have_count(lab["summary"]["cases"])
+    expect(page.locator(".recovery-nav [aria-current]")).to_have_text("应用重启")
+    for name, case in lab["cases"].items():
+        step = page.locator(f'[data-handoff="{name}"]')
+        step.click()
+        expect(step).to_have_attribute("aria-pressed", "true")
+        expect(page.locator("[data-handoff][aria-pressed=true]")).to_have_count(1)
+        expect(panel).to_have_attribute("data-case", name)
+        labels = {**LABELS, "review": "人工复核", "claimed": "暂不接管"}
+        expect(panel.locator(".panel-head")).to_contain_text(labels[case["state"]])
+        facts = panel.locator(".lease-facts")
+        record = (
+            "原消息 1 条"
+            if case["original_rows"]
+            else "其他签发 1 条"
+            if case["effects"]
+            else "0 条"
+        )
+        expect(facts).to_contain_text(record)
+        if case["state"] == "review":
+            cells = facts.locator("div").nth(2).locator("dd").all_text_contents()
+            assert len(cells) == 2 and cells[0] == cells[1]
+        expect(panel.locator(".metrics dd").last).to_have_text("是" if case["expired"] else "否")
+        assert page.url.endswith("#handoff-" + name)
+        assert page.locator("#command").text_content() == (
+            f"python3.12 -I -S -B research/ticket_delivery/handoff/run.py --case {name}"
+        )
+        fits(page)
+    page.locator('[data-handoff="after_commit"]').click()
+    page.locator(".restart-compare").click()
+    expect(panel).to_have_attribute("data-case", "mismatch")
+    page.reload()
+    expect(panel).to_have_attribute("data-case", "mismatch")
+    page.locator('.recovery-nav a[href^="#lease"]').click()
+    expect(page.locator(".lease-detail")).to_have_attribute("data-recovery", "commit_at")
+    page.locator('.recovery-nav a[href^="#handoff"]').click()
+    expect(panel).to_have_attribute("data-case", "mismatch")
+    for name in ["lost~normal", "constructor", "__proto__"]:
+        page.goto(URI + "#handoff-" + name)
+        expect(page.locator("#workspace")).to_contain_text("未找到")
+        expect(page.locator("#replay")).to_be_hidden()
+    page.goto(URI + "#handoff-lost")
+    expect(panel).to_have_attribute("data-case", "lost")
+    page.evaluate("RESOLUTION.data.handoff.cases.lost.original_rows=0")
+    page.locator('[data-handoff="normal"]').click()
+    expect(page.locator("#error")).to_be_visible()
+    expect(page.locator("#workspace")).to_be_hidden()
+
+
+def mcp_sessions(page):
+    page.goto(URI + "#handoff-after_commit")
+    page.reload()
+    page.locator('.recovery-nav a[href^="#mcp-"]').click()
+    cases = json.loads((ROOT / "research/ticket_delivery/mcp_handoff/results.json").read_bytes())[
+        "cases"
+    ]
+    panel = page.locator(".stdio-detail")
+    expect(panel).to_have_attribute("data-session", "after_commit")
+    expect(page.locator(".recovery-nav [aria-current]")).to_have_text("MCP 会话")
+    expect(page.locator("[data-stdio]")).to_have_count(len(cases))
+    for name, row in cases.items():
+        page.locator(f'[data-stdio="{name}"]').click()
+        expect(panel).to_have_attribute("data-session", name)
+        expect(page.locator("[data-stdio][aria-pressed=true]")).to_have_count(1)
+        assert page.url.endswith("#mcp-" + name)
+        expect(page.locator(".stdio-flow code")).to_have_text(
+            [
+                row[f]
+                for f in (
+                    "read",
+                    "refresh",
+                    "stale_submit",
+                    "corrected_read",
+                    "submit",
+                    "retry",
+                    "reread",
+                )
+                if f in row
+            ]
+        )
+        expect(panel.locator(".panel-head")).to_contain_text(
+            "人工复核" if row["cold"] == "review" else LABELS[row["cold"]]
+        )
+        expect(panel.locator(".metrics dd")).to_have_text(
+            ["是" if row["expired"] else "否", f"{row['effects']} 次", f"{row['calls']} 次"]
+        )
+        if row["cold"] == "review":
+            cells = panel.locator(".lease-facts div").nth(2).locator("dd").all_text_contents()
+            assert len(cells) == 2 and cells[0] == cells[1]
+        assert page.locator("#command").text_content() == (
+            "uv run --locked --python 3.12 python -I -B "
+            f"research/ticket_delivery/mcp_handoff/run.py --case {name}"
+        )
+        fits(page)
+    page.locator('[data-stdio="reply_mismatch"]').click()
+    expect(page.locator(".stdio-flow .selected code")).to_have_text("tool_return_binding_mismatch")
+    page.locator("[data-alt-stdio]").click()
+    expect(panel).to_have_attribute("data-session", "refresh_mismatch")
+    expect(page.locator(".stdio-flow .selected code")).to_have_text("tool_return_binding_mismatch")
+    page.locator("#replay").click()
+    expect(page.locator("#command-help")).to_contain_text("uv")
+    page.keyboard.press("Escape")
+    page.reload()
+    expect(panel).to_have_attribute("data-session", "refresh_mismatch")
+    page.locator('.recovery-nav a[href^="#lease-"]').click()
+    expect(page.locator(".lease-detail")).to_have_attribute("data-recovery", "commit_at")
+    expect(page.locator("#command-help")).to_contain_text("标准库")
+    page.locator('.recovery-nav a[href^="#mcp-"]').click()
+    expect(panel).to_have_attribute("data-session", "refresh_mismatch")
+    for key in ("__proto__", "toString", "normal~after_claim"):
+        page.goto(URI + "#mcp-" + key)
+        expect(page.locator("#workspace")).to_contain_text("未找到")
+        expect(page.locator("#replay")).to_be_hidden()
+    page.goto(URI + "#mcp-after_claim")
+    page.evaluate("RESOLUTION.data.mcp.cases.after_commit.effects=0")
+    page.locator('[data-stdio="after_commit"]').click()
+    expect(page.locator("#error")).to_be_visible()
+    expect(page.locator("#workspace")).to_be_hidden()
+
+
 def mismatched_assets(page):
     with TemporaryDirectory() as directory:
         folder = Path(directory)
@@ -286,11 +413,13 @@ def main():
             receipt(page)
             decisions(page)
             leases(page)
+            handoffs(page)
+            mcp_sessions(page)
             page.reload()
             tickets(page)
             print(
                 f"{width}px: 9 cuts, 2 orders, 6 controls, 17 tickets, "
-                "15 inspections, 14 recoveries OK"
+                "15 inspections, 14 recoveries, 15 handoff cases, 11 MCP cases OK"
             )
         mismatched_assets(page)
         browser.close()

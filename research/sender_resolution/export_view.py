@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -15,6 +16,7 @@ from research.conditional_stop import run as stop
 from research.sender_resolution import oracle as sender_oracle
 from research.sender_resolution import run as sender
 from research.ticket_delivery import run as tickets
+from research.ticket_delivery.handoff import run as handoff
 from research.ticket_delivery.inspection import run as inspect
 from research.ticket_delivery.recovery import run as lease
 
@@ -51,8 +53,41 @@ def render() -> bytes:
         or recovery_rows["summary"]["targeted_other_changes"] != 0
     ):
         raise ValueError("Unexpected targeted T-104 recovery results")
+    restart = json.loads(handoff.SNAPSHOT.read_bytes())
+    if (
+        restart["schema"] != 1
+        or tuple(restart["cases"]) != tuple(handoff.CASES)
+        or restart["summary"]["restarts"] != 2 * len(handoff.CASES)
+    ):
+        raise ValueError("Unexpected approval handoff scenarios")
+    fields = {
+        "initial",
+        "enrolled",
+        "bound",
+        "approval",
+        "state",
+        "expired",
+        "evidence",
+        "effects",
+        "original_rows",
+    }
+    for key, row in restart["cases"].items():
+        extra = {"concurrent": {"writers", "writes"}, "source_expired": {"new_read"}}.get(
+            key, set()
+        )
+        if set(row) != fields | extra:
+            raise ValueError("Handoff view may contain only public result labels")
+    # The stdio trace is produced in a locked SDK environment. The offline
+    # viewer may embed only the reviewed synthetic projection, never a client log.
+    sample = (handoff.SNAPSHOT.parent.parent / "mcp_handoff/results.json").read_bytes()
+    if hashlib.sha256(sample).hexdigest() != (
+        "ba55f1446a21f999df33eb93e979e856a74e31f294718ea545578204e822a21e"
+    ):
+        raise ValueError("Review the changed MCP projection")
     data = {
-        "schema": "resolution/3",
+        "schema": "resolution/5",
+        "mcp": json.loads(sample),
+        "handoff": restart,
         "lease": recovery_rows,
         "sender": recovery,
         "admin": admin,

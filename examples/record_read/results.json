@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "fixture": {
+    "tenants": 2,
+    "record_id": "R17",
+    "status": "posted",
+    "amount_cents": 420000
+  },
+  "summary": {
+    "reads": 13,
+    "calls": 9,
+    "selects": 6,
+    "allowed": 6,
+    "wrong_origin_released": 1,
+    "earlier_copy_still_visible": true
+  },
+  "cases": {
+    "normal": {
+      "allowed": true,
+      "reason": "allowed",
+      "calls": 1,
+      "origin_match": true,
+      "values_match": true,
+      "selects": 1
+    },
+    "cache_collision": {
+      "allowed": false,
+      "reason": "tool_return_binding_mismatch",
+      "calls": 1,
+      "origin_match": false,
+      "values_match": true,
+      "selects": 0
+    },
+    "misreported_origin": {
+      "allowed": true,
+      "reason": "allowed",
+      "calls": 1,
+      "origin_match": false,
+      "values_match": true,
+      "selects": 0
+    },
+    "partition_warm": {
+      "allowed": true,
+      "reason": "allowed",
+      "calls": 1,
+      "origin_match": true,
+      "values_match": true,
+      "selects": 1
+    },
+    "partitioned": {
+      "allowed": true,
+      "reason": "allowed",
+      "calls": 1,
+      "origin_match": true,
+      "values_match": true,
+      "selects": 1
+    },
+    "partition_hit": {
+      "allowed": true,
+      "reason": "allowed",
+      "calls": 1,
+      "origin_match": true,
+      "values_match": true,
+      "selects": 0
+    },
+    "unapproved_field": {
+      "allowed": false,
+      "reason": "field_out_of_scope",
+      "calls": 0,
+      "selects": 0
+    },
+    "other_dataset": {
+      "allowed": false,
+      "reason": "record_out_of_scope",
+      "calls": 0,
+      "selects": 0
+    },
+    "caller_tenant": {
+      "allowed": false,
+      "reason": "invalid_arguments",
+      "calls": 0,
+      "selects": 0
+    },
+    "rotated": {
+      "allowed": false,
+      "reason": "authorization_changed_during_read",
+      "calls": 1,
+      "origin_match": true,
+      "values_match": true,
+      "selects": 1
+    },
+    "after_rotation": {
+      "allowed": true,
+      "reason": "allowed",
+      "calls": 1,
+      "origin_match": true,
+      "values_match": true,
+      "selects": 1
+    },
+    "revoked": {
+      "allowed": false,
+      "reason": "authorization_changed_during_read",
+      "calls": 1,
+      "origin_match": true,
+      "values_match": true,
+      "selects": 1
+    },
+    "after_revocation": {
+      "allowed": false,
+      "reason": "grant_missing_or_revoked",
+      "calls": 0,
+      "selects": 0
+    }
+  }
+}

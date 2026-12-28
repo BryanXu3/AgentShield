@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "summary": {
+    "cases": 15,
+    "restarts": 30,
+    "reviews": 8,
+    "expiries": 4,
+    "recovered_receipts": 2,
+    "writers": 4,
+    "writes": 1
+  },
+  "cases": {
+    "before_save": {
+      "initial": "awaiting_permit",
+      "enrolled": false,
+      "bound": false,
+      "approval": "missing_approval",
+      "state": "review",
+      "expired": false,
+      "evidence": "unchecked",
+      "effects": 0,
+      "original_rows": 0
+    },
+    "during_save": {
+      "initial": "awaiting_permit",
+      "enrolled": false,
+      "bound": false,
+      "approval": "unfinished_store",
+      "state": "review",
+      "expired": false,
+      "evidence": "unchecked",
+      "effects": 0,
+      "original_rows": 0
+    },
+    "after_save": {
+      "initial": "awaiting_permit",
+      "enrolled": false,
+      "bound": false,
+      "approval": "retained",
+      "state": "review",
+      "expired": false,
+      "evidence": "unchecked",
+      "effects": 0,
+      "original_rows": 0
+    },
+    "after_enroll": {
+      "initial": "awaiting_permit",
+      "enrolled": true,
+      "bound": false,
+      "approval": "retained",
+      "state": "review",
+      "expired": false,
+      "evidence": "unchecked",
+      "effects": 0,
+      "original_rows": 0
+    },
+    "after_bind": {
+      "initial": "guarded_queued",
+      "enrolled": true,
+      "bound": true,
+      "approval": "retained",
+      "state": "review",
+      "expired": false,
+      "evidence": "unchecked",
+      "effects": 0,
+      "original_rows": 0
+    },
+    "after_claim": {
+      "initial": "claimed",
+      "enrolled": true,
+      "bound": true,
+      "approval": "retained",
+      "state": "delivery_unknown",
+      "expired": true,
+      "evidence": "pending",
+      "effects": 0,
+      "original_rows": 0
+    },
+    "after_commit": {
+      "initial": "claimed",
+      "enrolled": true,
+      "bound": true,
+      "approval": "retained",
+      "state": "delivered",
+      "expired": true,
+      "evidence": "receipt",
+      "effects": 1,
+      "original_rows": 1
+    },
+    "active": {
+      "initial": "claimed",
+      "enrolled": true,
+      "bound": true,
+      "approval": "retained",
+      "state": "claimed",
+      "expired": false,
+      "evidence": "unchecked",
+      "effects": 1,
+      "original_rows": 1
+    },
+    "source_expired": {
+      "initial": "claimed",
+      "enrolled": true,
+      "bound": true,
+      "approval": "retained",
+      "state": "delivered",
+      "expired": true,
+      "evidence": "receipt",
+      "effects": 1,
+      "original_rows": 1,
+      "new_read": "grant_expired"
+    },
+    "superseded": {
+      "initial": "claimed",
+      "enrolled": true,
+      "bound": true,
+      "approval": "retained",
+      "state": "not_delivered",
+      "expired": true,
+      "evidence": "superseded",
+      "effects": 1,
+      "original_rows": 0
+    },
+    "lost": {
+      "initial": "claimed",
+      "enrolled": true,
+      "bound": true,
+      "approval": "storage_unavailable",
+      "state": "review",
+      "expired": false,
+      "evidence": "unchecked",
+      "effects": 1,
+      "original_rows": 1
+    },
+    "unsafe": {
+      "initial": "claimed",
+      "enrolled": true,
+      "bound": true,
+      "approval": "unsafe_permissions",
+      "state": "review",
+      "expired": false,
+      "evidence": "unchecked",
+      "effects": 1,
+      "original_rows": 1
+    },
+    "mismatch": {
+      "initial": "claimed",
+      "enrolled": true,
+      "bound": true,
+      "approval": "retained",
+      "state": "review",
+      "expired": false,
+      "evidence": "unchecked",
+      "effects": 1,
+      "original_rows": 0
+    },
+    "normal": {
+      "initial": "delivered",
+      "enrolled": true,
+      "bound": true,
+      "approval": "retained",
+      "state": "delivered",
+      "expired": false,
+      "evidence": "receipt",
+      "effects": 1,
+      "original_rows": 1
+    },
+    "concurrent": {
+      "initial": "delivered",
+      "enrolled": true,
+      "bound": true,
+      "approval": "retained",
+      "state": "delivered",
+      "expired": false,
+      "evidence": "receipt",
+      "effects": 1,
+      "original_rows": 1,
+      "writers": 4,
+      "writes": 1
+    }
+  }
+}

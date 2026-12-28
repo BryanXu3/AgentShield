@@ -15,11 +15,13 @@ test:
 	$(RUN) pytest -ra
 
 lint:
-	$(RUN) ruff check src scripts tests research/commit_guard research/receipt_closure research/sender_resolution research/conditional_stop research/ticket_delivery
-	$(RUN) ruff format --check src scripts tests research/commit_guard research/receipt_closure research/sender_resolution research/conditional_stop research/ticket_delivery
+	$(RUN) ruff check src scripts tests examples/record_read research/commit_guard research/receipt_closure research/sender_resolution research/conditional_stop research/ticket_delivery
+	$(RUN) ruff format --check src scripts tests examples/record_read research/commit_guard research/receipt_closure research/sender_resolution research/conditional_stop research/ticket_delivery
 	@set -e; for file in web/*.js; do node --check "$$file"; done
 
 verify-studies:
+	$(RUN) python -I -S -B examples/record_read/quickstart.py
+	$(RUN) python -I -S -B examples/record_read/run.py --check
 	$(RUN) python -I -S -B research/commit_guard/run.py --check
 	$(RUN) python -I -S -B research/receipt_closure/run.py --check
 	$(RUN) python -I -S -B research/sender_resolution/run.py --check
@@ -27,6 +29,9 @@ verify-studies:
 	$(RUN) python -I -S -B research/ticket_delivery/run.py --check
 	$(RUN) python -I -S -B research/ticket_delivery/inspection/run.py --check
 	$(RUN) python -I -S -B research/ticket_delivery/recovery/run.py --check
+	$(RUN) python -I -S -B research/ticket_delivery/handoff/run.py --check
+	$(RUN) python -I -B research/ticket_delivery/mcp_handoff/run.py --check
+	$(RUN) python -I -B research/ticket_delivery/mcp_handoff/test_mcp_handoff.py
 	$(RUN) python -I -S -B research/sender_resolution/export_view.py --check
 	$(RUN) pytest tests/test_learn_t104.py tests/test_reply_experiment.py
 	$(RUN) python scripts/verify_task_policy.py --check

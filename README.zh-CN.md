@@ -33,6 +33,15 @@ PYTHONPATH=src python3.12 -BS scripts/learn_t104.py --scenario extra-field --jso
 
 第一条 Python 命令按步骤标出每种情景与正常路径的首个差异。第二条只输出越权请求的 JSON 记录。[回归测试](tests/test_learn_t104.py)会逐项核对五次执行结果与[网页回放快照](web/t104-data.js)是否一致。
 
+### 换成自己的业务查询
+
+[接入一个只读报销查询](examples/record_read/README.md)。宿主确定租户、数据集和单号，Agent 只能选择字段。两个租户各有一张 R17，状态相同、金额都是 4,200 元。缓存取错租户时，网关按实际来源拦截。若回调直接把请求里的租户填成来源，错单就会放行。示例保留了这个失败对照。
+
+```sh
+python3.12 -ISB examples/record_read/quickstart.py
+python3.12 -ISB examples/record_read/run.py --check
+```
+
 ## 用 MCP 客户端验证网关
 
 [MCP 服务](src/agentshield_lab/platform/api.py)在 `/mcp/` 提供 `governed_read` 工具。[集成测试](tests/test_platform_integrations.py)会启动本机 HTTP 服务，用标准 MCP 客户端发起调用。未携带凭据的请求得到 HTTP 401。使用委托令牌读取同一客户的两个字段时，返回的 `object.content` 为 `{"segment":"plus","region":"west"}`。
@@ -46,6 +55,8 @@ uv run --locked pytest tests/test_platform_integrations.py
 
 - **字段权限属于哪个资源？** 在[任务范围](src/agentshield_lab/platform/delegation.py)里明确指定只允许读取 A 库的标题和 B 库的正文，网关就会拒绝读取 A 库的正文。旧客户端省略 `scope` 时，默认授权范围更宽。[对比两种策略](https://bryanxu3.github.io/AgentShield/policy-lab.html#case/37)。
 - **返回结果属于哪次调用？** 两次读取可能得到完全相同的内容。只核对对象完整性时，两份有效结果可以互换。[ContextForge 适配器](src/agentshield_lab/platform/contextforge.py)为[每次调用分配独立标识](src/agentshield_lab/platform/invocation.py)，网关据此拒绝错换或重复提交的结果。[回放两次读取](https://bryanxu3.github.io/AgentShield/return-binding.html#swap)。
+
+在三个位置[断开 MCP 客户端](https://bryanxu3.github.io/AgentShield/resolution.html#mcp-after_commit)。客户端得到同一个连接错误，其中两次收件端已经提交。即使[返回结果被网关拒绝](https://bryanxu3.github.io/AgentShield/resolution.html#mcp-reply_mismatch)，用户也可能已经收到回复。[本机 stdio 实验](research/ticket_delivery/mcp_handoff/README.md)使用两个独立的 MCP 进程，将调用结果和实际收件记录逐项对照。
 
 ## 回复已经入队，还能拦住吗？
 
@@ -96,6 +107,8 @@ python3.12 -ISB research/ticket_delivery/inspection/run.py --case after_commit
 | 收件事务提交后 | 已认领 | 已送达 | 1 条 |
 
 再看[回执晚到](https://bryanxu3.github.io/AgentShield/resolution.html#lease-late_ack)。接管程序已经核实送达，旧进程不能再把工单改成“已回复”。收件箱里只有一条消息，工单仍需单独授权处理。实验使用受控时钟、可信主机和本地 SQLite 文件。
+
+[让整个应用退出](https://bryanxu3.github.io/AgentShield/resolution.html#handoff-after_commit)。两个全新的进程先后读取独立留存的批准、发件队列和收件记录。三者匹配才能用原回执找回丢失的确认。若[换成另一次签发](https://bryanxu3.github.io/AgentShield/resolution.html#handoff-mismatch)，即使正文和请求键相同，也会保留队列原状态。[15 组本地实验](research/ticket_delivery/handoff/README.md)有 8 组需要人工复核。
 
 ## 可选的接收端实验
 

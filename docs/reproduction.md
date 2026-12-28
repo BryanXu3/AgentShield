@@ -71,6 +71,28 @@ python3.12 -ISB research/ticket_delivery/recovery/run.py --check
 
 前两行只差一秒。`claimed` 表示仍由原进程持有，`delivery_unknown` 表示接管后仍缺少结案证据。第三行中收件端已提交，`receipt` 使队列转为 `delivered`。第四行让旧进程在接管完成后返回，确认工单仍为 `open`、发送调用只有一次。最后一行重建 [14 组观察](../research/ticket_delivery/recovery/results.json)，其中 11 组中断子进程，3 组暂停后恢复线程。
 
+如果整个应用都退出了，按顺序对照[这三种情况](../research/ticket_delivery/handoff/README.md)。写入原批准时中断会留下未完成的事务。收件已经提交时可以用原回执结案。换入另一份队列和收件记录后，恢复被拒绝，原始记录不变。
+
+```sh
+python3.12 -ISB research/ticket_delivery/handoff/run.py --case during_save
+python3.12 -ISB research/ticket_delivery/handoff/run.py --case after_commit
+python3.12 -ISB research/ticket_delivery/handoff/run.py --case mismatch
+python3.12 -ISB research/ticket_delivery/handoff/run.py --check
+```
+
+最后一行覆盖 15 组测试，每组启动两个全新的核验进程。第二次核验不能额外写入收件记录或再次改变队列。`review` 是本地程序给出的处理建议，不能把它当成实际写入的新队列状态。
+
+[通过 MCP 客户端重做核验](../research/ticket_delivery/mcp_handoff/README.md)时需要项目锁定的 SDK。以下命令分别验证读取返回错配、提交返回错配和原批准丢失。客户端看到同一个错配码时，先判断调用处在读取还是提交阶段。前者需要重读，后者应先核对回执。
+
+```sh
+uv run --locked --python 3.12 python -IB research/ticket_delivery/mcp_handoff/run.py --case refresh_mismatch
+uv run --locked --python 3.12 python -IB research/ticket_delivery/mcp_handoff/run.py --case reply_mismatch
+uv run --locked --python 3.12 python -IB research/ticket_delivery/mcp_handoff/run.py --case lost_approval
+uv run --locked --python 3.12 python -IB research/ticket_delivery/mcp_handoff/run.py --check
+```
+
+11 组案例共启动 22 个 stdio 会话。118 次工具调用包含 3 次被中断的提交和 55 次核验会话调用。这里用主机启动时的独立核验生成只读快照，观察工具不会再次核对磁盘。重新读取快照不能证明此刻仍有业务权限。
+
 [接入说明](../research/ticket_delivery/recovery/README.md)给出独立留存批准的接口。若要在浏览器核对结果，安装 Playwright 及相应浏览器后运行 `uv run --locked --group browser python scripts/verify_resolution_view.py --browser webkit`，也可将 `webkit` 换成 `chrome`。
 
 各组实验分别测试受控超时、进程中断、认领到期以及提交顺序。样本有各自的条件和分母，不能相加得到生产环境成功率。可在[工单实验](../research/ticket_delivery/README.md)、[发送端对账](../research/sender_resolution/README.md)和[条件停止](../research/conditional_stop/README.md)中定位程序和完整记录。

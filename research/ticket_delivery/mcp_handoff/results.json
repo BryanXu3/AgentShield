@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "sdk": "2.1.1",
+  "protocol": "2025-11-25",
+  "summary": {
+    "cases": 11,
+    "sessions": 22,
+    "calls": 118,
+    "closed": 22,
+    "disconnects": 3,
+    "confirmed": 6,
+    "effects": 7
+  },
+  "cases": {
+    "normal": {
+      "submit": "replied",
+      "retry": "ticket_evidence_mismatch",
+      "reread": "replied",
+      "initial": "delivered",
+      "cold": "delivered",
+      "evidence": "receipt",
+      "expired": false,
+      "effects": 1,
+      "calls": 11
+    },
+    "wrong_subject": {
+      "read": "grant_subject_mismatch",
+      "submit": "not_called",
+      "reread": "grant_subject_mismatch",
+      "initial": "absent",
+      "cold": "review",
+      "evidence": "unchecked",
+      "expired": false,
+      "effects": 0,
+      "calls": 7
+    },
+    "over_scope": {
+      "refresh": "field_out_of_scope",
+      "submit": "missing_evidence",
+      "reread": "open",
+      "initial": "absent",
+      "cold": "review",
+      "evidence": "unchecked",
+      "expired": false,
+      "effects": 0,
+      "calls": 11
+    },
+    "extra_arguments": {
+      "submit": "invalid_arguments",
+      "rejected_fields": 6,
+      "reread": "open",
+      "initial": "absent",
+      "cold": "review",
+      "evidence": "unchecked",
+      "expired": false,
+      "effects": 0,
+      "calls": 15
+    },
+    "refresh_mismatch": {
+      "refresh": "tool_return_binding_mismatch",
+      "stale_submit": "missing_evidence",
+      "corrected_read": "projection_read",
+      "submit": "replied",
+      "retry": "ticket_evidence_mismatch",
+      "reread": "replied",
+      "initial": "delivered",
+      "cold": "delivered",
+      "evidence": "receipt",
+      "expired": false,
+      "effects": 1,
+      "calls": 14
+    },
+    "reply_mismatch": {
+      "submit": "tool_return_binding_mismatch",
+      "retry": "ticket_evidence_mismatch",
+      "reread": "replied",
+      "initial": "delivered",
+      "cold": "delivered",
+      "evidence": "receipt",
+      "expired": false,
+      "effects": 1,
+      "calls": 11
+    },
+    "revoked": {
+      "submit": "replied",
+      "retry": "grant_missing_or_revoked",
+      "reread": "grant_missing_or_revoked",
+      "initial": "delivered",
+      "cold": "delivered",
+      "evidence": "receipt",
+      "expired": false,
+      "effects": 1,
+      "calls": 11
+    },
+    "lost_approval": {
+      "submit": "replied",
+      "retry": "ticket_evidence_mismatch",
+      "reread": "replied",
+      "initial": "delivered",
+      "cold": "review",
+      "evidence": "unchecked",
+      "expired": false,
+      "effects": 1,
+      "calls": 11
+    },
+    "after_claim": {
+      "submit": "connection_closed",
+      "initial": "claimed",
+      "cold": "delivery_unknown",
+      "evidence": "pending",
+      "expired": true,
+      "effects": 0,
+      "calls": 9
+    },
+    "after_commit": {
+      "submit": "connection_closed",
+      "initial": "claimed",
+      "cold": "delivered",
+      "evidence": "receipt",
+      "expired": true,
+      "effects": 1,
+      "calls": 9
+    },
+    "before_response": {
+      "submit": "connection_closed",
+      "initial": "delivered",
+      "cold": "delivered",
+      "evidence": "receipt",
+      "expired": false,
+      "effects": 1,
+      "calls": 9
+    }
+  }
+}

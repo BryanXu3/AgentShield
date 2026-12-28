@@ -33,6 +33,15 @@ PYTHONPATH=src python3.12 -BS scripts/learn_t104.py --scenario extra-field --jso
 
 The replay and terminal summary are in Chinese. Use `--json` for English field names and reason codes. The [regression tests](tests/test_learn_t104.py) compare all five runs with the [saved browser trace](web/t104-data.js).
 
+### Use a different business record
+
+[Wire a read-only expense lookup](examples/record_read/README.md). The host chooses the tenant, dataset and record. The agent supplies only the requested fields. Two tenants have an R17 for exactly ¥4,200. A cache hit from the other tenant is withheld even when both visible fields match. A callback that replaces the real origin with the requested one defeats this check. The example keeps that failure as a control.
+
+```sh
+python3.12 -ISB examples/record_read/quickstart.py
+python3.12 -ISB examples/record_read/run.py --check
+```
+
 ## Test the MCP gateway
 
 The [MCP server](src/agentshield_lab/platform/api.py) exposes `governed_read` at `/mcp/`. The [integration test](tests/test_platform_integrations.py) starts a local HTTP server and calls it with a standard MCP client. A request without credentials gets HTTP 401. With a delegated token, a read of the same two fields returns `{"segment":"plus","region":"west"}` in `object.content`.
@@ -46,6 +55,8 @@ uv run --locked pytest tests/test_platform_integrations.py
 
 - **Which resource owns the field?** Set an explicit [task scope](src/agentshield_lab/platform/delegation.py) to allow titles from A and full text from B. The gateway denies full text from A. Older clients that omit `scope` get broader grants. [Compare the two policies](https://bryanxu3.github.io/AgentShield/policy-lab.html#case/37).
 - **Which call produced the result?** Two reads can return identical content. A direct integrity check accepts a valid object from either read. The [ContextForge adapter](src/agentshield_lab/platform/contextforge.py) adds a [per-call identifier](src/agentshield_lab/platform/invocation.py) so the gateway can reject a swapped or repeated result. [Replay the swap](https://bryanxu3.github.io/AgentShield/return-binding.html#swap).
+
+[Disconnect an MCP client](https://bryanxu3.github.io/AgentShield/resolution.html#mcp-after_commit) at three points in a reply. The client gets the same connection error. In two cases the recipient already has the message. Even [a refused result](https://bryanxu3.github.io/AgentShield/resolution.html#mcp-reply_mismatch) can follow a committed send. The [stdio replay](research/ticket_delivery/mcp_handoff/README.md) checks both processes using the locked SDK and a local SQLite recipient.
 
 ## What if permission changes while a reply is queued?
 
@@ -96,6 +107,8 @@ The first two commands use controlled timeouts. The third [interrupts a local wo
 | After the inbox commit | Claimed | Delivered | 1 |
 
 In [the late receipt case](https://bryanxu3.github.io/AgentShield/resolution.html#lease-late_ack) the returning worker cannot mark the ticket as replied. The recipient saw one delivery. Updating the ticket still needs separate authorization. These cases use a controlled clock, a trusted host and local SQLite files.
+
+[Restart the entire application](https://bryanxu3.github.io/AgentShield/resolution.html#handoff-after_commit). Two fresh processes independently check the saved approval and delivery records. A matching receipt lets the first recover a lost acknowledgement. [Substitute a second issuance](https://bryanxu3.github.io/AgentShield/resolution.html#handoff-mismatch) with the same text and request key and the queue stays unchanged. In [15 controlled cases](research/ticket_delivery/handoff/README.md), eight need human review.
 
 ## Optional recipient experiments
 
