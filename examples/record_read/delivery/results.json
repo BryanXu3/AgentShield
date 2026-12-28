@@ -1,0 +1,281 @@
+{
+  "schema": 1,
+  "summary": {
+    "guarded_cases": 13,
+    "guarded_attempts": 18,
+    "guarded_rows": 6,
+    "guarded_after_revoke": 0,
+    "split_after_revoke": 1
+  },
+  "cases": {
+    "split_check": {
+      "outcomes": [
+        "committed"
+      ],
+      "rows": [
+        1
+      ],
+      "order": [
+        "revoke",
+        "inbox"
+      ],
+      "warmup": 0,
+      "selections": 1,
+      "selects": {
+        "grant": 4,
+        "selection": 1,
+        "current": 1,
+        "inbox": 2
+      }
+    },
+    "revoke_first": {
+      "outcomes": [
+        "approval_inactive"
+      ],
+      "rows": [
+        0
+      ],
+      "order": [
+        "revoke"
+      ],
+      "warmup": 0,
+      "selections": 1,
+      "selects": {
+        "grant": 3,
+        "selection": 1,
+        "current": 0,
+        "inbox": 0
+      }
+    },
+    "commit_first": {
+      "outcomes": [
+        "committed",
+        "approval_inactive"
+      ],
+      "rows": [
+        1,
+        1
+      ],
+      "order": [
+        "inbox",
+        "revoke"
+      ],
+      "warmup": 0,
+      "selections": 1,
+      "selects": {
+        "grant": 5,
+        "selection": 1,
+        "current": 1,
+        "inbox": 2
+      }
+    },
+    "rotate_first": {
+      "outcomes": [
+        "approval_inactive"
+      ],
+      "rows": [
+        0
+      ],
+      "order": [
+        "rotate"
+      ],
+      "warmup": 0,
+      "selections": 1,
+      "selects": {
+        "grant": 3,
+        "selection": 1,
+        "current": 0,
+        "inbox": 0
+      }
+    },
+    "wrong_recipient": {
+      "outcomes": [
+        "recipient_out_of_scope"
+      ],
+      "rows": [
+        0
+      ],
+      "order": [],
+      "warmup": 0,
+      "selections": 0,
+      "selects": {
+        "grant": 0,
+        "selection": 0,
+        "current": 0,
+        "inbox": 0
+      }
+    },
+    "read_only": {
+      "outcomes": [
+        "delivery_not_granted"
+      ],
+      "rows": [
+        0
+      ],
+      "order": [],
+      "warmup": 0,
+      "selections": 0,
+      "selects": {
+        "grant": 0,
+        "selection": 0,
+        "current": 0,
+        "inbox": 0
+      }
+    },
+    "wrong_selection": {
+      "outcomes": [
+        "tool_return_binding_mismatch"
+      ],
+      "rows": [
+        0
+      ],
+      "order": [],
+      "warmup": 1,
+      "selections": 1,
+      "selects": {
+        "grant": 2,
+        "selection": 0,
+        "current": 0,
+        "inbox": 0
+      }
+    },
+    "extra_field": {
+      "outcomes": [
+        "field_out_of_scope"
+      ],
+      "rows": [
+        0
+      ],
+      "order": [],
+      "warmup": 0,
+      "selections": 0,
+      "selects": {
+        "grant": 1,
+        "selection": 0,
+        "current": 0,
+        "inbox": 0
+      }
+    },
+    "warm_hit": {
+      "outcomes": [
+        "committed"
+      ],
+      "rows": [
+        1
+      ],
+      "order": [
+        "inbox"
+      ],
+      "warmup": 1,
+      "selections": 1,
+      "selects": {
+        "grant": 4,
+        "selection": 0,
+        "current": 1,
+        "inbox": 2
+      }
+    },
+    "warm_changed": {
+      "outcomes": [
+        "projection_changed"
+      ],
+      "rows": [
+        0
+      ],
+      "order": [
+        "edit"
+      ],
+      "warmup": 1,
+      "selections": 1,
+      "selects": {
+        "grant": 4,
+        "selection": 0,
+        "current": 1,
+        "inbox": 0
+      }
+    },
+    "lost_confirmation": {
+      "outcomes": [
+        "unconfirmed",
+        "already_committed"
+      ],
+      "rows": [
+        1,
+        1
+      ],
+      "order": [
+        "inbox"
+      ],
+      "warmup": 0,
+      "selections": 2,
+      "selects": {
+        "grant": 8,
+        "selection": 1,
+        "current": 2,
+        "inbox": 3
+      }
+    },
+    "rolled_back": {
+      "outcomes": [
+        "unconfirmed",
+        "committed"
+      ],
+      "rows": [
+        0,
+        1
+      ],
+      "order": [
+        "inbox"
+      ],
+      "warmup": 0,
+      "selections": 2,
+      "selects": {
+        "grant": 8,
+        "selection": 1,
+        "current": 2,
+        "inbox": 4
+      }
+    },
+    "conflicting_retry": {
+      "outcomes": [
+        "committed",
+        "operation_conflict"
+      ],
+      "rows": [
+        1,
+        1
+      ],
+      "order": [
+        "inbox"
+      ],
+      "warmup": 0,
+      "selections": 2,
+      "selects": {
+        "grant": 8,
+        "selection": 2,
+        "current": 2,
+        "inbox": 3
+      }
+    },
+    "concurrent_retry": {
+      "outcomes": [
+        "already_committed",
+        "committed"
+      ],
+      "rows": [
+        1
+      ],
+      "order": [
+        "inbox"
+      ],
+      "warmup": 1,
+      "selections": 2,
+      "selects": {
+        "grant": 8,
+        "selection": 0,
+        "current": 2,
+        "inbox": 3
+      }
+    }
+  }
+}

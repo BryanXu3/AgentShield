@@ -24,6 +24,8 @@ verify-studies:
 	$(RUN) python -I -S -B examples/record_read/run.py --check
 	$(RUN) python -I -S -B examples/record_read/selection/run.py --check
 	$(RUN) python -I -S -B examples/record_read/acceptance/export_view.py --check
+	$(RUN) python -I -S -B examples/record_read/delivery/run.py --check
+	$(RUN) python -I -S -B examples/record_read/delivery/test_delivery.py
 	$(RUN) python -I -S -B research/commit_guard/run.py --check
 	$(RUN) python -I -S -B research/receipt_closure/run.py --check
 	$(RUN) python -I -S -B research/sender_resolution/run.py --check

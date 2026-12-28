@@ -11,6 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from examples.record_read.acceptance.workload import MODES, counters, plan, session
+from examples.record_read.delivery.run import SNAPSHOT as DELIVERY
+from examples.record_read.delivery.run import generate as delivery_study
 from examples.record_read.run import _seed
 
 HERE = Path(__file__).resolve().parent
@@ -122,7 +124,14 @@ def build():
                     name: events[tuple(route)] for name, route in zip(LABELS, paths, strict=True)
                 },
             )
-    return {"schema": "expense-view/1", "reference": frozen["reference_cost"], "traces": traces}
+    delivery = delivery_study()
+    check(delivery == json.loads(DELIVERY.read_bytes()), "Delivery order or count changed")
+    return {
+        "schema": "expense-view/2",
+        "reference": frozen["reference_cost"],
+        "traces": traces,
+        "delivery": delivery,
+    }
 
 
 def javascript():

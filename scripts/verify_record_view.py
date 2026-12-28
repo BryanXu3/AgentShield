@@ -82,9 +82,9 @@ def check(browser, site, width):
     page.reload()
     expect(page.locator("#outcome")).to_have_class("review")
     page.locator(".secondary").click()
-    expect(page.locator(".how[open]")).to_be_visible()
-    expect(page.locator(".how summary")).to_be_focused()
-    expect(page.locator(".how code")).to_contain_text("acceptance/run.py --check")
+    expect(page.locator("#method[open]")).to_be_visible()
+    expect(page.locator("#method summary")).to_be_focused()
+    expect(page.locator("#method code")).to_contain_text("acceptance/run.py --check")
     fits(page)
     page.locator("footer a").click()
     expect(page.locator("#review")).to_be_visible()
@@ -100,9 +100,65 @@ def check(browser, site, width):
         expect(page.locator("#notice")).to_be_visible()
     page.goto(url + "#partition-cross")
     expect(page.locator("#outcome")).to_have_class("pass")
+    delivery(page, data["delivery"], url, width)
     assert not failures, failures
     assert all(item.startswith("file:") for item in attempts), attempts
     page.close()
+
+
+def delivery(page, report, url, width):
+    page.locator("#tab-delivery").click()
+    expect(page.locator("#inbox")).to_have_attribute("data-case", "revoke_first")
+    expect(page.locator("#read-only")).to_be_hidden()
+    page.locator(".delivery-explain a").click()
+    expect(page.locator(".delivery-result")).to_have_class("delivery-result fail")
+    page.go_back()
+    expect(page.locator("#inbox")).to_have_attribute("data-case", "revoke_first")
+    page.locator(".secondary").click()
+    expect(page.locator("#delivery-method summary")).to_be_focused()
+    menu = page.locator("#delivery-case")
+    expect(menu.locator("option")).to_have_count(14)
+    length = page.evaluate("history.length")
+    for name, case in report["cases"].items():
+        menu.select_option(name)
+        expect(page).to_have_url(url + "#delivery/" + name)
+        expect(page.locator("#inbox")).to_have_attribute("data-case", name)
+        expect(page.locator("#delivery-cli")).to_contain_text("--case " + name)
+        expect(page.locator("#delivery-groups [aria-current]")).to_have_count(1)
+        expect(page.locator(".delivery-returns code")).to_have_text(case["outcomes"])
+        expect(page.locator(".delivery-balance b")).to_have_text([f"{n} 行" for n in case["rows"]])
+        assert (
+            page.locator("[data-write]").evaluate_all("items=>items.map(item=>item.dataset.write)")
+            == case["order"]
+        )
+        expect(page.locator("#delivery-query dd")).to_have_text(
+            [str(case["selects"][k]) for k in ("selection", "current", "grant", "inbox")]
+        )
+        fits(page)
+    if width == 320:
+        page.evaluate(
+            "() => {history.replaceState=()=>{throw new DOMException('rate', 'SecurityError')}}"
+        )
+        menu.select_option("rolled_back")
+        expect(page).to_have_url(url + "#delivery/rolled_back")
+    assert page.evaluate("history.length") == length
+    selected = menu.input_value()
+    page.locator("#tab-read").click()
+    expect(page.locator("#outcome")).to_have_class("pass")
+    page.locator("#tab-delivery").click()
+    page.reload()
+    expect(menu).to_have_value(selected)
+    expect(page.locator("#inbox")).to_be_visible()
+    for bad in (
+        "unknown",
+        "constructor",
+        "__proto__",
+        "commit_first/next",
+        "lost_confirmation?arg",
+    ):
+        page.goto(url + "#delivery/" + bad)
+        expect(page.locator("#notice")).to_be_visible()
+        expect(page.locator("#review")).to_be_hidden()
 
 
 def mismatches(browser, site):
@@ -114,7 +170,9 @@ def mismatches(browser, site):
         text = (site / "read-data.js").read_text()
         drift = text.replace('"owner":"south"', '"owner":"north"', 1)
         assert text != drift
-        for payload in ("", drift):
+        wrong_order = text.replace('["revoke","inbox"]', '["inbox","revoke"]', 1)
+        assert wrong_order != text
+        for payload in ("", drift, wrong_order):
             (root / "read-data.js").write_text(payload)
             page = browser.new_page(offline=True)
             page.goto((root / "read.html").as_uri())
@@ -138,6 +196,6 @@ if __name__ == "__main__":
         )
         for width in (1440, 960, 768, 641, 580, 390, 320):
             check(browser, target, width)
-            print(f"{width}px · four policies, six paths and evidence states passed")
+            print(f"{width}px · 4 policies, 6 paths and 14 deliveries passed")
         mismatches(browser, target)
         browser.close()

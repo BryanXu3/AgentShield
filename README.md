@@ -46,6 +46,12 @@ python3.12 -ISB examples/record_read/run.py --check
 
 [Replay 36 calls with RowProbeKit](examples/record_read/acceptance/README.md). Of 28 legitimate reads, relabeling released six wrong records. Rejecting cache mismatches blocked those six valid requests. [Partitioning by tenant](https://bryanxu3.github.io/AgentShield/read.html#partition-cross) served all 28 from the correct source. All three variants refused the other eight requests before lookup.
 
+### Can a revoked read still reach the inbox?
+
+[Place the revocation before the insert](https://bryanxu3.github.io/AgentShield/read.html#delivery/revoke_first). Releasing the lock after the final check lets one receipt land after revocation. The [local inbox](examples/record_read/delivery/README.md) reads the grant and current expense again inside the write transaction. Revocation first leaves zero rows. Delivery first leaves one.
+
+[Lost confirmation](https://bryanxu3.github.io/AgentShield/read.html#delivery/lost_confirmation) and [rollback](https://bryanxu3.github.io/AgentShield/read.html#delivery/rolled_back) both return `unconfirmed`. The first attempt leaves one row or zero. Retrying the same operation leaves one in either case. This ordering requires a shared SQLite database.
+
 ## Test the MCP gateway
 
 The [MCP server](src/agentshield_lab/platform/api.py) exposes `governed_read` at `/mcp/`. The [integration test](tests/test_platform_integrations.py) starts a local HTTP server and calls it with a standard MCP client. A request without credentials gets HTTP 401. With a delegated token, a read of the same two fields returns `{"segment":"plus","region":"west"}` in `object.content`.

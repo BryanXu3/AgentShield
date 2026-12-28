@@ -46,6 +46,12 @@ python3.12 -ISB examples/record_read/run.py --check
 
 [用 RowProbeKit 重跑同一组 36 次调用](examples/record_read/acceptance/README.md)。28 次合法读取中，按请求重写来源会放出 6 张错单。只拦截会拒绝这 6 次合法请求。[按租户拆分缓存](https://bryanxu3.github.io/AgentShield/read.html#partition-cross)后，28 次都返回正确来源，另 8 次不合规请求仍在查询前被拒绝。
 
+### 费用单查完后才撤权，收件箱还会收到吗？
+
+[让撤权先提交](https://bryanxu3.github.io/AgentShield/read.html#delivery/revoke_first)。最后一次检查和写入分开时，撤权后仍写进了 1 行。[收件箱示例](examples/record_read/delivery/README.md)在同一笔 SQLite 写事务里重新核对授权和费用单。撤权先提交，收件箱为 0 行。投递先提交，撤权后原来的 1 行仍在。
+
+[确认丢失](https://bryanxu3.github.io/AgentShield/read.html#delivery/lost_confirmation)和[事务回滚](https://bryanxu3.github.io/AgentShield/read.html#delivery/rolled_back)第一次都返回 `unconfirmed`。另开连接检查，前者已有 1 行，后者为 0 行。用同一操作编号重试，两边最后都只有 1 行。
+
 ## 用 MCP 客户端验证网关
 
 [MCP 服务](src/agentshield_lab/platform/api.py)在 `/mcp/` 提供 `governed_read` 工具。[集成测试](tests/test_platform_integrations.py)会启动本机 HTTP 服务，用标准 MCP 客户端发起调用。未携带凭据的请求得到 HTTP 401。使用委托令牌读取同一客户的两个字段时，返回的 `object.content` 为 `{"segment":"plus","region":"west"}`。

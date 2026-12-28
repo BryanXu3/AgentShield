@@ -32,6 +32,17 @@ python3.12 -ISB examples/record_read/acceptance/export_view.py --check
 
 第一条重算 15 组候选选择对照。第二条使用已保存的验收结论，重算 SQLite 路径、代价和网页快照。要重新生成验收结论，请在独立环境安装 [RowProbeKit 并运行成对测试](../examples/record_read/acceptance/README.md)。这项可选依赖只用于测试。
 
+### 在收件端区分已提交与已回滚
+
+```sh
+python3.12 -ISB examples/record_read/delivery/run.py --case lost_confirmation
+python3.12 -ISB examples/record_read/delivery/run.py --case rolled_back
+python3.12 -ISB examples/record_read/delivery/run.py --check
+python3.12 -ISB examples/record_read/delivery/test_delivery.py
+```
+
+对比 `rows` 的 `[1, 1]` 和 `[0, 1]`。它们由另一条连接在尝试后读取。查看 [14 组现场顺序与限制](../examples/record_read/delivery/README.md)时，把故意分开检查和写入的 `split_check` 留作对照。其余 13 组使用独立的数据库，18 次尝试共留下 6 行，未见撤权提交后新增的收件行。
+
 ## 区分撤销读取权和拦截在途消息
 
 [对照页面](https://bryanxu3.github.io/AgentShield/resolution.html#ticket-pep_only)和下列命令使用相同的合成工单。接收端有自己的许可记录和本地事务。这个实验单独运行，不会改写前面五种情景。
