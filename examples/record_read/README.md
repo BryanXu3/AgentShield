@@ -18,6 +18,10 @@ The [quickstart](quickstart.py) issues a synthetic grant and reads an in-memory
 row. The [SQLite example](run.py) creates a disposable fixture. Run without
 `--check` to see every case. Neither script accepts a database path or SQL.
 
+## Keep the selected record in the host
+
+[Choose an opaque candidate](selection/README.md) when the application delegates ranking. Then [repeat the reads with a shared cache](acceptance/README.md). The latter compares wrong releases and refusals of valid work with an independent origin observer. [Inspect one trace](https://bryanxu3.github.io/AgentShield/read.html#relabel-cross) without installing anything.
+
 ## Connect a business function
 
 The trusted host constructs the principal, task and grant store. Give the

@@ -42,6 +42,7 @@ from .worklist import build_worklist
 ROOT = Path(__file__).resolve().parents[3]
 SNAPSHOT_ASSETS = {
     "t104-data.js",
+    "read-data.js",
     "verification-data.js",
     "recovery-data.js",
     "policy-lab-data.js",
@@ -716,6 +717,9 @@ def create_app(
             "arrival.html",
             "arrival.js",
             "arrival.css",
+            "read.html",
+            "read.css",
+            "read.js",
             "t104.html",
             "t104.css",
             "t104.js",

@@ -34,3 +34,16 @@ jobs:
         run: make verify-studies
       - name: Run local gateway tests
         run: uv run --locked pytest -ra
+      - name: Exercise the read adapter with the published RowProbeKit wheel
+        run: |
+          set -eu
+          wheel="rowprobekit-0.5.0-py3-none-any.whl"
+          base="https://github.com/BryanXu3/RowProbeKit/releases/download/v0.5.0"
+          digest="afeb378cb56c39d08a5a632d730840c584c755878c7fe91587f8c28c81c2b607"
+          work=$(mktemp -d)
+          suite="examples/record_read/acceptance"
+          curl -fsSL --retry 3 --max-time 60 --proto '=https' --proto-redir '=https' "$base/$wheel" -o "$work/$wheel"
+          echo "$digest  $work/$wheel" | sha256sum --check -
+          uv venv --python 3.12 "$work/check"
+          uv pip install --python "$work/check/bin/python" --no-index --no-deps "$work/$wheel"
+          "$work/check/bin/python" -IB "$suite/test_acceptance.py"

@@ -21,6 +21,17 @@ PYTHONPATH=src python3 -S scripts/learn_t104.py --scenario lost-ack --json
 
 [执行脚本](../scripts/learn_t104.py) 只替换各条件对应的故障点。接收端把回执持久化后再模拟确认丢失。脚本重新打开 SQLite，按幂等键查原回执，避免把超时直接当作发送失败。修复工单镜像是另一个实验，不改变这五组记录。
 
+## 查到同金额的其他租户记录
+
+打开 [R17 费用查询](https://bryanxu3.github.io/AgentShield/read.html#relabel-cross)，也可以在本地打开 `web/read.html`。选择北区 → 南区，依次切换三种缓存策略。留意实际来源、声明来源和合法请求是否得到正确回复。只核对金额无法发现错单。
+
+```sh
+python3.12 -ISB examples/record_read/selection/run.py --check
+python3.12 -ISB examples/record_read/acceptance/export_view.py --check
+```
+
+第一条重算 15 组候选选择对照。第二条使用已保存的验收结论，重算 SQLite 路径、代价和网页快照。要重新生成验收结论，请在独立环境安装 [RowProbeKit 并运行成对测试](../examples/record_read/acceptance/README.md)。这项可选依赖只用于测试。
+
 ## 区分撤销读取权和拦截在途消息
 
 [对照页面](https://bryanxu3.github.io/AgentShield/resolution.html#ticket-pep_only)和下列命令使用相同的合成工单。接收端有自己的许可记录和本地事务。这个实验单独运行，不会改写前面五种情景。

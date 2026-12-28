@@ -117,6 +117,10 @@ def main():
         assert "第 3 步" in public.inner_text("#difference")
         public.click("#difference")
         assert "tool_return_binding_mismatch" in public.inner_text("#trace .pointed")
+        public.click('a[href="read.html#relabel-cross"]')
+        public.locator("#outcome.fail").wait_for()
+        public.click('button[data-mode="partition"]')
+        public.locator("#outcome.pass").wait_for()
         public.goto(origin)
         public.locator("#cp-login").wait_for()
         assert [link.get_attribute("href") for link in public.locator(".cp-evidence a").all()] == [

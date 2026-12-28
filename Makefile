@@ -22,6 +22,8 @@ lint:
 verify-studies:
 	$(RUN) python -I -S -B examples/record_read/quickstart.py
 	$(RUN) python -I -S -B examples/record_read/run.py --check
+	$(RUN) python -I -S -B examples/record_read/selection/run.py --check
+	$(RUN) python -I -S -B examples/record_read/acceptance/export_view.py --check
 	$(RUN) python -I -S -B research/commit_guard/run.py --check
 	$(RUN) python -I -S -B research/receipt_closure/run.py --check
 	$(RUN) python -I -S -B research/sender_resolution/run.py --check
@@ -40,6 +42,7 @@ verify-studies:
 	$(RUN) python scripts/study_event_arrival.py --check
 
 verify-console:
+	$(RUN) --group browser python scripts/verify_record_view.py
 	$(RUN) --group browser python scripts/verify_resolution_view.py
 	$(RUN) --group browser python scripts/verify_local_console.py
 	$(RUN) --group browser python scripts/verify_demo.py

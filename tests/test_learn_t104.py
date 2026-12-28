@@ -57,7 +57,16 @@ def test_read_and_delivery_boundaries():
 def test_product_serves_only_the_allowlisted_exercise_assets(product):
     _, client, _ = product
 
-    for name in ("t104.html", "t104.css", "t104.js", "t104-data.js"):
+    for name in (
+        "t104.html",
+        "t104.css",
+        "t104.js",
+        "t104-data.js",
+        "read.html",
+        "read.css",
+        "read.js",
+        "read-data.js",
+    ):
         response = client.get(f"/{name}")
         assert response.status_code == 200
         assert response.content == SNAPSHOT.with_name(name).read_bytes()

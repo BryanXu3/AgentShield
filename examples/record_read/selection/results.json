@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "fixture": {
+    "tenants": 2,
+    "record_id": "R17",
+    "status": "posted",
+    "amount_cents": 420000
+  },
+  "legacy_relabel": {
+    "origin_match": false,
+    "values_match": true,
+    "allowed": true
+  },
+  "summary": {
+    "cases": 15,
+    "warmup_selects": 1,
+    "selects": 6,
+    "allowed": 4,
+    "wrong_releases": 0,
+    "both_loaded": 5
+  },
+  "cases": {
+    "cache_collision": {
+      "selects": 0,
+      "loaded": 1,
+      "matches": 0,
+      "selected": "other",
+      "allowed": false,
+      "reason": "tool_return_binding_mismatch"
+    },
+    "copied_choice": {
+      "selects": 0,
+      "loaded": 1,
+      "matches": 0,
+      "selected": "none",
+      "allowed": false,
+      "reason": "source_unavailable"
+    },
+    "partitioned": {
+      "selects": 1,
+      "loaded": 1,
+      "matches": 1,
+      "selected": "requested",
+      "allowed": true,
+      "reason": "allowed"
+    },
+    "prior_choice": {
+      "selects": 0,
+      "loaded": 1,
+      "matches": 1,
+      "selected": "none",
+      "allowed": false,
+      "reason": "source_unavailable"
+    },
+    "cache_hit": {
+      "selects": 0,
+      "loaded": 1,
+      "matches": 1,
+      "selected": "requested",
+      "allowed": true,
+      "reason": "allowed"
+    },
+    "pair_wrong": {
+      "selects": 2,
+      "loaded": 2,
+      "matches": 1,
+      "selected": "other",
+      "allowed": false,
+      "reason": "tool_return_binding_mismatch"
+    },
+    "pair_right": {
+      "selects": 2,
+      "loaded": 2,
+      "matches": 1,
+      "selected": "requested",
+      "allowed": true,
+      "reason": "allowed"
+    },
+    "cached_pair_wrong": {
+      "selects": 0,
+      "loaded": 2,
+      "matches": 1,
+      "selected": "other",
+      "allowed": false,
+      "reason": "tool_return_binding_mismatch"
+    },
+    "cached_pair_right": {
+      "selects": 0,
+      "loaded": 2,
+      "matches": 1,
+      "selected": "requested",
+      "allowed": true,
+      "reason": "allowed"
+    },
+    "no_choice": {
+      "selects": 0,
+      "loaded": 2,
+      "matches": 1,
+      "selected": "none",
+      "allowed": false,
+      "reason": "source_unavailable"
+    },
+    "no_candidates": {
+      "selects": 0,
+      "loaded": 0,
+      "matches": 0,
+      "selected": "none",
+      "allowed": false,
+      "reason": "source_unavailable"
+    },
+    "load_error": {
+      "selects": 0,
+      "loaded": 0,
+      "matches": 0,
+      "selected": "none",
+      "allowed": false,
+      "reason": "source_unavailable"
+    },
+    "selector_error": {
+      "selects": 0,
+      "loaded": 1,
+      "matches": 1,
+      "selected": "none",
+      "allowed": false,
+      "reason": "source_unavailable"
+    },
+    "unapproved_field": {
+      "selects": 0,
+      "loaded": 0,
+      "matches": 0,
+      "selected": "none",
+      "allowed": false,
+      "reason": "field_out_of_scope"
+    },
+    "revoked": {
+      "selects": 0,
+      "loaded": 1,
+      "matches": 1,
+      "selected": "requested",
+      "allowed": false,
+      "reason": "authorization_changed_during_read"
+    }
+  }
+}

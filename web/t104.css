@@ -1034,7 +1034,7 @@ footer {
   .experiment-nav .back { font-size:13px; }
   .brand small { display:none; }
 }
-@media(max-width:380px) { .experiment-nav .back span{display:none} }
+@media(max-width:380px) { .experiment-nav .back span{display:none} .stage-tile svg{width:60px} }
 .experiment-nav .verify-link { color:var(--accent); font-size:0.9rem; font-weight:680;text-decoration:none; }
 .experiment-nav .verify-link:hover { text-decoration:underline; text-underline-offset:4px }
 @media(max-width:580px){.experiment-nav .verify-link{font-size:13px}}

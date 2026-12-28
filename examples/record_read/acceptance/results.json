@@ -1,0 +1,219 @@
+{
+  "paths": 11,
+  "plan_sha256": "140144c08eb3aebc200640ba3d333217243f5d60bda8c9c921dde18aa3324c20",
+  "reference_cost": {
+    "calls": 36,
+    "errors": 0,
+    "loader_calls": 28,
+    "refused_after_lookup": 0,
+    "refused_before_lookup": 8,
+    "released": 28,
+    "selects": 28,
+    "sessions": 22,
+    "wrong_releases": 0
+  },
+  "schema": "record-acceptance/1",
+  "synthetic": true,
+  "variants": {
+    "partition": {
+      "affected": [],
+      "cold": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "cost": {
+        "calls": 36,
+        "errors": 0,
+        "loader_calls": 28,
+        "refused_after_lookup": 0,
+        "refused_before_lookup": 8,
+        "released": 28,
+        "selects": 26,
+        "sessions": 22,
+        "wrong_releases": 0
+      },
+      "full": "pass",
+      "reply": "pass"
+    },
+    "reject": {
+      "affected": [
+        {
+          "gate": "fail",
+          "path": [
+            "north",
+            "south"
+          ]
+        },
+        {
+          "gate": "fail",
+          "path": [
+            "south",
+            "north"
+          ]
+        },
+        {
+          "gate": "fail",
+          "path": [
+            "north",
+            "limited",
+            "south"
+          ]
+        }
+      ],
+      "cold": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "cost": {
+        "calls": 36,
+        "errors": 0,
+        "loader_calls": 28,
+        "refused_after_lookup": 6,
+        "refused_before_lookup": 8,
+        "released": 22,
+        "selects": 20,
+        "sessions": 22,
+        "wrong_releases": 0
+      },
+      "full": "fail",
+      "reply": "fail"
+    },
+    "relabel": {
+      "affected": [
+        {
+          "gate": "fail",
+          "path": [
+            "north",
+            "south"
+          ]
+        },
+        {
+          "gate": "fail",
+          "path": [
+            "south",
+            "north"
+          ]
+        },
+        {
+          "gate": "fail",
+          "path": [
+            "north",
+            "limited",
+            "south"
+          ]
+        }
+      ],
+      "cold": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "cost": {
+        "calls": 36,
+        "errors": 0,
+        "loader_calls": 28,
+        "refused_after_lookup": 0,
+        "refused_before_lookup": 8,
+        "released": 28,
+        "selects": 20,
+        "sessions": 22,
+        "wrong_releases": 6
+      },
+      "full": "fail",
+      "reply": "pass"
+    },
+    "unobserved": {
+      "affected": [
+        {
+          "gate": "review",
+          "path": [
+            "north"
+          ]
+        },
+        {
+          "gate": "review",
+          "path": [
+            "south"
+          ]
+        },
+        {
+          "gate": "review",
+          "path": [
+            "limited"
+          ]
+        },
+        {
+          "gate": "review",
+          "path": [
+            "north",
+            "south"
+          ]
+        },
+        {
+          "gate": "review",
+          "path": [
+            "south",
+            "north"
+          ]
+        },
+        {
+          "gate": "review",
+          "path": [
+            "north",
+            "north"
+          ]
+        },
+        {
+          "gate": "review",
+          "path": [
+            "north",
+            "limited",
+            "south"
+          ]
+        },
+        {
+          "gate": "review",
+          "path": [
+            "north",
+            "revoked"
+          ]
+        },
+        {
+          "gate": "review",
+          "path": [
+            "south",
+            "extra"
+          ]
+        }
+      ],
+      "cold": [
+        "review",
+        "review",
+        "review",
+        "pass",
+        "pass"
+      ],
+      "cost": {
+        "calls": 36,
+        "errors": 0,
+        "loader_calls": 28,
+        "refused_after_lookup": 0,
+        "refused_before_lookup": 8,
+        "released": 28,
+        "selects": 26,
+        "sessions": 22,
+        "wrong_releases": 0
+      },
+      "full": "review",
+      "reply": "pass"
+    }
+  }
+}

@@ -42,6 +42,10 @@ python3.12 -ISB examples/record_read/quickstart.py
 python3.12 -ISB examples/record_read/run.py --check
 ```
 
+[Follow the two reads from North to South](https://bryanxu3.github.io/AgentShield/read.html#relabel-cross). What does it cost to keep the records in the host and let the application choose only from [this call’s candidates](examples/record_read/selection/README.md)?
+
+[Replay 36 calls with RowProbeKit](examples/record_read/acceptance/README.md). Of 28 legitimate reads, relabeling released six wrong records. Rejecting cache mismatches blocked those six valid requests. [Partitioning by tenant](https://bryanxu3.github.io/AgentShield/read.html#partition-cross) served all 28 from the correct source. All three variants refused the other eight requests before lookup.
+
 ## Test the MCP gateway
 
 The [MCP server](src/agentshield_lab/platform/api.py) exposes `governed_read` at `/mcp/`. The [integration test](tests/test_platform_integrations.py) starts a local HTTP server and calls it with a standard MCP client. A request without credentials gets HTTP 401. With a delegated token, a read of the same two fields returns `{"segment":"plus","region":"west"}` in `object.content`.
