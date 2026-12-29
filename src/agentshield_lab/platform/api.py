@@ -728,6 +728,8 @@ def create_app(
             "orders.html",
             "orders.js",
             "orders.css",
+            "orders-handoff.js",
+            "orders-handoff.css",
             "read.html",
             "read.css",
             "read.js",

@@ -26,6 +26,16 @@ python3.12 -ISB examples/record_read/postgres/verify.py
 python3.12 -ISB examples/record_read/postgres/freshness/verify.py
 ```
 
+## 最后一次重查通过，入队时还能用这份结果吗？
+
+[撤掉角色再原样授回](https://bryanxu3.github.io/AgentShield/orders.html#handoff/regrant)。订单状态没变，账号现在也能读。只有对照原先的授权代次，才能看出授权曾经中断。
+
+在 [10 条 PostgreSQL 时序](examples/record_read/postgres/handoff/README.md)中，单独开新事务重查仍有一次旧值入队、一次撤权后入队。把数据版本和授权代次的核对放进入队事务并锁住同一行，两次都能拦下。[绕开协议直接撤权](https://bryanxu3.github.io/AgentShield/orders.html#handoff/untracked)时，四种方法全部误放。实验只检验写入队列这一刻，外部交付还要另查。
+
+```sh
+python3.12 -ISB examples/record_read/postgres/handoff/verify.py
+```
+
 ## 客服 Agent 多要一个邮箱字段，会发生什么？
 
 客户在工单 **T-104** 中反映重复扣款。客服 Agent 需要核对这名客户的服务等级和地区。[这份授权](src/agentshield_lab/mainline/contracts.py)将两个字段的读取权限绑定到具体的用户、Agent、任务和会话。下面是它调用 `query_customer` 时传入的参数。

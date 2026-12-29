@@ -26,6 +26,16 @@ python3.12 -ISB examples/record_read/postgres/verify.py
 python3.12 -ISB examples/record_read/postgres/freshness/verify.py
 ```
 
+## What if access changes after the last check?
+
+[Revoke and grant the same role again](https://bryanxu3.github.io/AgentShield/orders.html#handoff/regrant). The order status and permission look unchanged at queue time. Comparing the original grant generation also catches the interruption.
+
+In [ten PostgreSQL schedules](examples/record_read/postgres/handoff/README.md), a fresh query still let a stale reply and a reply with revoked access enter the queue in two separate races. Checking both versions under the queue transaction's row lock withheld both. [A grant change outside the protocol](https://bryanxu3.github.io/AgentShield/orders.html#handoff/untracked) fooled all four methods. The experiment ends at queue insertion, before external delivery.
+
+```sh
+python3.12 -ISB examples/record_read/postgres/handoff/verify.py
+```
+
 ## What happens if the agent asks for an email address?
 
 A support agent investigating a duplicate charge on ticket **T-104** needs the customer’s service tier and region. The [grant](src/agentshield_lab/mainline/contracts.py) ties those permissions to a user, agent, task and session. The agent calls `query_customer` with these arguments.

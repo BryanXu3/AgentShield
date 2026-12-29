@@ -68,6 +68,8 @@ def test_product_serves_only_the_allowlisted_exercise_assets(product):
         "read-data.js",
         "orders.html",
         "orders.css",
+        "orders-handoff.js",
+        "orders-handoff.css",
         "orders.js",
         "orders-data.js",
     ):

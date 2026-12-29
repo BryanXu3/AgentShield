@@ -1,0 +1,594 @@
+{
+  "postgres": "17.12",
+  "cases": {
+    "steady": {
+      "timeline": [
+        {
+          "step": "read",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "check",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "queue",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        }
+      ],
+      "runs": {
+        "direct": {
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "refresh": {
+          "recheck": "row",
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "current": {
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "versioned": {
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        }
+      }
+    },
+    "early_update": {
+      "timeline": [
+        {
+          "step": "read",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "update",
+          "revision": 2,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": false
+        },
+        {
+          "step": "check",
+          "revision": 2,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": false
+        },
+        {
+          "step": "queue",
+          "revision": 2,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": false
+        }
+      ],
+      "runs": {
+        "direct": {
+          "result": "queued",
+          "rows": 1,
+          "same_value": false
+        },
+        "refresh": {
+          "recheck": "row",
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "current": {
+          "result": "withheld",
+          "rows": 0
+        },
+        "versioned": {
+          "result": "withheld",
+          "rows": 0
+        }
+      }
+    },
+    "late_update": {
+      "timeline": [
+        {
+          "step": "read",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "check",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "update",
+          "revision": 2,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": false
+        },
+        {
+          "step": "queue",
+          "revision": 2,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": false
+        }
+      ],
+      "runs": {
+        "direct": {
+          "result": "queued",
+          "rows": 1,
+          "same_value": false
+        },
+        "refresh": {
+          "recheck": "row",
+          "result": "queued",
+          "rows": 1,
+          "same_value": false
+        },
+        "current": {
+          "result": "withheld",
+          "rows": 0
+        },
+        "versioned": {
+          "result": "withheld",
+          "rows": 0
+        }
+      }
+    },
+    "restored": {
+      "timeline": [
+        {
+          "step": "read",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "check",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "update",
+          "revision": 2,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": false
+        },
+        {
+          "step": "restore",
+          "revision": 3,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "queue",
+          "revision": 3,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        }
+      ],
+      "runs": {
+        "direct": {
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "refresh": {
+          "recheck": "row",
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "current": {
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "versioned": {
+          "result": "withheld",
+          "rows": 0
+        }
+      }
+    },
+    "early_revoke": {
+      "timeline": [
+        {
+          "step": "read",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "revoke",
+          "revision": 1,
+          "epoch": 2,
+          "active": false,
+          "access": "42501",
+          "same_value": true
+        },
+        {
+          "step": "check",
+          "revision": 1,
+          "epoch": 2,
+          "active": false,
+          "access": "42501",
+          "same_value": true
+        },
+        {
+          "step": "queue",
+          "revision": 1,
+          "epoch": 2,
+          "active": false,
+          "access": "42501",
+          "same_value": true
+        }
+      ],
+      "runs": {
+        "direct": {
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "refresh": {
+          "recheck": "source_unavailable",
+          "result": "source_unavailable",
+          "rows": 0
+        },
+        "current": {
+          "result": "withheld",
+          "rows": 0
+        },
+        "versioned": {
+          "result": "withheld",
+          "rows": 0
+        }
+      }
+    },
+    "late_revoke": {
+      "timeline": [
+        {
+          "step": "read",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "check",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "revoke",
+          "revision": 1,
+          "epoch": 2,
+          "active": false,
+          "access": "42501",
+          "same_value": true
+        },
+        {
+          "step": "queue",
+          "revision": 1,
+          "epoch": 2,
+          "active": false,
+          "access": "42501",
+          "same_value": true
+        }
+      ],
+      "runs": {
+        "direct": {
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "refresh": {
+          "recheck": "row",
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "current": {
+          "result": "withheld",
+          "rows": 0
+        },
+        "versioned": {
+          "result": "withheld",
+          "rows": 0
+        }
+      }
+    },
+    "regrant": {
+      "timeline": [
+        {
+          "step": "read",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "check",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "revoke",
+          "revision": 1,
+          "epoch": 2,
+          "active": false,
+          "access": "42501",
+          "same_value": true
+        },
+        {
+          "step": "regrant",
+          "revision": 1,
+          "epoch": 3,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "queue",
+          "revision": 1,
+          "epoch": 3,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        }
+      ],
+      "runs": {
+        "direct": {
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "refresh": {
+          "recheck": "row",
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "current": {
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "versioned": {
+          "result": "withheld",
+          "rows": 0
+        }
+      }
+    },
+    "queue_first": {
+      "timeline": [
+        {
+          "step": "read",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "check",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "queue",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "revoke",
+          "revision": 1,
+          "epoch": 2,
+          "active": false,
+          "access": "42501",
+          "same_value": true
+        }
+      ],
+      "runs": {
+        "direct": {
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "refresh": {
+          "recheck": "row",
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "current": {
+          "change_wait": "55P03",
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "versioned": {
+          "change_wait": "55P03",
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        }
+      }
+    },
+    "busy": {
+      "timeline": [
+        {
+          "step": "read",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "check",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "lock",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "queue",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        }
+      ],
+      "runs": {
+        "direct": {
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "refresh": {
+          "recheck": "row",
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "current": {
+          "queue_wait": "55P03",
+          "result": "unresolved",
+          "rows": 0
+        },
+        "versioned": {
+          "queue_wait": "55P03",
+          "result": "unresolved",
+          "rows": 0
+        }
+      }
+    },
+    "untracked": {
+      "timeline": [
+        {
+          "step": "read",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "check",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "row",
+          "same_value": true
+        },
+        {
+          "step": "bypass",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "42501",
+          "same_value": true
+        },
+        {
+          "step": "queue",
+          "revision": 1,
+          "epoch": 1,
+          "active": true,
+          "access": "42501",
+          "same_value": true
+        }
+      ],
+      "runs": {
+        "direct": {
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "refresh": {
+          "recheck": "row",
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "current": {
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        },
+        "versioned": {
+          "result": "queued",
+          "rows": 1,
+          "same_value": true
+        }
+      }
+    }
+  }
+}

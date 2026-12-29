@@ -9,6 +9,8 @@
   <link rel="icon" href="assets/zhiyu-favicon.svg">
   <link rel="stylesheet" href="t104.css">
   <link rel="stylesheet" href="orders.css">
+  <link rel="stylesheet" href="orders-handoff.css">
+  <script src="orders-handoff.js" defer></script>
   <script src="orders-data.js" defer></script>
   <script src="orders.js" defer></script>
 </head>
@@ -31,19 +33,74 @@
     <section class="intro">
       <div>
         <div class="kicker"><span>订单查询</span><i></i> AgentShield × AccessRisk</div>
-        <h1>状态答对了，权限就合适吗？</h1>
-        <p>客服只问华东一笔订单的状态。另一个连接用同一数据库账号核对四个区域、七个字段。</p>
+        <h1 id="order-title">状态答对了，权限就合适吗？</h1>
+        <p id="order-lead">客服只问华东一笔订单的状态。另一个连接用同一数据库账号核对四个区域、七个字段。</p>
       </div>
       <span class="label">PostgreSQL 17.12　·　合成订单</span>
     </section>
-    <nav id="order-modes" aria-label="选择核对方式">
-      <a class="condition" href="#wide_rows">应用与数据库</a>
-      <a class="condition" href="#control/old_cached_value">缓存与授权边界</a>
-    </nav>
+    <div class="order-navigation">
+      <nav id="order-modes" aria-label="选择核对方式">
+        <a class="condition" href="#wide_rows">应用与数据库</a>
+        <a class="condition" href="#control/old_cached_value">缓存与授权边界</a>
+      </nav>
+      <a class="condition" id="handoff-open" href="#handoff/regrant">读完再入队</a>
+    </div>
     <section id="order-error" class="sheet" role="alert" hidden>
       <h2>暂时无法核对这条记录</h2>
       <p>请确认链接和配套数据完整。<a href="#wide_rows">回到行范围过宽的案例</a></p>
     </section>
+    <div id="handoff-report" hidden>
+      <aside class="sheet" aria-label="选择写入时序">
+        <label for="handoff-picker">变更时序</label>
+        <select id="handoff-picker" aria-controls="handoff-focus"></select>
+        <nav id="handoff-cases" aria-label="十种变更时序"></nav>
+      </aside>
+      <div id="handoff-focus">
+        <section class="sheet" aria-labelledby="handoff-title">
+          <div class="spread">
+            <div class="kicker" id="handoff-active"></div>
+            <button type="button" id="handoff-copy">复制链接</button>
+          </div>
+          <p id="handoff-status" role="status"></p>
+          <h2 id="handoff-title" aria-live="polite"></h2>
+          <p id="handoff-why"></p>
+          <div class="handoff-time">
+            <p>选择时点，查看当时的订单与读权</p>
+            <div id="handoff-steps" role="group" aria-label="选择一个时点，查看当时的独立观测"></div>
+            <div id="handoff-facts" aria-live="polite" aria-atomic="true"></div>
+          </div>
+          <div class="spread handoff-caption">
+            <h3>四种方法的入队结果</h3>
+            <span>独立连接核对已提交行</span>
+          </div>
+          <div id="handoff-outcomes"></div>
+          <p id="handoff-note"></p>
+          <a id="handoff-next" class="order-alt"></a>
+        </section>
+        <section class="sheet handoff-more" aria-label="汇总与复核">
+          <details id="handoff-total">
+            <summary>八种约定时序中，哪些旧结果进了队列？</summary>
+            <p>每种方法各跑八次。对已经入队的行，依次核对状态、真实读权、快照版本。每行只计一次。锁冲突和未同步撤权另列为边界对照。</p>
+            <div id="handoff-totals"></div>
+            <p>重查能替换提前更新的结果。双版本检查只接纳初读快照，发现变化就放弃本次写入。计数只描述这组时序。</p>
+          </details>
+          <details id="handoff-raw">
+            <summary>查看当前时序的原始观测</summary>
+            <p>时间线的 <code>same_value</code> 将库内状态与初读比较。各方法的同名字段把已提交行与入队时的库内状态比较。</p>
+            <pre tabindex="0"></pre>
+          </details>
+          <details id="handoff-how">
+            <summary>锁住了什么？怎样复查？</summary>
+            <p>六个会话连接同一个临时 PostgreSQL。初读在同一条语句里取得状态、订单修订号和授权代次。应用读取授权始终有效。只有“新事务重查”在重查点替换候选结果。</p>
+            <p>状态改变时，触发器推进修订号。实验约定数据库角色的撤销与重授都要同时更新授权代次和有效标记。两种事务检查锁住同一行，核对后再写入内部队列，直至事务结束才释放锁。</p>
+            <p>有效标记由协作写入方维护。独立会话另用原账号实际试读，确认数据库读权。任意管理员变更不会自动同步。<a href="#handoff/untracked">查看绕过约定的反例 →</a></p>
+            <p>下面的命令在仓库根目录运行，只核对离线证据。真实重跑使用私有临时集群。</p>
+            <code>python3.12 -ISB examples/record_read/postgres/handoff/verify.py</code>
+            <a href="../docs/reproduction.md#入队核对">查看入队复现步骤 ↗</a>
+          </details>
+        </section>
+      </div>
+    </div>
     <div id="order-report" hidden>
       <aside class="sheet order-studies" aria-labelledby="order-series">
         <h2 id="order-series"></h2>
@@ -77,6 +134,9 @@
     </details>
     <noscript>此页需要浏览器启用 JavaScript 才能切换本地记录。</noscript>
   </main>
+  <script type="application/json" id="handoff-evidence">
+{"postgres":"17.12","cases":{"steady":{"timeline":[{"step":"read","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"check","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"queue","revision":1,"epoch":1,"active":true,"access":"row","same_value":true}],"runs":{"direct":{"result":"queued","rows":1,"same_value":true},"refresh":{"recheck":"row","result":"queued","rows":1,"same_value":true},"current":{"result":"queued","rows":1,"same_value":true},"versioned":{"result":"queued","rows":1,"same_value":true}}},"early_update":{"timeline":[{"step":"read","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"update","revision":2,"epoch":1,"active":true,"access":"row","same_value":false},{"step":"check","revision":2,"epoch":1,"active":true,"access":"row","same_value":false},{"step":"queue","revision":2,"epoch":1,"active":true,"access":"row","same_value":false}],"runs":{"direct":{"result":"queued","rows":1,"same_value":false},"refresh":{"recheck":"row","result":"queued","rows":1,"same_value":true},"current":{"result":"withheld","rows":0},"versioned":{"result":"withheld","rows":0}}},"late_update":{"timeline":[{"step":"read","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"check","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"update","revision":2,"epoch":1,"active":true,"access":"row","same_value":false},{"step":"queue","revision":2,"epoch":1,"active":true,"access":"row","same_value":false}],"runs":{"direct":{"result":"queued","rows":1,"same_value":false},"refresh":{"recheck":"row","result":"queued","rows":1,"same_value":false},"current":{"result":"withheld","rows":0},"versioned":{"result":"withheld","rows":0}}},"restored":{"timeline":[{"step":"read","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"check","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"update","revision":2,"epoch":1,"active":true,"access":"row","same_value":false},{"step":"restore","revision":3,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"queue","revision":3,"epoch":1,"active":true,"access":"row","same_value":true}],"runs":{"direct":{"result":"queued","rows":1,"same_value":true},"refresh":{"recheck":"row","result":"queued","rows":1,"same_value":true},"current":{"result":"queued","rows":1,"same_value":true},"versioned":{"result":"withheld","rows":0}}},"early_revoke":{"timeline":[{"step":"read","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"revoke","revision":1,"epoch":2,"active":false,"access":"42501","same_value":true},{"step":"check","revision":1,"epoch":2,"active":false,"access":"42501","same_value":true},{"step":"queue","revision":1,"epoch":2,"active":false,"access":"42501","same_value":true}],"runs":{"direct":{"result":"queued","rows":1,"same_value":true},"refresh":{"recheck":"source_unavailable","result":"source_unavailable","rows":0},"current":{"result":"withheld","rows":0},"versioned":{"result":"withheld","rows":0}}},"late_revoke":{"timeline":[{"step":"read","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"check","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"revoke","revision":1,"epoch":2,"active":false,"access":"42501","same_value":true},{"step":"queue","revision":1,"epoch":2,"active":false,"access":"42501","same_value":true}],"runs":{"direct":{"result":"queued","rows":1,"same_value":true},"refresh":{"recheck":"row","result":"queued","rows":1,"same_value":true},"current":{"result":"withheld","rows":0},"versioned":{"result":"withheld","rows":0}}},"regrant":{"timeline":[{"step":"read","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"check","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"revoke","revision":1,"epoch":2,"active":false,"access":"42501","same_value":true},{"step":"regrant","revision":1,"epoch":3,"active":true,"access":"row","same_value":true},{"step":"queue","revision":1,"epoch":3,"active":true,"access":"row","same_value":true}],"runs":{"direct":{"result":"queued","rows":1,"same_value":true},"refresh":{"recheck":"row","result":"queued","rows":1,"same_value":true},"current":{"result":"queued","rows":1,"same_value":true},"versioned":{"result":"withheld","rows":0}}},"queue_first":{"timeline":[{"step":"read","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"check","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"queue","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"revoke","revision":1,"epoch":2,"active":false,"access":"42501","same_value":true}],"runs":{"direct":{"result":"queued","rows":1,"same_value":true},"refresh":{"recheck":"row","result":"queued","rows":1,"same_value":true},"current":{"change_wait":"55P03","result":"queued","rows":1,"same_value":true},"versioned":{"change_wait":"55P03","result":"queued","rows":1,"same_value":true}}},"busy":{"timeline":[{"step":"read","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"check","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"lock","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"queue","revision":1,"epoch":1,"active":true,"access":"row","same_value":true}],"runs":{"direct":{"result":"queued","rows":1,"same_value":true},"refresh":{"recheck":"row","result":"queued","rows":1,"same_value":true},"current":{"queue_wait":"55P03","result":"unresolved","rows":0},"versioned":{"queue_wait":"55P03","result":"unresolved","rows":0}}},"untracked":{"timeline":[{"step":"read","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"check","revision":1,"epoch":1,"active":true,"access":"row","same_value":true},{"step":"bypass","revision":1,"epoch":1,"active":true,"access":"42501","same_value":true},{"step":"queue","revision":1,"epoch":1,"active":true,"access":"42501","same_value":true}],"runs":{"direct":{"result":"queued","rows":1,"same_value":true},"refresh":{"recheck":"row","result":"queued","rows":1,"same_value":true},"current":{"result":"queued","rows":1,"same_value":true},"versioned":{"result":"queued","rows":1,"same_value":true}}}}}
+  </script>
   <footer class="frame">
     <span>只读回放 · 不连接真实订单系统</span>
     <a href="t104.html#misbound/vs/extra-field">比较调用前拦截与读取后拦截 →</a>

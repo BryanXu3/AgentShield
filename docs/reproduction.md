@@ -2,6 +2,16 @@
 
 下面的命令都从仓库根目录执行。完整控制台和回归测试使用 Python 3.12、uv 和 macOS 或 Linux。文件锁依赖 POSIX 的 `fcntl`。首次安装需要获取锁定的依赖。运行实验无需模型、容器和第三方 API。
 
+## 入队核对
+
+在[撤权再授回](https://bryanxu3.github.io/AgentShield/orders.html#handoff/regrant)中选择撤权点和入队点，查看读者能否读到行、授权代次有没有变化。然后对照[十条时序记录](../examples/record_read/postgres/handoff/results.json)的 `regrant` 和 `untracked`。第一条维护了代次，第二条直接撤掉角色。两者在入队时的真实读权不同。
+
+```sh
+python3.12 -ISB examples/record_read/postgres/handoff/verify.py
+```
+
+这条命令离线核对结果、网页快照和事务约束。重跑真实数据库时按[环境与命令](../examples/record_read/postgres/handoff/README.md)准备 PostgreSQL 17 及固定版 AccessRisk 输入。[表与触发器](../examples/record_read/postgres/handoff/schema.sql)记录订单修订，[宿主代码](../examples/record_read/postgres/handoff/admission.py)在持锁期间比较并插入。结果止于写入内部队列，下面的 T-104 另测交付与回执。
+
 ## 逐步核对 T-104
 
 ```bash
