@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="同一笔订单、相同的回复，为什么两次请求不能共用一张回执？在 12 条本机 SQLite 时序里，对照授权代次与去重方式。">
+  <meta name="description" content="同一笔订单、相同的回复，为什么两次请求不能共用一张回执？对照 12 条重授时序和 10 例跨系统复核，核实本地回执号、实际来源与查证权。">
   <title>重授与回执 · 智御 AgentShield</title>
   <link rel="icon" href="assets/zhiyu-favicon.svg">
   <link rel="stylesheet" href="t104.css">
   <link rel="stylesheet" href="renewal.css">
   <script id="renewal-data" src="renewal-data.js" data-snapshot="678d40bac1f163f74a79edf42bf8596b219e942d409438f8685a410e33c0c002" defer></script>
+  <script id="audit-data" src="renewal-audit-data.js" data-audit="0f69f6d7373f22a010d0d5813d9c3f07f0842d9d2f67753b3f0d38d8c3f84cbc" defer></script>
   <script src="renewal.js" defer></script>
 </head>
 <body>
@@ -27,18 +28,75 @@
   </header>
   <main class="frame">
     <section class="intro">
-      <div>
+      <div id="replay-intro">
         <div class="kicker"><span>收件端实验</span><i></i> E-17</div>
         <h1>回复一模一样，<span>回执能共用吗？</span></h1>
         <p>客服 Agent 两次查询同一笔订单，得到的都是「已发货」。旧请求 A 在第 1 代获批，停收后，新请求 B 在第 3 代单独获批。</p>
       </div>
+      <div id="audit-intro" hidden>
+        <div class="kicker"><span>跨系统复核</span><i></i> E-17</div>
+        <h1>回执编号一样，<span>北区真的收到了吗？</span></h1>
+        <p>客服 Agent 查到「已发货」。北区工单台要核实自己的回复，每个系统、每个租户却都从 1 号开始给回执编号。</p>
+      </div>
       <span class="label">SQLite 本机回放 · 合成数据</span>
     </section>
+    <nav id="conditions" aria-label="核对方式">
+      <a class="condition" id="replay-open" href="#pending/NAB">重授与去重</a>
+      <a class="condition" id="audit-open" href="#audit/tenant">跨系统复核</a>
+      <button type="button" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4m-6 1-2 2a4 4 0 0 0 6 6l3-3m1-3 2-2a4 4 0 0 0-6-6L9 8"/></svg>复制链接</button>
+    </nav>
+    <div id="share-result" role="status"></div>
     <noscript>请启用 JavaScript 查看实验记录。</noscript>
     <section id="error" class="sheet" role="alert" hidden>
       <h2>暂时无法核对这些记录</h2>
       <p>请检查链接或配套数据。<a href="#pending/NAB">回到旧请求在途的例子</a></p>
     </section>
+    <div id="audit" hidden>
+      <section class="sheet audit-layout" aria-labelledby="audit-heading">
+        <div class="audit-picker">
+          <label for="audit-select">选择复核情形</label>
+          <select id="audit-select"></select>
+          <nav id="audit-list" aria-label="选择复核情形"></nav>
+        </div>
+        <div class="audit-content">
+          <div class="spread">
+            <h2 id="audit-heading"></h2>
+            <span id="audit-index"></span>
+          </div>
+          <p id="audit-context"></p>
+          <dl id="audit-sources" aria-label="实验员单独核对的收件记录"></dl>
+          <p class="fine">上方为实验员独立核对的底账。下方三种方法只能看到各自查询返回的证据。</p>
+          <table id="audit-table">
+            <thead><tr><th scope="col">复核依据</th><th scope="col">查证权</th><th scope="col">查询次数</th><th scope="col">判定</th></tr></thead>
+            <tbody id="audit-verdicts"></tbody>
+          </table>
+          <div id="audit-trace" class="fine">
+            <span>第三种方法</span>
+            <span id="audit-version"></span>
+            <span id="audit-origin"></span>
+          </div>
+          <div id="audit-note" role="status">
+            <strong id="audit-assessment"></strong>
+            <p id="audit-reason"></p>
+            <a id="audit-pair"></a>
+          </div>
+        </div>
+      </section>
+      <section class="sheet notes" aria-label="复核依据">
+        <details>
+          <summary>为什么要单独申请查证权？</summary>
+          <p>投递和查证是两项操作。受信宿主保留原批准，为复核人、Agent、任务和会话单独授予这一次的状态查询权。查询前拒绝失效授权，查询后再核对授权版本。查证权发生变化时，结果暂扣。</p>
+          <p>完整核对包括系统、租户、收件箱、操作、原发送者、正文摘要、批准代次、写入代次与本地回执号。接口只返回固定判定，不能据此重发或修改工单。</p>
+        </details>
+        <details id="audit-evidence">
+          <summary>查看本例记录和复现命令</summary>
+          <p>原接收端保留自己的唯一回执。此处各系统额外导出本地流水号。实验员通过另一条连接检查实际文件，表格只统计各方法调用连接器的次数。查询为空或数据库上锁都无法证明未送达。</p>
+          <pre tabindex="0"></pre>
+          <code>python3.12 -ISB research/order_delivery/renewal/audit.py --check</code>
+          <a href="../docs/reproduction.md#跨系统回执复核">查看复核接口与信任边界 ↗</a>
+        </details>
+      </section>
+    </div>
     <div id="study" hidden>
       <div id="options">
         <div class="field">
@@ -58,9 +116,7 @@
             <option value="BAN">新 B → 旧 A → 重授通知</option>
           </select>
         </label>
-        <button type="button" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4m-6 1-2 2a4 4 0 0 0 6 6l3-3m1-3 2-2a4 4 0 0 0-6-6L9 8"/></svg>复制链接</button>
       </div>
-      <div id="share-result" role="status"></div>
       <section class="sheet" aria-labelledby="experiment">
         <h2 id="experiment"></h2>
         <p id="setup"></p>

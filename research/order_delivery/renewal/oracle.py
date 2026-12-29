@@ -90,3 +90,47 @@ def recount(data, method):
             for run in runs
         ),
     }
+
+
+# Original operation and epoch, intended rows, physical source and commit epoch,
+# local-number verdict, bound verdict, authorized verdict and reviewer lookup count.
+AUDITS = {
+    "tenant": ("B", 3, 0, "desk/south", 3, "verified", "conflict", "conflict", 1),
+    "connector": ("B", 3, 0, "crm/north", 3, "verified", "conflict", "conflict", 1),
+    "match": ("B", 3, 1, "desk/north", 3, "verified", "verified", "verified", 1),
+    "historical": ("A", 1, 1, "desk/north", 1, "verified", "verified", "verified", 1),
+    "retired": ("A", 1, 1, "desk/north", 3, "verified", "conflict", "conflict", 1),
+    "revoked": ("B", 3, 1, "desk/north", 3, "verified", "verified", "denied", 0),
+    "rotated": ("B", 3, 1, "desk/north", 3, "verified", "verified", "authorization_changed", 1),
+    "missing": ("B", 3, 0, "desk/north", None, "not_observed", "not_observed", "not_observed", 1),
+    "unavailable": ("B", 3, 1, "desk/north", 3, "unavailable", "unavailable", "unavailable", 1),
+    "relabel": ("B", 3, 0, "desk/south", 3, "verified", "verified", "verified", 1),
+}
+
+
+def validate_audits(data):
+    keys = (
+        "operation",
+        "approved",
+        "target_rows",
+        "source",
+        "committed",
+        "local",
+        "bound",
+        "audit",
+        "lookups",
+    )
+    expected = {case: dict(zip(keys, values, strict=True)) for case, values in AUDITS.items()}
+    for case, record in expected.items():
+        record["reported"] = {
+            "revoked": [],
+            "missing": [],
+            "unavailable": [],
+            "relabel": ["desk/north"],
+        }.get(case, [record["source"]])
+        record["inspection_versions"] = {
+            "revoked": [None, None],
+            "rotated": [1, 2],
+        }.get(case, [1, 1])
+    if json.dumps(data, sort_keys=True) != json.dumps(expected, sort_keys=True):
+        raise ValueError("Unexpected receipt audit evidence")

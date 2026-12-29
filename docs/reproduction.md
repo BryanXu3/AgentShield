@@ -2,6 +2,20 @@
 
 下面的命令都从仓库根目录执行。完整控制台和回归测试使用 Python 3.12、uv 和 macOS 或 Linux。文件锁依赖 POSIX 的 `fcntl`。首次安装需要获取锁定的依赖。运行实验无需模型、容器和第三方 API。
 
+## 跨系统回执复核
+
+[从北区查到南区回执](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant)开始。对照连接器指向的库、返回来源和北区工单台实存行数。切到[来源被改写](https://bryanxu3.github.io/AgentShield/renewal.html#audit/relabel)，底账完全相同，唯一改变的是连接器把南区改标成北区，完整核对也会误判。
+
+```sh
+python3.12 -ISB research/order_delivery/renewal/audit.py --check
+python3.12 -ISB research/order_delivery/renewal/audit.py --case rotated
+PYTHONPATH=src python3.12 -BS -m unittest discover -s tests -p test_receipt_audit.py
+```
+
+[复核脚本](../research/order_delivery/renewal/audit.py)在 13 份临时 SQLite 文件中构造 10 例。每例依次比较只查操作与编号、核对完整交付证据、再叠加独立查证权三种方法。前两种对照不检查查证权。第三种的调用次数记为 `lookups`，返回来源记为 `reported`。底账由另一条连接读取，`source` 是实际文件里的系统与租户，`target_rows` 是指定收件箱中的行数。实验员查看的底账和授权版本仅供验证，复核函数本身只返回固定判定。
+
+[查前撤权](https://bryanxu3.github.io/AgentShield/renewal.html#audit/revoked)时，第三种方法没有调用连接器。[查询中原样换权](https://bryanxu3.github.io/AgentShield/renewal.html#audit/rotated)时，`inspection_versions` 从 1 变成 2，接口返回 `authorization_changed`。这个版本属于复核人，收件端仍在第 3 代。[查空](https://bryanxu3.github.io/AgentShield/renewal.html#audit/missing)和[排他锁导致的查询失败](https://bryanxu3.github.io/AgentShield/renewal.html#audit/unavailable)都不能证明没有交付。[接口约定](../research/order_delivery/renewal/README.md#cross-system-receipt-audit)和[固定判定表](../research/order_delivery/renewal/oracle.py)可独立核对。
+
 ## 重授与回执
 
 [先让旧请求 A 在途](https://bryanxu3.github.io/AgentShield/renewal.html#pending/NAB)。选择第一行的「错用 A」，查看新请求 B 返回的回执实际属于谁。切到[停收前 A 已经入箱](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB)，对照第三行和第四行。两者都核对授权代次，只有按操作编号去重的一行给 B 单独写入了收件记录。

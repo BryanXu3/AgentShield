@@ -2,7 +2,19 @@
 
 AgentShield is a local authorization gateway for AI agents and Model Context Protocol (MCP) tools. It limits which fields an agent can read for a task, checks the record a tool returns and rechecks permission before sending a queued reply.
 
-[Inspect a mismatched receipt](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [Follow a late reply](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [Replay an order lookup (Chinese UI)](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [Try a blocked read](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
+[Audit receipt scope](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant) · [Inspect a mismatched receipt](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [Follow a late reply](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [Replay an order lookup (Chinese UI)](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [Try a blocked read](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
+
+## Both IDs match. Did the right inbox receive the reply?
+
+[The North help desk gets a receipt from South](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant). Both tenants can use operation B and local receipt 1. Matching those two IDs alone confirms delivery even though an independent reader finds **zero entries** in North. The same error occurs [across two systems in North](https://bryanxu3.github.io/AgentShield/renewal.html#audit/connector).
+
+The [read-only audit function](src/agentshield_lab/mainline/receipt_audit.py) compares the actual record with the host's original approval. It also checks the reviewer's separate permission before and after lookup. [Revoke it first](https://bryanxu3.github.io/AgentShield/renewal.html#audit/revoked) and the connector gets zero calls. [Rotate it during lookup](https://bryanxu3.github.io/AgentShield/renewal.html#audit/rotated) and the result is withheld after one call.
+
+The [ten local cases](research/order_delivery/renewal/README.md#cross-system-receipt-audit) include a failure. When [the connector labels South's entry as North's](https://bryanxu3.github.io/AgentShield/renewal.html#audit/relabel), all three methods accept it. This check depends on trustworthy origin metadata. It never resends a reply or updates a ticket.
+
+```sh
+python3.12 -ISB research/order_delivery/renewal/audit.py --check
+```
 
 ## Can two identical replies share a receipt?
 

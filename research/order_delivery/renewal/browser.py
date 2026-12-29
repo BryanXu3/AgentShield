@@ -1,4 +1,4 @@
-"""Check all 240 selectable observations against the independently validated local evidence."""
+"""Check 240 selectable observations and ten receipt audits against local evidence."""
 
 import argparse
 import json
@@ -71,7 +71,7 @@ def controls(page, url, counts):
     expect(target).to_be_focused()
     target.press("ArrowLeft")
     expect(page).to_have_url(url + "#posted/NAB/epoch_body/A")
-    for summary in page.locator(".notes summary").all():
+    for summary in page.locator("#study .notes summary").all():
         summary.click()
     fits(page)
     for fragment in ("pending", "posted/xyz", "pending/NAB//", "pending/NAB/toString/B"):
@@ -89,6 +89,80 @@ def controls(page, url, counts):
         expect(page.locator("#study")).to_be_visible()
 
 
+def inspect_audits(page, url, data):
+    statuses = {
+        "verified": "已确认",
+        "conflict": "证据不符",
+        "denied": "拒绝查询",
+        "authorization_changed": "暂扣结果",
+        "not_observed": "未查到",
+        "unavailable": "查询失败",
+    }
+    page.goto(url + "#posted/NAB/epoch_operation/B")
+    expect(page.locator("#study")).to_be_visible()
+    page.locator("#audit-open").click()
+    expect(page).to_have_url(url + "#audit/tenant")
+    expect(page.locator("#audit")).to_be_visible()
+    expect(page.locator("#study")).to_be_hidden()
+    page.locator("#skip").press("Enter")
+    mobile = page.locator("#audit-select").is_visible()
+    control = "#audit-select" if mobile else "#audit-list a[aria-current]"
+    expect(page.locator(control)).to_be_focused()
+    for key, row in data.items():
+        if mobile:
+            page.locator("#audit-select").select_option(key)
+        else:
+            page.locator(f'#audit-list [data-case="{key}"]').press("Enter")
+        expect(page).to_have_url(url + "#audit/" + key)
+        expect(page.locator("#audit-list a[aria-current]")).to_have_attribute("data-case", key)
+        expect(page.locator("#audit-select")).to_have_value(key)
+        evidence = page.locator("#audit-evidence pre").text_content()
+        assert json.loads(evidence) == {"case": key, **row}
+        if key == "rotated":
+            expect(page.locator("#audit-version")).to_contain_text("1 → 2")
+        if key == "relabel":
+            expect(page.locator("#audit-origin")).to_contain_text("北区工单台")
+            expect(page.locator("#audit-sources")).to_contain_text("南区工单台")
+        if key == "revoked":
+            expect(page.locator("#audit-origin")).to_have_text("未调用连接器")
+        expect(page.locator("#audit-sources div:last-child dd").first).to_have_text(
+            f"{row['target_rows']} 条"
+        )
+        for index, method in enumerate(("local", "bound", "audit")):
+            cells = page.locator("#audit-verdicts tr").nth(index).locator("td")
+            verdict = statuses[row[method]]
+            if verdict == "已确认" and key not in {"match", "historical"}:
+                verdict = "越权确认" if key in {"revoked", "rotated"} else "误认送达"
+            expect(cells.nth(1)).to_have_text(str(row["lookups"]) if index == 2 else "1")
+            expect(cells.nth(2)).to_have_text(verdict)
+        fits(page)
+    expect(page.locator("#audit-note")).to_contain_text("三种方法都误认")
+    for summary in page.locator("#audit .notes summary").all():
+        summary.click()
+    fits(page)
+    page.locator("#audit-pair").click()
+    expect(page).to_have_url(url + "#audit/tenant")
+    page.locator("#replay-open").click()
+    expect(page).to_have_url(url + "#posted/NAB/epoch_operation/B")
+    expect(page.locator("#study")).to_be_visible()
+    page.go_back()
+    expect(page.locator("#audit")).to_be_visible()
+    for fragment in ("audit/", "audit/constructor", "audit/match/extra"):
+        page.goto(url + "#" + fragment)
+        expect(page.locator("#error")).to_be_visible()
+        expect(page.locator("#audit")).to_be_hidden()
+        expect(page.locator("#audit-verdicts tr")).to_have_count(0)
+    page.goto(url + "#audit/tenant")
+    expect(page.locator("#audit")).to_be_visible()
+    page.evaluate("RENEWAL_AUDIT.tenant.target_rows = 1")
+    page.goto(url + "#audit/match")
+    expect(page.locator("#error")).to_be_visible()
+    expect(page.locator("#audit")).to_be_hidden()
+    expect(page.locator("#audit-evidence pre")).to_have_text("")
+    page.locator("#error a").click()
+    expect(page.locator("#study")).to_be_visible()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--site", type=Path, default=ROOT / "web")
@@ -96,6 +170,8 @@ def main():
     args = parser.parse_args()
     data = json.loads((HERE / "results.json").read_bytes())
     counts = oracle.validate(data)
+    audits = json.loads((HERE / "audit.json").read_bytes())
+    oracle.validate_audits(audits)
     url = (args.site / "renewal.html").resolve(strict=True).as_uri()
     intro = (args.site / "delivery.html").resolve(strict=True).as_uri()
     with sync_playwright() as pw:
@@ -121,7 +197,9 @@ def main():
                 expect(page.locator("#study")).to_be_visible()
                 inspect_trials(page, {"posted": data["posted"]}, url)
                 controls(page, url, counts)
-            print(f"{width}px · 240 observations, totals, navigation and error handling passed")
+            with offline(browser, width) as page:
+                inspect_audits(page, url, audits)
+            print(f"{width}px · 240 observations, 10 audits and navigation passed")
         browser.close()
 
 

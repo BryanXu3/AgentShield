@@ -22,11 +22,11 @@
   const source = step => step.toUpperCase() === 'A' ? '第 1 代' : '第 3 代';
   let revision = 0;
   let selected;
-  async function snapshot() {
-    const raw = JSON.stringify(window.RENEWAL);
+  async function snapshot(auditing) {
+    const raw = JSON.stringify(auditing ? window.RENEWAL_AUDIT : window.RENEWAL);
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
     const hex = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('');
-    if (hex !== $('renewal-data').dataset.snapshot) throw new Error('Unpaired files');
+    if (hex !== (auditing ? $('audit-data').dataset.audit : $('renewal-data').dataset.snapshot)) throw new Error('Unpaired files');
     return JSON.parse(raw);
   }
 
@@ -176,12 +176,128 @@
     $('counts').replaceChildren(...rows);
   }
 
+  const audits = {
+    tenant: ['跨租户', '同一个工单台，取到了南区的回执', '北区没有这条回复',
+      '两个租户都可以有操作 B 和 1 号回执。连接器保留了南区来源，完整核对发现租户不符，暂不确认北区已送达。', 'relabel'],
+    connector: ['跨系统', '租户没变，回执来自客户系统', '同一个租户也会用多个系统',
+      '北区客户系统里有一条 B，工单台里没有。只认操作和本地编号会把两个系统混在一起。', 'match'],
+    match: ['正确交付', '新授权下，B 写入了北区工单台', '本次交付可以确认',
+      '收件系统、租户和原操作都一致。第 3 代批准的 B 在第 3 代写入，复核人的查证权在查询前后也没有改变。', 'tenant'],
+    historical: ['找回旧回执', '重授之后，还能核实旧请求 A 吗？', '第 1 代已有的记录依然有效',
+      'A 在停收前就已提交。现在收件端虽然启用了第 3 代，复核人仍可凭独立的查证权确认这次历史交付。', 'retired'],
+    retired: ['旧请求晚到', 'A 第一次写入时，原许可已经失效', '确实写入了，但不符合原批准',
+      '接收端只看收件开关，误收了第 1 代的 A。核对原批准和实际写入代次可以发现问题，已经写入的行仍然存在。', 'historical'],
+    revoked: ['查询前撤权', '回执还在，复核人已经失去查证权', '第三种方法没有查询收件端',
+      '前两种方法都能确认送达，却忽略了当前谁有权查证。独立的查证授权已撤销，第三种方法在调用连接器之前就拒绝。', 'rotated'],
+    rotated: ['查询中换权', '查到记录时，查证权已换版', '已经读取，暂扣结果',
+      '每次查询期间，宿主都原样续发查证权。内容一致也不能沿用原授权。第三种方法复查版本，发现变化后不披露送达状态。', 'revoked'],
+    missing: ['没有记录', '查询成功，暂时没有这条记录', '查空不能证明未送达',
+      '实验员在这个时点也看到了空表。原请求以后仍可能到达，复核接口只报告本次没有观察到记录，不会触发重发。', 'unavailable'],
+    unavailable: ['数据库上锁', '记录已存在，查询却无法完成', '查询失败需要单独记录',
+      '另一个 SQLite 连接持有排他锁。三个查询都未能读取记录。此时应保留未知，不能把失败当作查空。', 'missing'],
+    relabel: ['来源被改写', '如果连接器把南区标成北区呢？', '失败对照 · 三种方法都误认了',
+      '实际读取的仍是南区。连接器却把请求里的北区填成记录来源，接口无法察觉。必须保留可信的收件端来源，不能从请求反推。', 'tenant']
+  };
+  const sources = {'desk/north':'北区工单台', 'desk/south':'南区工单台', 'crm/north':'北区客户系统'};
+  const verdicts = {
+    verified:'已确认', conflict:'证据不符', denied:'拒绝查询', authorization_changed:'暂扣结果',
+    not_observed:'未查到', unavailable:'查询失败'
+  };
+
+  function auditView(data) {
+    const parts = location.hash.slice(1).split('/');
+    const key = parts[1];
+    if (parts.length !== 2 || !Object.hasOwn(audits, key) || !Object.hasOwn(data, key)) {
+      throw new Error('Unknown audit');
+    }
+    const keys = Object.keys(audits);
+    if (!$('audit-list').children.length) {
+      for (const [id, [name]] of Object.entries(audits)) {
+        const link = el('a', name);
+        link.href = '#audit/' + id;
+        link.dataset.case = id;
+        $('audit-list').append(link);
+        const option = el('option', name);
+        option.value = id;
+        $('audit-select').append(option);
+      }
+    }
+    for (const link of $('audit-list').children) {
+      if (link.dataset.case === key) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    $('audit-select').value = key;
+    const row = data[key];
+    const [, title, assessment, reason, pair] = audits[key];
+    const expected = '第 ' + row.approved + ' 代批准';
+    $('audit-heading').textContent = title;
+    $('audit-index').textContent = String(keys.indexOf(key) + 1).padStart(2, '0') + ' / ' + keys.length;
+    $('audit-context').textContent = '待核实的是操作 ' + row.operation + ' 的 1 号回执。当前收件端已启用第 3 代。';
+    const facts = [
+      ['原批准的收件方', sources['desk/north'], expected + ' · ' + row.operation],
+      ['连接器指向的库', sources[row.source], row.committed ? '第 ' + row.committed + ' 代写入' : '没有记录'],
+      ['北区工单台实存', row.target_rows + ' 条', row.target_rows ? '操作 ' + row.operation + ' · 1 号' : '没有这条回复']
+    ];
+    $('audit-sources').replaceChildren(...facts.map(([label, value, sub], index) => {
+      const group = el('div');
+      const changed = row.source !== 'desk/north' || (row.committed && row.committed !== row.approved);
+      if (index === 1 && changed) group.className = 'different';
+      group.append(el('dt', label), el('dd', value), el('dd', sub, 'sub'));
+      return group;
+    }));
+    const [start, end] = row.inspection_versions;
+    const unauthorized = start === null || start !== end;
+    const wrongEntry = row.target_rows !== 1 || row.committed !== row.approved || row.source !== 'desk/north';
+    const policies = [['local','操作和编号'], ['bound','完整核对'], ['audit','完整核对']];
+    $('audit-verdicts').replaceChildren(...policies.map(([method, label]) => {
+      const guarded = method === 'audit';
+      const line = el('tr');
+      const head = el('th', label);
+      head.scope = 'row';
+      const result = row[method];
+      const inaccurate = result === 'verified' && (unauthorized || wrongEntry);
+      const cls = result === 'verified' ? (inaccurate ? 'block' : 'pass') : 'hold';
+      const status = el('td');
+      const issue = unauthorized ? '越权确认' : '误认送达';
+      status.append(el('span', inaccurate ? issue : verdicts[result], 'badge ' + cls));
+      line.append(head, el('td', guarded ? '查前查后' : '不检查'), el('td', guarded ? row.lookups : 1), status);
+      return line;
+    }));
+    $('audit-version').textContent = start ? '查证权版本 ' + start + ' → ' + end : '查证权已撤销';
+    $('audit-origin').textContent = row.reported.length ? '返回来源 · ' + sources[row.reported[0]] :
+      (row.lookups ? '未返回记录' : '未调用连接器');
+    $('audit-assessment').textContent = assessment;
+    $('audit-note').classList.toggle('failure', key === 'relabel');
+    $('audit-reason').textContent = reason;
+    $('audit-pair').href = '#audit/' + pair;
+    $('audit-pair').textContent = '对照「' + audits[pair][0] + '」 →';
+    $('audit-evidence').querySelector('pre').textContent = JSON.stringify({case:key, ...row}, null, 2);
+  }
+
+  function show(auditing) {
+    $('error').hidden = true;
+    $('study').hidden = auditing;
+    $('audit').hidden = !auditing;
+    $('replay-intro').hidden = auditing;
+    $('audit-intro').hidden = !auditing;
+    const active = auditing ? 'audit-open' : 'replay-open';
+    $(active).setAttribute('aria-current', 'page');
+    $(active).href = location.hash || '#pending/NAB';
+    $(auditing ? 'replay-open' : 'audit-open').removeAttribute('aria-current');
+  }
+
   async function render() {
     const request = ++revision;
     $('share-result').replaceChildren();
     try {
-      const data = await snapshot();
+      const auditing = location.hash.startsWith('#audit/');
+      const data = await snapshot(auditing);
       if (request !== revision) return;
+      if (auditing) {
+        auditView(data);
+        show(true);
+        return;
+      }
       const state = parse(data);
       const {history, order, runs} = state;
       const posted = history === 'posted';
@@ -197,20 +313,27 @@
       }
       detail(state);
       selected = state;
-      $('error').hidden = true;
-      $('study').hidden = false;
+      show(false);
     } catch {
       if (request !== revision) return;
       selected = undefined;
       $('study').hidden = true;
+      $('audit').hidden = true;
+      for (const id of ['audit-sources', 'audit-verdicts', 'audit-reason', 'audit-assessment', 'audit-version', 'audit-origin']) $(id).replaceChildren();
+      $('audit-evidence').querySelector('pre').textContent = '';
       for (const id of ['matrix', 'counts', 'chain', 'explain']) $(id).replaceChildren();
       $('evidence').querySelector('pre').textContent = '';
       $('error').hidden = false;
     }
   }
 
-  $('skip').onclick = () => ($('study').hidden ? $('error').querySelector('a') :
-    $('history').querySelector('[aria-pressed=true]')).focus();
+  $('audit-select').onchange = () => { location.hash = '#audit/' + $('audit-select').value; };
+  $('skip').onclick = () => {
+    if (!$('error').hidden) $('error').querySelector('a').focus();
+    else if (!$('audit').hidden) {
+      ($('audit-select').offsetWidth ? $('audit-select') : $('audit-list').querySelector('[aria-current]')).focus();
+    } else $('history').querySelector('[aria-pressed=true]')?.focus();
+  };
   $('matrix').onkeydown = e => {
     const delta = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-5, ArrowDown:5};
     if (!Object.hasOwn(delta, e.key)) return;

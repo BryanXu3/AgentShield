@@ -2,7 +2,19 @@
 
 AgentShield 是在本机运行的 AI Agent 与 MCP 工具授权网关。它按任务限制 Agent 能读的字段，核对工具返回的记录，并在发送已入队的回复前复查授权。
 
-[核对重授后的回执](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [回放在途消息](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [回放订单查询](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [查看工单越权拦截](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [English](README.md) · [复现指南](docs/reproduction.md) · [安全边界](SECURITY.md)
+[跨系统复核](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant) · [核对重授后的回执](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [回放在途消息](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [回放订单查询](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [查看工单越权拦截](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [English](README.md) · [复现指南](docs/reproduction.md) · [安全边界](SECURITY.md)
+
+## 操作和回执编号都一致，北区真的收到了吗？
+
+[北区工单台查到南区的回执](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant)。两个租户都可以有操作 B 和本地 1 号回执。只查这两个编号会确认送达，独立连接却发现北区有 **0 条**记录。换成[同一租户的另一个系统](https://bryanxu3.github.io/AgentShield/renewal.html#audit/connector)，也会出现同样的问题。
+
+[只读复核接口](src/agentshield_lab/mainline/receipt_audit.py)把收件记录与宿主保留的原批准逐项核对，查询前后还要核实复核人当前的查证权。[查前撤权](https://bryanxu3.github.io/AgentShield/renewal.html#audit/revoked)时没有调用连接器，[查询中原样换权](https://bryanxu3.github.io/AgentShield/renewal.html#audit/rotated)时调用一次后暂扣结果。
+
+[10 例本机对照](research/order_delivery/renewal/README.md#cross-system-receipt-audit)也保留了失败案例。[连接器把南区改标为北区](https://bryanxu3.github.io/AgentShield/renewal.html#audit/relabel)后，三种方法全部误认。接口需要可信的实际来源，不会重发消息或修改工单。
+
+```sh
+python3.12 -ISB research/order_delivery/renewal/audit.py --check
+```
 
 ## 两次回复完全一样，回执能共用吗？
 

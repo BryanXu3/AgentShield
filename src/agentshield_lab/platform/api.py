@@ -46,6 +46,7 @@ SNAPSHOT_ASSETS = {
     "orders-data.js",
     "delivery-data.js",
     "renewal-data.js",
+    "renewal-audit-data.js",
     "verification-data.js",
     "recovery-data.js",
     "policy-lab-data.js",

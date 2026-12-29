@@ -27,6 +27,7 @@ verify-studies:
 	$(RUN) python -I -S -B examples/record_read/postgres/handoff/verify.py
 	$(RUN) python -I -S -B research/order_delivery/oracle.py
 	$(RUN) python -I -S -B research/order_delivery/renewal/run.py --check
+	$(RUN) python -I -S -B research/order_delivery/renewal/audit.py --check
 	$(RUN) python -I -S -B examples/record_read/postgres/export_web.py --check
 	$(RUN) python -I -S -B examples/record_read/selection/run.py --check
 	$(RUN) python -I -S -B examples/record_read/acceptance/export_view.py --check
