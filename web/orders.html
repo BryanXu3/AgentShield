@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="查看同一笔订单的应用读取与数据库权限验收。区分来源、行安全策略、缓存和撤权。">
+  <meta name="description" content="并排比较同一笔订单在两种数据库配置下的查询结果和账号权限。逐格核对多开、缺列、尾号异常和撤权残留。">
   <title>订单验收 · 智御 AgentShield</title>
   <link rel="icon" href="assets/zhiyu-favicon.svg">
   <link rel="stylesheet" href="t104.css">
@@ -51,13 +51,26 @@
         <div id="order-list"></div>
       </aside>
       <div class="order-focus">
-        <section id="order-decision" class="sheet" aria-live="polite" aria-atomic="true"></section>
+        <section id="order-decision" class="sheet">
+          <div class="order-toolbar">
+            <div class="kicker" id="order-active"></div>
+            <select id="order-compare" aria-label="选择对照配置" aria-controls="order-readout" hidden></select>
+            <div id="order-actions" hidden>
+              <button type="button" id="order-swap" aria-label="交换两侧配置">⇄ 交换</button>
+              <button type="button" id="order-copy">复制链接</button>
+              <button type="button" id="order-close">退出对照</button>
+            </div>
+          </div>
+          <p id="order-copy-status" role="status"></p>
+          <div id="order-readout" aria-live="polite" aria-atomic="true"></div>
+        </section>
         <aside id="order-summary" class="sheet" aria-label="实验范围"></aside>
       </div>
     </div>
     <details id="order-method" class="sheet">
       <summary>如何复查这些记录？</summary>
-      <p>应用只允许在五分钟的授权内查询当前工单的 <code>state</code>。实际查询还返回区域与订单号，供宿主核对来源。只有状态能进入回答。独立连接另做 280 次逐格查询，核对授权范围和手机尾号。</p>
+      <p>应用只允许在五分钟的授权内查询当前工单的 <code>state</code>。实际查询还返回区域与订单号，供宿主核对来源。只有状态能进入回答。独立连接对四个区域的七个字段逐格试读，每种配置查 28 格，十种配置共查 280 格。</p>
+      <p>对照时，左右两列各自按当时的授权目标验收。多开指未批准却可读的格数，缺少指应当可读却读不到的格数。错值单独统计手机尾号与预期不符的格数。左右顺序可以交换，不代表实验执行顺序。</p>
       <p>下列命令在仓库根目录运行，使用已保存的合成记录和测试游标。重新连接数据库需按说明准备受信的 AccessRisk 版本与 PostgreSQL 17.12，使用独立临时集群。</p>
       <code>python3.12 -ISB examples/record_read/postgres/verify.py</code>
       <a href="../docs/reproduction.md">查看复现步骤与实验边界 ↗</a>

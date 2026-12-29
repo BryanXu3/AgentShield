@@ -6,7 +6,12 @@ AgentShield 是在本机运行的 AI Agent 与 MCP 工具授权网关。它按�
 
 ## 订单状态答对了，这个账号还能读什么？
 
-客服 Agent 只问华东一笔订单的状态。回放中，答案正确，但同一个数据库账号还能读取另外三个区域的订单，每个区域六个字段。
+客服只问一笔华东订单的状态。让同一条查询分别使用两种数据库配置，应用端看到的结果完全一样。
+
+| 配置对照 | 任务查询 | 同一账号的独立验收 |
+| --- | --- | --- |
+| [区域过宽与按需开通](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows/vs/matched) | 都返回正确状态 | 前者能读 24 格，后者只能读批准的 6 格。 |
+| [只撤直接角色与完全撤权](https://bryanxu3.github.io/AgentShield/orders.html#residual/vs/revoked) | 都报 `42501`，权限不足 | 前者还通过组角色读到 6 格，后者在 28 格中均不可读。 |
 
 [AccessRisk](https://github.com/BryanXu3/AccessRisk) 用另一个连接逐项核对四个区域、七个字段。[10 种合成 PostgreSQL 配置](examples/record_read/postgres/README.md)中，7 种能返回正确状态，**其中 5 种没通过独立验收**。3 种权限过宽，1 种缺少服务列，1 种手机尾号有误。
 

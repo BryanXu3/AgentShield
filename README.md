@@ -6,7 +6,12 @@ AgentShield is a local authorization gateway for AI agents and Model Context Pro
 
 ## The order status is correct. What else can the login read?
 
-A support agent gets the right status for one order in East China. In the replay, the same database login can also read six fields in each of three other regions.
+A support agent asks for one order status in East China. Change the database grants and watch what stays the same in the reply.
+
+| Compare two configurations | Task query | Independent check under the same login |
+| --- | --- | --- |
+| [Broad vs. required regions](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows/vs/matched) | Both return the correct status | The login can read 24 cells in one case and only the approved six in the other. |
+| [Partial vs. complete revocation](https://bryanxu3.github.io/AgentShield/orders.html#residual/vs/revoked) | Both return `42501` (insufficient privilege) | Group membership still exposes six cells in the first case. All 28 are unreadable in the second. |
 
 [AccessRisk](https://github.com/BryanXu3/AccessRisk) checked four regions and seven fields in a separate session. The agent returned the right status in seven of [ten synthetic PostgreSQL configurations](examples/record_read/postgres/README.md). **Five of those seven failed the audit.** Three granted excess access, one lacked the service column and one showed the wrong phone suffix.
 

@@ -4,6 +4,7 @@ import argparse
 import json
 from contextlib import contextmanager
 from copy import deepcopy
+from itertools import permutations
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -34,7 +35,8 @@ def offline(browser, width):
 def fits(page):
     clipped = page.evaluate("""() => {
         const items = document.querySelectorAll(
-            "a,button,select,h1,h2,h3,p,dd,dt,code,#order-decision,#order-counts,#order-judgement");
+            "a,button,select,h1,h2,h3,p,dd,dt,code,table,td,th," +
+            "#order-decision,#order-counts,#order-judgement");
         return [...items].filter(el => {
             const r = el.getBoundingClientRect();
             return r.width && (r.left < -1 || r.right > innerWidth + 1 ||
@@ -72,12 +74,16 @@ def selected(page, url, data, fragment):
     if row["sql"] == "42501":
         expect(decision).to_contain_text("42501")
     counts, judgement = page.locator("#order-counts"), page.locator("#order-judgement")
+    expect(page.locator("#order-comparison")).to_be_hidden()
+    expect(page.locator("#order-actions")).to_be_hidden()
     if control:
+        expect(page.locator("#order-compare")).to_be_hidden()
         expect(decision.locator(".order-reason code:visible")).to_have_text(row["result"])
         expect(counts).to_be_hidden()
         expect(judgement).to_be_hidden()
         expect(page.locator("[data-audit]:visible,a[data-audit-link]:visible")).to_have_count(0)
     else:
+        expect(page.locator("#order-compare")).to_have_value("")
         expected = 0 if key in {"residual", "revoked"} else 6
         assert row["visible"] - row["extra"] + row["missing"] == expected
         values = [str(row[name]) for name in ("visible", "extra", "missing", "bad_mask")]
@@ -89,6 +95,93 @@ def selected(page, url, data, fragment):
         expect(link).to_be_visible()
         expect(link).to_have_attribute("href", AUDIT + key)
     fits(page)
+
+
+def paired(page, url, data, left, right):
+    expect(page).to_have_url(f"{url}#{left}/vs/{right}")
+    expect(page.locator("#order-decision")).to_have_attribute("data-against", right)
+    expect(page.locator("#order-picker")).to_have_value(left)
+    expect(page.locator("#order-compare")).to_have_value(right)
+    table = page.locator("#order-comparison")
+    expect(table).to_be_visible()
+    actual = table.evaluate("""table => ({
+        keys: [...table.querySelectorAll('th[data-key]')].map(el => el.dataset.key),
+        links: [...table.querySelectorAll('[data-audit-link]')].map(el => el.href),
+        bars: [...table.querySelectorAll('rect')].map(el => +el.getAttribute('width')),
+        rows: Object.fromEntries([...table.tBodies[0].rows].map(tr => [
+            tr.dataset.metric, [...tr.querySelectorAll('td')].map(td => td.textContent.trim())
+        ])),
+        changes: [...table.querySelectorAll('tr.changed')].map(tr => tr.dataset.metric)
+    })""")
+    keys = [left, right]
+    records = [data["cases"][key] for key in keys]
+    queries = {"row": "取到 1 行", "empty": "返回 0 行", "42501": "权限不足 42501"}
+    metrics = {
+        "sql": [queries[r["sql"]] for r in records],
+        "result": ["返回正确状态" if r.get("same_state") else "未返回状态" for r in records],
+        "target": ["全部撤销" if k in {"residual", "revoked"} else "华东 6 格" for k in keys],
+        "visible": [f"{r['visible']} / 28" for r in records],
+        **{k: [str(r[k]) for r in records] for k in ("extra", "missing", "bad_mask")},
+        "audit_passed": ["通过" if r["audit_passed"] else "未通过" for r in records],
+    }
+    assert actual == {
+        "keys": keys,
+        "links": [AUDIT + k for k in keys],
+        "bars": [r["visible"] for r in records],
+        "rows": metrics,
+        "changes": [k for k, (a, b) in metrics.items() if a != b],
+    }, page.url
+    if "target" in actual["changes"]:
+        expect(page.locator("#order-contrast")).to_contain_text("验收目标不同")
+    fits(page)
+
+
+def compare_configurations(page, url, data):
+    page.goto(url + "#wide_rows")
+    picker = page.locator("#order-compare")
+    choices = picker.locator("option").evaluate_all("options => options.map(o => o.value)")
+    assert choices == ["", *(k for k in data["cases"] if k != "wide_rows")]
+    picker.focus()
+    picker.select_option("matched")
+    paired(page, url, data, "wide_rows", "matched")
+    expect(picker).to_be_focused()
+    page.locator("#order-swap").press("Enter")
+    paired(page, url, data, "matched", "wide_rows")
+    expect(page.locator("#order-swap")).to_be_focused()
+    # Do not touch the system clipboard or share the path of the offline checkout.
+    page.evaluate("""() => Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async text => { window.copied = text; } }
+    })""")
+    page.locator("#order-copy").press("Enter")
+    expect(page.locator("#order-copy-status")).to_contain_text("已复制")
+    assert page.evaluate("window.copied") == "orders.html#matched/vs/wide_rows"
+    page.evaluate("() => { navigator.clipboard.writeText = async () => { throw Error(); }; }")
+    page.locator("#order-copy").press("Enter")
+    fallback = page.locator("#order-copy-status input")
+    expect(fallback).to_be_focused()
+    expect(fallback).to_have_value("orders.html#matched/vs/wide_rows")
+    assert fallback.evaluate("el => !el.selectionStart && el.selectionEnd === el.value.length")
+    fits(page)
+    page.reload()
+    paired(page, url, data, "matched", "wide_rows")
+    page.locator("#order-close").press("Enter")
+    selected(page, url, data, "matched")
+    expect(picker).to_be_focused()
+    page.locator('a[href="#residual/vs/revoked"]').press("Enter")
+    paired(page, url, data, "residual", "revoked")
+    expect(picker).to_be_focused()
+    if page.locator("#order-picker").is_visible():
+        page.locator("#order-picker").select_option("no_policy")
+    else:
+        page.locator('[data-order="residual"]').press("ArrowDown")
+    paired(page, url, data, "no_policy", "revoked")
+    picker.select_option("missing_column")
+    paired(page, url, data, "no_policy", "missing_column")
+    page.locator('#order-modes a[href^="#control/"]').press("Enter")
+    selected(page, url, data, DEFAULTS[1])
+    for left, right in permutations(data["cases"], 2):
+        page.goto(f"{url}#{left}/vs/{right}")
+        paired(page, url, data, left, right)
 
 
 def exercise(page, url, data, prefix):
@@ -128,9 +221,13 @@ def exercise(page, url, data, prefix):
     assert page.evaluate("history.length") == size
     other = page.locator("#order-decision .order-alt")
     target = other.get_attribute("href")
-    assert target in {"#" + prefix + key for key in keys[:-1]}
+    base = prefix or keys[-1] + "/vs/"
+    assert target in {"#" + base + key for key in keys[:-1]}
     other.click()
-    selected(page, url, data, target[1:])
+    if prefix:
+        selected(page, url, data, target[1:])
+    else:
+        paired(page, url, data, keys[-1], target.split("/")[-1])
     page.go_back()
     selected(page, url, data, prefix + keys[-1])
     return prefix + keys[-1]
@@ -196,11 +293,20 @@ def check(browser, site, url, data, width):
             "control/__proto__",
             "control/wide_rows",
             "control/fresh_value/extra",
+            "wide_rows/vs/",
+            "matched/vs/matched",
+            "wide_rows/vs/constructor",
+            "__proto__/vs/matched",
+            "matched/vs/old_cached_value",
+            "matched/vs/control/fresh_value",
+            "control/fresh_value/vs/matched",
+            "wide_rows/vs/matched/vs/revoked",
         ):
             page.goto(url + "#" + bad)
             refusal(page)
             page.locator("#order-error a").click()
             selected(page, url, data, DEFAULTS[0])
+        compare_configurations(page, url, data)
 
 
 def broken(data):
@@ -233,7 +339,7 @@ def corrupted(browser, url, data):
                 + payload
                 + '; Object.defineProperty(window,"ORDER_READS",{get:()=>data,set(){}})})();'
             )
-            for fragment in DEFAULTS:
+            for fragment in (*DEFAULTS, "wide_rows/vs/matched"):
                 page.goto(url + "#" + fragment)
                 refusal(page)
 
@@ -253,9 +359,9 @@ if __name__ == "__main__":
             if args.browser == "chrome"
             else getattr(pw, args.browser).launch()
         )
-        for width in (1280, 390, 320):
+        for width in (1360, 1280, 390, 320):
             check(browser, site, target, data, width)
-            print(f"{width}px · 10 audits, 11 controls, navigation and invalid routes passed")
+            print(f"{width}px · 10 audits, 90 comparisons, 11 controls and navigation passed")
         corrupted(browser, target, data)
-        print("Missing and altered order evidence rejected in both modes")
+        print("Missing and altered order evidence rejected in audits, comparisons and controls")
         browser.close()
