@@ -2,7 +2,17 @@
 
 AgentShield is a local authorization gateway for AI agents and Model Context Protocol (MCP) tools. It limits which fields an agent can read for a task, checks the record a tool returns and rechecks permission before sending a queued reply.
 
-[Follow a late reply](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [Replay an order lookup (Chinese UI)](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [Try a blocked read](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
+[Inspect a mismatched receipt](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [Follow a late reply](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [Replay an order lookup (Chinese UI)](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [Try a blocked read](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
+
+## Can two identical replies share a receipt?
+
+A support agent gets “shipped” twice for the same order. Request A was approved before a stop. B has a new approval. [Let the old message arrive first](https://bryanxu3.github.io/AgentShield/renewal.html#pending/NAB). A receiver checking only whether it is open writes A and can then give A's receipt to B.
+
+[Start with A already delivered](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB). Checking the grant generation prevents late first writes of A. Deduplicating by body still leaves B missing in six of twelve schedules. [Keep receipts separate by operation](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB/epoch_operation/B) and both requests retain their own evidence. These [48 local SQLite trials](research/order_delivery/renewal/README.md) assume each approval requires its own inbox entry.
+
+```sh
+python3.12 -ISB research/order_delivery/renewal/run.py --check
+```
 
 ## Can a queued answer arrive after revocation?
 

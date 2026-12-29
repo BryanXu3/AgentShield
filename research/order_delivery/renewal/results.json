@@ -1,0 +1,2807 @@
+{
+  "pending": {
+    "NAB": {
+      "active_body": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        }
+      ],
+      "active_operation": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "epoch_body": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "retired",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "retired",
+          "owner": null,
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        }
+      ],
+      "epoch_operation": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "retired",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "retired",
+          "owner": null,
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        }
+      ]
+    },
+    "NBA": {
+      "active_body": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        }
+      ],
+      "active_operation": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "B",
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "B",
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "B",
+            "A"
+          ]
+        }
+      ],
+      "epoch_body": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "retired",
+          "owner": null,
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "retired",
+          "owner": null,
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        }
+      ],
+      "epoch_operation": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "retired",
+          "owner": null,
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "retired",
+          "owner": null,
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        }
+      ]
+    },
+    "ANB": {
+      "active_body": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        }
+      ],
+      "active_operation": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "B",
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "B",
+            "A"
+          ]
+        }
+      ],
+      "epoch_body": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "retired",
+          "owner": null,
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        }
+      ],
+      "epoch_operation": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "retired",
+          "owner": null,
+          "inbox": [
+            "B"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        }
+      ]
+    },
+    "ABN": {
+      "active_body": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        }
+      ],
+      "active_operation": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "epoch_body": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "retired",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        }
+      ],
+      "epoch_operation": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "retired",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        }
+      ]
+    },
+    "BNA": {
+      "active_body": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        }
+      ],
+      "active_operation": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "epoch_body": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "retired",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "retired",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        }
+      ],
+      "epoch_operation": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "retired",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "retired",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        }
+      ]
+    },
+    "BAN": {
+      "active_body": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        }
+      ],
+      "active_operation": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "epoch_body": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "retired",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        }
+      ],
+      "epoch_operation": [
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "retired",
+          "owner": null,
+          "inbox": []
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "B"
+          ]
+        }
+      ]
+    }
+  },
+  "posted": {
+    "NAB": {
+      "active_body": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        }
+      ],
+      "active_operation": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "epoch_body": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        }
+      ],
+      "epoch_operation": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        }
+      ]
+    },
+    "NBA": {
+      "active_body": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        }
+      ],
+      "active_operation": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "epoch_body": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        }
+      ],
+      "epoch_operation": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        }
+      ]
+    },
+    "ANB": {
+      "active_body": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        }
+      ],
+      "active_operation": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "epoch_body": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        }
+      ],
+      "epoch_operation": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        }
+      ]
+    },
+    "ABN": {
+      "active_body": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        }
+      ],
+      "active_operation": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "epoch_body": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        }
+      ],
+      "epoch_operation": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        }
+      ]
+    },
+    "BNA": {
+      "active_body": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        }
+      ],
+      "active_operation": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "epoch_body": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        }
+      ],
+      "epoch_operation": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        }
+      ]
+    },
+    "BAN": {
+      "active_body": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        }
+      ],
+      "active_operation": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "epoch_body": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        }
+      ],
+      "epoch_operation": [
+        {
+          "step": "H",
+          "epoch": 1,
+          "result": "inserted",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "S",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "B",
+          "epoch": 2,
+          "result": "stopped",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "A",
+          "epoch": 2,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "N",
+          "epoch": 3,
+          "result": "renewed",
+          "owner": null,
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "a",
+          "epoch": 3,
+          "result": "existing",
+          "owner": "A",
+          "inbox": [
+            "A"
+          ]
+        },
+        {
+          "step": "b",
+          "epoch": 3,
+          "result": "inserted",
+          "owner": "B",
+          "inbox": [
+            "A",
+            "B"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -2,7 +2,17 @@
 
 AgentShield 是在本机运行的 AI Agent 与 MCP 工具授权网关。它按任务限制 Agent 能读的字段，核对工具返回的记录，并在发送已入队的回复前复查授权。
 
-[回放在途消息](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [回放订单查询](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [查看工单越权拦截](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [English](README.md) · [复现指南](docs/reproduction.md) · [安全边界](SECURITY.md)
+[核对重授后的回执](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [回放在途消息](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [回放订单查询](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [查看工单越权拦截](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [English](README.md) · [复现指南](docs/reproduction.md) · [安全边界](SECURITY.md)
+
+## 两次回复完全一样，回执能共用吗？
+
+客服 Agent 两次查同一笔订单，得到的都是「已发货」。旧请求 A 在停收前获批，新请求 B 由第 3 代授权单独批准。[让旧 A 先到](https://bryanxu3.github.io/AgentShield/renewal.html#pending/NAB)。只看收件开关会误写 A，再按正文去重，B 就会拿到 A 的回执。
+
+[换成停收前 A 已经入箱](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB)。即使检查授权代次，按正文去重仍会漏掉 B。这种情况出现在 12 条时序中的 6 条，恰好都是 A 已入箱的情形。[只把去重依据改为操作编号](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB/epoch_operation/B)，两次请求就能分别取回自己的回执。[48 次本机 SQLite 试验](research/order_delivery/renewal/README.md)约定每次独立批准都需要单独留下一条交付记录。
+
+```sh
+python3.12 -ISB research/order_delivery/renewal/run.py --check
+```
 
 ## 发送前刚查过权限，为什么撤权后还能收到回复？
 

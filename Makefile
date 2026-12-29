@@ -26,6 +26,7 @@ verify-studies:
 	$(RUN) python -I -S -B examples/record_read/postgres/freshness/verify.py
 	$(RUN) python -I -S -B examples/record_read/postgres/handoff/verify.py
 	$(RUN) python -I -S -B research/order_delivery/oracle.py
+	$(RUN) python -I -S -B research/order_delivery/renewal/run.py --check
 	$(RUN) python -I -S -B examples/record_read/postgres/export_web.py --check
 	$(RUN) python -I -S -B examples/record_read/selection/run.py --check
 	$(RUN) python -I -S -B examples/record_read/acceptance/export_view.py --check
@@ -53,6 +54,7 @@ verify-console:
 	$(RUN) --group browser python scripts/verify_orders_view.py
 	$(RUN) --group browser python examples/record_read/postgres/handoff/browser.py
 	$(RUN) --group browser python research/order_delivery/browser.py
+	$(RUN) --group browser python research/order_delivery/renewal/browser.py
 	$(RUN) --group browser python scripts/verify_record_view.py
 	$(RUN) --group browser python scripts/verify_resolution_view.py
 	$(RUN) --group browser python scripts/verify_local_console.py

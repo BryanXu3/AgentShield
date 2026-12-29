@@ -2,6 +2,18 @@
 
 下面的命令都从仓库根目录执行。完整控制台和回归测试使用 Python 3.12、uv 和 macOS 或 Linux。文件锁依赖 POSIX 的 `fcntl`。首次安装需要获取锁定的依赖。运行实验无需模型、容器和第三方 API。
 
+## 重授与回执
+
+[先让旧请求 A 在途](https://bryanxu3.github.io/AgentShield/renewal.html#pending/NAB)。选择第一行的「错用 A」，查看新请求 B 返回的回执实际属于谁。切到[停收前 A 已经入箱](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB)，对照第三行和第四行。两者都核对授权代次，只有按操作编号去重的一行给 B 单独写入了收件记录。
+
+```sh
+python3.12 -ISB research/order_delivery/renewal/run.py --check
+python3.12 -ISB research/order_delivery/renewal/run.py --case NAB
+python3.12 -BS -m unittest discover -s tests -p test_order_renewal.py
+```
+
+第一条命令只用标准库，实际创建 48 个临时 SQLite 收件箱。两种初始状态各有六种顺序，每种顺序跑四种方法。每次提交后用独立连接查询收件行和回执归属，再和[独立判定表](../research/order_delivery/renewal/oracle.py)、[网页记录](../research/order_delivery/renewal/results.json)核对。第二条命令只打印重授通知 N、旧 A、新 B 依次到达的两种初始状态。最后固定重试 A、B 各一次。[本轮](../research/order_delivery/renewal/README.md)仅验证受信收件端，源库撤权见下节。
+
 ## 跨库交付
 
 从[通知比消息晚到](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D)开始。先看投递点的原账号试读和收件箱，再点「停收」「确认」。前三种方法下，原账号已经读不到，收件箱仍写进一行。第四种也写进一行，但它延后了数据库撤权，写入时原账号还能读到。切换下方的三种判断界线，同一次写入会得到不同结论。

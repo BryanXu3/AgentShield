@@ -12,6 +12,11 @@ ordering in this experiment. It also left the role usable while the recipient
 was unreachable. Whether that trade is acceptable depends on what the
 administrator was promised.
 
+The [two-request follow-up](renewal/README.md) adds a fresh approval for
+the same order after the stop. [Inspect the receipt that went to the wrong
+request](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB)
+even though both replies had identical contents.
+
 ## Follow one request
 
 The [earlier admission study](../../examples/record_read/postgres/handoff/)

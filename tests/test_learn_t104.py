@@ -76,6 +76,10 @@ def test_product_serves_only_the_allowlisted_exercise_assets(product):
         "delivery.css",
         "delivery.js",
         "delivery-data.js",
+        "renewal.html",
+        "renewal.css",
+        "renewal.js",
+        "renewal-data.js",
     ):
         response = client.get(f"/{name}")
         assert response.status_code == 200
