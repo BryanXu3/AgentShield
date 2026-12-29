@@ -190,7 +190,7 @@
   .fine{font-size:12px}
 }
 @media(max-width:379px){
-  .bar nav{grid-template-columns:repeat(4,1fr)}
+  .bar nav{display:flex;justify-content:space-between;font-size:12px}
   .bar nav a{padding-inline:0}
   #highlights a,#scenario,#boundary button{font-size:12px}
   .matrix-row{column-gap:2px}

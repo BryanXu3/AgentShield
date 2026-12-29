@@ -1,0 +1,143 @@
+/* Each column is one arrival. Keep the same five columns under the policy name on phones. */
+.frame{max-width:1100px}
+.intro{margin:30px 0 21px;gap:10px}
+.intro h1 span{white-space:nowrap}
+#study{display:grid;gap:17px}
+#options,.field,#history,#share,.policy,.inbox,.inbox b,.track button{display:flex;align-items:center}
+#options{gap:16px 30px;flex-wrap:wrap}
+.field{gap:12px;font-size:14px;color:var(--sub);font-weight:520}
+#history{background:#e9edf5;padding:4px;gap:2px;border-radius:11px}
+#history button{border-radius:8px;padding:7px 15px;font-size:14px;color:#4e6178;min-height:36px}
+#history [aria-pressed=true]{background:white;color:var(--blue);font-weight:620;box-shadow:0 1px 4px #273b6319}
+#history button:hover,#share:hover{color:#183b92}
+select{border:1px solid #d4deed;appearance:none;background:white;padding:9px 40px 9px 13px;border-radius:10px;color:var(--ink);height:44px}
+.field:has(select){position:relative}
+.field:has(select):after{content:"";position:absolute;pointer-events:none;right:16px;width:7px;height:7px;transform:rotate(45deg);border:solid var(--sub);border-width:0 1.5px 1.5px 0;margin-top:-4px}
+#share{margin-left:auto;gap:5px;color:var(--blue);min-height:40px;font-size:14px;font-weight:550}
+#share-result:empty{display:none}
+#share-result{color:var(--blue);font-size:14px}
+#share-result input{display:block;width:100%;border:1px solid var(--line);border-radius:7px;padding:9px;font:inherit}
+#experiment{font-size:22px;scroll-margin-top:18px}
+#setup,.results p,#error p{margin-top:6px}
+#matrix{margin:19px 0 20px;display:grid;gap:8px}
+.track{display:grid;grid-template-columns:minmax(184px,1.65fr) repeat(5,minmax(0,1fr)) minmax(96px,.87fr);gap:10px;align-items:center}
+.headings{margin-bottom:1px}
+.headings span,.results th{font-size:13px;font-weight:520;text-align:center;color:var(--sub)}
+.headings span:first-child,.results th:first-child{text-align:left}
+.headings span:not(.column){position:relative}
+.headings span:nth-child(n+2):nth-child(-n+5):after{content:"";width:6px;height:6px;border:solid #9daec7;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);position:absolute;right:-7px;top:calc(50% - 4px)}
+.policy{gap:8px;font-size:14px;color:var(--sub)}
+.policy strong{font-weight:600;color:var(--ink)}
+.policy span{font-size:13px;padding-left:10px;border-left:1px solid #d9e1ef;line-height:1.25}
+.track button{width:100%;justify-content:center;border-radius:9px;padding:10px 4px;color:var(--text);background:var(--fill);min-height:43px;gap:6px;font-size:14px;font-weight:560;white-space:nowrap}
+.track button:hover{box-shadow:inset 0 0 0 1px currentColor}
+.track button[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+.track button[aria-pressed=true]:before{content:"";height:5px;width:5px;border-radius:50%;background:currentColor}
+.fresh{--text:#006354;--fill:#dcf4ed}
+.wrong{--text:#9b3919;--fill:#ffe9de}
+.refused{--text:#3d559b;--fill:#e9efff}
+.notice-cell{--text:#506384;--fill:repeating-linear-gradient(135deg,#fafbfd,#fafbfd 5px,#f1f4fa 5px,#f1f4fa 7px)}
+.prior{--text:#52637c;--fill:#eff3f8}
+.inbox{gap:5px;justify-content:center}
+.inbox span{display:none;font-size:12px;color:var(--sub)}
+.inbox b{justify-content:center;min-width:29px;height:27px;font:600 13px ui-monospace,SFMono-Regular,monospace;border-radius:7px;border:1px solid #d6deeb;color:#3e5069;background:white}
+#detail{padding:17px 20px 16px;border-radius:13px;background:#f5f8fe;border:1px solid #e2eaf6}
+#selection{font-size:15px;color:#354b77;margin:0;font-weight:620}
+#compare{font-size:14px;font-weight:550}
+#chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:13px 0}
+#chain div+div{border-left:1px solid #dbe4f4;padding-left:23px}
+#chain dt{font-size:12px;color:#576989;font-weight:500}
+#chain dd{font-size:15px;color:#203653;font-weight:610;margin-top:2px}
+#explain{color:#435774;padding-top:11px;border-top:1px solid #dbe4f4}
+.results .spread span,.fine{font-size:13px;color:var(--sub)}
+.results table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:15px}
+.results td,.results th{padding:8px;text-align:center;border-block-end:1px solid var(--thin)}
+.results th:first-child{padding-left:0;width:30%}
+.results td{font-size:15px;color:var(--green);font-weight:590;padding:4px}
+.results td a,.results td span{font-variant-numeric:tabular-nums;display:inline-flex;height:36px;width:50px;align-items:center;justify-content:center;border-radius:8px}
+.results td a{color:var(--rust);text-decoration:underline dotted;text-underline-offset:4px}
+.results td a:hover{background:#fff2eb;text-decoration:underline}
+.results .fine{margin-top:15px}
+.notes details+details{margin-top:16px;border-top:1px solid var(--thin);padding-top:16px}
+.notes summary{font-size:15px;font-weight:570;line-height:1.55}
+.notes p{margin-top:10px}
+.notes pre,.notes details>code{display:block;margin:13px 0;border-radius:10px;padding:13px 16px;background:#f4f7fb;white-space:pre-wrap;overflow-wrap:anywhere;color:#334361;font:12px/1.7 ui-monospace,monospace}
+.notes pre{max-height:330px;overflow:auto}
+.notes a{font-size:14px}
+@media(max-width:960px){
+  #options{gap:15px}
+  .field{gap:9px}
+  #history button{padding:7px 11px}
+  .intro .label{display:none}
+  .track{grid-template-columns:minmax(160px,1.5fr) repeat(5,minmax(0,1fr)) 80px;gap:7px}
+  .policy{gap:7px}
+  .policy span{padding-left:7px}
+  .track button{font-size:13px}
+  .headings span:nth-child(n+2):nth-child(-n+5):after{right:-5px}
+}
+@media(max-width:800px){
+  #options{display:grid;grid-template-columns:1fr auto;gap:10px 5px}
+  #share{grid-column:2;grid-row:1}
+  .field:has(select){grid-column:1/-1}
+  select{min-width:0;flex:1}
+  .track{grid-template-columns:122px repeat(5,minmax(0,1fr)) 70px;gap:6px}
+  .headings span:first-child{font-size:0}
+  .headings span:first-child:before{content:"检查与去重";font-size:13px}
+  .track button{gap:4px}
+  .track .policy{display:grid;gap:1px}
+  .track .policy span{border:0;padding:0}
+  #chain div+div{padding-left:15px}
+}
+@media(max-width:680px){
+  #study{gap:13px}
+  .intro{margin:22px 0 15px}
+  #experiment{font-size:19px}
+  #setup,.results p,#explain,.notes p,.field,.field select,#history button,#share,#compare{font-size:13px}
+  #history button{padding:7px 10px}
+  .field,.field:has(select){gap:8px}
+  .field:has(select):after{right:13px}
+  select{padding:7px 25px 7px 10px}
+  #matrix{margin:15px 0;gap:9px}
+  .track{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 5px}
+  .headings{margin:0;padding-bottom:6px;border-bottom:1px solid var(--thin)}
+  .column{display:none}
+  .track .policy{display:flex;gap:8px;grid-column:1/4}
+  .track .policy span{padding-left:8px;border-left:1px solid #d9e1ef}
+  .track button{min-height:40px;font-size:13px;padding:8px 1px;border-radius:7px}
+  .track button[aria-pressed=true]:before{display:none}
+  .inbox{grid-column:4/6;grid-row:1;justify-content:flex-end}
+  .inbox span{display:block}
+  .inbox b{min-width:22px;height:22px;font-size:12px;border-radius:6px}
+  #detail{padding:14px}
+  #detail .spread,.results .spread{align-items:flex-start;flex-direction:column;gap:4px}
+  #selection{font-size:14px}
+  #chain{grid-template-columns:1fr 1fr;gap:10px 4px;margin:11px 0}
+  #chain div:nth-child(3){border:0;padding-left:0}
+  #chain dd{font-size:14px}
+  .results th:first-child{width:31%}
+  .results th,.results td{font-size:13px;padding:5px 4px;line-height:1.55}
+  .results td a,.results td span{width:100%}
+  .results .policy{display:grid;gap:1px;font-size:13px}
+  .results .policy span{border:0;padding:0;font-size:12px}
+  .results .fine{font-size:12px}
+  .notes summary{font-size:14px}
+}
+@media(max-width:405px){
+  .frame{width:calc(100% - 24px)}
+  .sheet{padding:15px 13px}
+  .track{gap:5px 4px}
+  .headings span,.track button{font-size:12px}
+  .headings span:nth-child(n+2):nth-child(-n+5):after{display:none}
+  .field:has(select){display:grid;grid-template-columns:minmax(0,1fr)}
+  .field:has(select):after{top:auto;bottom:20px}
+  .field:has(select){gap:3px}
+  #history button{padding-inline:8px}
+  #share svg{display:none}
+  .policy,.track .policy span{font-size:12px}
+  .track .policy,.inbox{gap:5px}
+  .track .policy span{padding-left:5px}
+  #chain div+div{padding-left:9px}
+  #chain dd{font-size:13px}
+  #selection{font-size:13px}
+  .results th{font-size:12px}
+}

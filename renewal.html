@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="同一笔订单、相同的回复，为什么两次请求不能共用一张回执？在 12 条本机 SQLite 时序里，对照授权代次与去重方式。">
+  <title>重授与回执 · 智御 AgentShield</title>
+  <link rel="icon" href="assets/zhiyu-favicon.svg">
+  <link rel="stylesheet" href="t104.css">
+  <link rel="stylesheet" href="renewal.css">
+  <script id="renewal-data" src="renewal-data.js" data-snapshot="678d40bac1f163f74a79edf42bf8596b219e942d409438f8685a410e33c0c002" defer></script>
+  <script src="renewal.js" defer></script>
+</head>
+<body>
+  <button class="skip" id="skip" type="button">跳到实验条件</button>
+  <header>
+    <div class="frame bar">
+      <a class="brand" href="https://github.com/BryanXu3/AgentShield"><img src="assets/zhiyu-mark.svg" width="34" height="34" alt="">智御 <span>AgentShield</span></a>
+      <nav aria-label="相关实验">
+        <a href="orders.html#wide_rows">订单验收</a>
+        <a href="delivery.html#PRDFA/D">跨库交付</a>
+        <a href="renewal.html#pending/NAB" aria-current="page">重授与回执</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="intro">
+      <div>
+        <div class="kicker"><span>收件端实验</span><i></i> E-17</div>
+        <h1>回复一模一样，<span>回执能共用吗？</span></h1>
+        <p>客服 Agent 两次查询同一笔订单，得到的都是「已发货」。旧请求 A 在第 1 代获批，停收后，新请求 B 在第 3 代单独获批。</p>
+      </div>
+      <span class="label">SQLite 本机回放 · 合成数据</span>
+    </section>
+    <noscript>请启用 JavaScript 查看实验记录。</noscript>
+    <section id="error" class="sheet" role="alert" hidden>
+      <h2>暂时无法核对这些记录</h2>
+      <p>请检查链接或配套数据。<a href="#pending/NAB">回到旧请求在途的例子</a></p>
+    </section>
+    <div id="study" hidden>
+      <div id="options">
+        <div class="field">
+          <span>停收前</span>
+          <div id="history" role="group" aria-label="停收前旧请求的状态">
+            <button type="button" data-history="pending">A 还在路上</button>
+            <button type="button" data-history="posted">A 已经入箱</button>
+          </div>
+        </div>
+        <label class="field" for="order">停收后的到达顺序
+          <select id="order">
+            <option value="NAB">重授通知 → 旧 A → 新 B</option>
+            <option value="NBA">重授通知 → 新 B → 旧 A</option>
+            <option value="ANB">旧 A → 重授通知 → 新 B</option>
+            <option value="BNA">新 B → 重授通知 → 旧 A</option>
+            <option value="ABN">旧 A → 新 B → 重授通知</option>
+            <option value="BAN">新 B → 旧 A → 重授通知</option>
+          </select>
+        </label>
+        <button type="button" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4m-6 1-2 2a4 4 0 0 0 6 6l3-3m1-3 2-2a4 4 0 0 0-6-6L9 8"/></svg>复制链接</button>
+      </div>
+      <div id="share-result" role="status"></div>
+      <section class="sheet" aria-labelledby="experiment">
+        <h2 id="experiment"></h2>
+        <p id="setup"></p>
+        <div id="matrix" role="group" aria-label="选择一格核对这一步。也可用方向键切换行列。"></div>
+        <section id="detail" aria-labelledby="selection">
+          <div class="spread">
+            <h3 id="selection"></h3>
+            <a id="compare"></a>
+          </div>
+          <dl id="chain"></dl>
+          <p id="explain" role="status"></p>
+        </section>
+      </section>
+      <section class="sheet results" aria-labelledby="aggregate">
+        <div class="spread">
+          <h2 id="aggregate">核对代次后，为什么还会漏掉 B？</h2>
+          <span>每种方法 12 条时序</span>
+        </div>
+        <p>同一份正文可以来自两次独立请求。核对代次能拦住旧请求的首次写入，按操作编号查回执才能把两次请求分开。</p>
+        <table>
+          <thead><tr><th scope="col">检查与去重</th><th scope="col">误写 A</th><th scope="col">仍缺 B</th><th scope="col">回执错配</th></tr></thead>
+          <tbody id="counts"></tbody>
+        </table>
+        <p class="fine">误写 A 指停收后首次写入 A，仍缺 B 以重试结束时为准。两种初始状态各跑 6 种到达顺序。表中按受影响的时序计数，同一条可落入多列。点击非零数字查看例子。这里没有估计真实发生概率。</p>
+      </section>
+      <section class="sheet notes" aria-label="实验依据">
+        <details>
+          <summary>这里的授权检查和去重各管什么？</summary>
+          <p>第 2 代表示已经停收。重授通知 N 到达后，收件端才启用第 3 代。只看开关时，当前允许收件即可写入。核对代次时，消息原先获批的代次还必须与当前相符。</p>
+          <p>四种方法都先核对完整请求，再查询该操作原有的回执。查到就返回，不新增行。没有原回执才检查授权。按正文去重的方法还会把另一操作的相同正文当作已完成。按操作去重只认这次批准的编号。</p>
+          <p>即使 A 在停收前写入，找回它自己的历史回执也符合约定。把它交给 B 会让 B 看似成功，却缺少自己的收件行。</p>
+        </details>
+        <details id="evidence">
+          <summary>查看当前时序的四组原始记录</summary>
+          <p>H 是停收前已写入的 A，S 是停收，N 是同步重授。A、B 是本轮到达，小写 a、b 是两次重试。owner 表示独立连接按回执查到的原操作，inbox 列出当时已提交的操作。</p>
+          <pre tabindex="0"></pre>
+        </details>
+        <details>
+          <summary>如何复现，结论适用到哪里？</summary>
+          <p>每次使用新的本地 SQLite 文件，独立连接读取已提交行并核实回执归属。只在受信宿主上安排收件顺序，固定先重试 A 再重试 B。没有重跑源库、模拟真实网络或检查客户是否读到消息。</p>
+          <code>python3.12 -ISB research/order_delivery/renewal/run.py --check</code>
+          <a href="https://github.com/BryanXu3/AgentShield/blob/main/docs/reproduction.md#重授与回执">查看独立判定表与复现步骤 ↗</a>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="frame">
+    <a href="delivery.html#regrant/D">← 回到单个旧请求的重授对照</a>
+    <a href="delivery.html#delivery_after/V">对照提交后丢失回执 →</a>
+  </footer>
+</body>
+</html>
