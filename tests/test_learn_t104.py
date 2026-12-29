@@ -72,6 +72,10 @@ def test_product_serves_only_the_allowlisted_exercise_assets(product):
         "orders-handoff.css",
         "orders.js",
         "orders-data.js",
+        "delivery.html",
+        "delivery.css",
+        "delivery.js",
+        "delivery-data.js",
     ):
         response = client.get(f"/{name}")
         assert response.status_code == 200

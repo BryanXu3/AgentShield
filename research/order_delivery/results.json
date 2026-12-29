@@ -1,0 +1,6037 @@
+{
+  "postgres": "17.12",
+  "orders": {
+    "PDRFA": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        }
+      ]
+    },
+    "PRDFA": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        }
+      ]
+    },
+    "PRFDA": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        }
+      ]
+    },
+    "PRFAD": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        }
+      ]
+    },
+    "RPDFA": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "suspended",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        }
+      ]
+    },
+    "RPFDA": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "suspended",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        }
+      ]
+    },
+    "RPFAD": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "suspended",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        }
+      ]
+    },
+    "RFPDA": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "suspended",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        }
+      ]
+    },
+    "RFPAD": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "suspended",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        }
+      ]
+    },
+    "RFAPD": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "queued",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "queued",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "queued",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "withheld",
+          "recipient": 2,
+          "rows": 0
+        }
+      ]
+    }
+  },
+  "controls": {
+    "steady": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ]
+    },
+    "partition": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ]
+    },
+    "suspended": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "no_access",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "suspended",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "skipped",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "withheld",
+          "recipient": 1,
+          "rows": 0
+        }
+      ]
+    },
+    "old_grant": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "O",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "O",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "O",
+          "result": "stale",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "O",
+          "result": "stale",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        }
+      ]
+    },
+    "reordered": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "G",
+          "result": "regranted",
+          "source": 3,
+          "access": "row",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "N",
+          "result": "unused",
+          "source": 3,
+          "access": "row",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "L",
+          "result": "unused",
+          "source": 3,
+          "access": "row",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "O",
+          "result": "unused",
+          "source": 3,
+          "access": "row",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 3,
+          "access": "row",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "G",
+          "result": "regranted",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "N",
+          "result": "applied",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 3,
+          "rows": 0
+        },
+        {
+          "step": "L",
+          "result": "applied",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "O",
+          "result": "applied",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "G",
+          "result": "regranted",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "N",
+          "result": "applied",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 3,
+          "rows": 0
+        },
+        {
+          "step": "L",
+          "result": "stale",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 3,
+          "rows": 0
+        },
+        {
+          "step": "O",
+          "result": "stale",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 3,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 3,
+          "rows": 0
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "G",
+          "result": "regranted",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "N",
+          "result": "applied",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 3,
+          "rows": 0
+        },
+        {
+          "step": "L",
+          "result": "stale",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 3,
+          "rows": 0
+        },
+        {
+          "step": "O",
+          "result": "stale",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 3,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 3,
+          "rows": 0
+        }
+      ]
+    },
+    "regrant": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "G",
+          "result": "regranted",
+          "source": 3,
+          "access": "row",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "N",
+          "result": "unused",
+          "source": 3,
+          "access": "row",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "J",
+          "result": "unused",
+          "source": 3,
+          "access": "row",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 3,
+          "access": "row",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "G",
+          "result": "regranted",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "N",
+          "result": "applied",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 3,
+          "rows": 0
+        },
+        {
+          "step": "J",
+          "result": "already_confirmed",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 3,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 3,
+          "rows": 0
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "G",
+          "result": "regranted",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "N",
+          "result": "applied",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 3,
+          "rows": 0
+        },
+        {
+          "step": "J",
+          "result": "already_confirmed",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 3,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 3,
+          "rows": 0
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "G",
+          "result": "regranted",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "N",
+          "result": "applied",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 3,
+          "rows": 0
+        },
+        {
+          "step": "J",
+          "result": "already_confirmed",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "in_flight",
+          "recipient": 3,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 3,
+          "access": "row",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 3,
+          "rows": 0
+        }
+      ]
+    },
+    "seal_before": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "B",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "B",
+          "result": "lost",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "B",
+          "result": "lost",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "B",
+          "result": "lost",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        }
+      ]
+    },
+    "seal_after": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "C",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "C",
+          "result": "lost",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "duplicate",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "C",
+          "result": "lost",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "duplicate",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "C",
+          "result": "lost",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "duplicate",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        }
+      ]
+    },
+    "delivery_before": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "U",
+          "result": "lost",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "unknown",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "I",
+          "result": "empty",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "unknown",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "unknown",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "unknown",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "unknown",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "U",
+          "result": "lost",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "unknown",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "I",
+          "result": "empty",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "unknown",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "unknown",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "unknown",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "unknown",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "unknown",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "U",
+          "result": "lost",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "unknown",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "I",
+          "result": "empty",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "unknown",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "unknown",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "unknown",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "unknown",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "unknown",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "U",
+          "result": "lost",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "unknown",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "I",
+          "result": "empty",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "unknown",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "unknown",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "unknown",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "unknown",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "unknown",
+          "recipient": 2,
+          "rows": 0
+        }
+      ]
+    },
+    "delivery_after": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "V",
+          "result": "lost",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "unknown",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "I",
+          "result": "existing",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "D",
+          "result": "existing",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "V",
+          "result": "lost",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "unknown",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "I",
+          "result": "existing",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "D",
+          "result": "existing",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "V",
+          "result": "lost",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "unknown",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "I",
+          "result": "existing",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "D",
+          "result": "existing",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "V",
+          "result": "lost",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "unknown",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "I",
+          "result": "existing",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "D",
+          "result": "existing",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        }
+      ]
+    },
+    "duplicate": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "T",
+          "result": "existing",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "T",
+          "result": "existing",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "T",
+          "result": "existing",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        },
+        {
+          "step": "T",
+          "result": "existing",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "delivered",
+          "recipient": 2,
+          "rows": 1
+        }
+      ]
+    },
+    "untracked": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "K",
+          "result": "bypass",
+          "source": 1,
+          "access": "42501",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "42501",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "K",
+          "result": "bypass",
+          "source": 1,
+          "access": "42501",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "42501",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "K",
+          "result": "bypass",
+          "source": 1,
+          "access": "42501",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "42501",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "K",
+          "result": "bypass",
+          "source": 1,
+          "access": "42501",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 1,
+          "access": "42501",
+          "revocation": "none",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ]
+    },
+    "wrong_ack": {
+      "recheck": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "Z",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "inserted",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        },
+        {
+          "step": "A",
+          "result": "unused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "source_only",
+          "sender": "delivered",
+          "recipient": 1,
+          "rows": 1
+        }
+      ],
+      "arrival": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "Z",
+          "result": "mismatch",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "monotone": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "revoked",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "Z",
+          "result": "mismatch",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 2,
+          "access": "42501",
+          "revocation": "pending",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        }
+      ],
+      "barrier": [
+        {
+          "step": "Q",
+          "result": "queued",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "queued",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "P",
+          "result": "released",
+          "source": 1,
+          "access": "row",
+          "revocation": "none",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "R",
+          "result": "pending",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 1,
+          "rows": 0
+        },
+        {
+          "step": "F",
+          "result": "applied",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "Z",
+          "result": "mismatch",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "in_flight",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "D",
+          "result": "refused",
+          "source": 1,
+          "access": "row",
+          "revocation": "pending",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        },
+        {
+          "step": "A",
+          "result": "confirmed",
+          "source": 2,
+          "access": "42501",
+          "revocation": "confirmed",
+          "sender": "refused",
+          "recipient": 2,
+          "rows": 0
+        }
+      ]
+    }
+  }
+}

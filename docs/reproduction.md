@@ -2,6 +2,26 @@
 
 下面的命令都从仓库根目录执行。完整控制台和回归测试使用 Python 3.12、uv 和 macOS 或 Linux。文件锁依赖 POSIX 的 `fcntl`。首次安装需要获取锁定的依赖。运行实验无需模型、容器和第三方 API。
 
+## 跨库交付
+
+从[通知比消息晚到](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D)开始。先看投递点的原账号试读和收件箱，再点「停收」「确认」。前三种方法下，原账号已经读不到，收件箱仍写进一行。第四种也写进一行，但它延后了数据库撤权，写入时原账号还能读到。切换下方的三种判断界线，同一次写入会得到不同结论。
+
+把停收通知移到[消息之前](https://bryanxu3.github.io/AgentShield/delivery.html#PRFDA/D)，再对照[迟到的旧授权](https://bryanxu3.github.io/AgentShield/delivery.html#old_grant/O/ack)。按到达顺序覆盖时，即使停收已经确认，第 1 代旧授权仍能覆盖第 2 代撤权。再看[提交后丢失回执](https://bryanxu3.github.io/AgentShield/delivery.html#delivery_after/V)，区分收件箱里已存在的行和发送端暂时未知的结果。
+
+以下命令只用 Python 标准库核对记录，另用临时 SQLite 文件测试收件进程退出和恢复。
+
+```sh
+python3.12 -ISB research/order_delivery/oracle.py
+python3.12 -BS -m unittest discover -s tests -p test_order_delivery.py
+```
+
+按[数据库重跑说明](../research/order_delivery/README.md)准备 PostgreSQL 17.12、psycopg 和固定版 AccessRisk 输入后运行下列命令。真实复现使用同一台机器上的临时 PostgreSQL 队列、独立 SQLite 收件进程和受控管道。每种方法各跑 10 个完整时序，另外 13 个对照单列。结果只说明这些人工安排的顺序。
+
+```sh
+python3.12 -IB research/order_delivery/run.py \
+  --accessrisk "$ACCESSRISK" --postgres-bin "$PG17_BIN" --check
+```
+
 ## 入队核对
 
 在[撤权再授回](https://bryanxu3.github.io/AgentShield/orders.html#handoff/regrant)中选择撤权点和入队点，查看读者能否读到行、授权代次有没有变化。然后对照[十条时序记录](../examples/record_read/postgres/handoff/results.json)的 `regrant` 和 `untracked`。第一条维护了代次，第二条直接撤掉角色。两者在入队时的真实读权不同。

@@ -59,9 +59,9 @@
   #handoff-picker{display:block}
 }
 @media(max-width:580px){
-  .order-navigation{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(0,1fr);gap:6px;border:0;margin-bottom:14px}
-  .order-navigation #order-modes{display:grid;gap:6px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
-  .order-navigation #order-modes .condition,#handoff-open{grid-column:auto;display:grid;align-items:center;min-height:44px;font-size:13px;white-space:normal;padding:6px 1px;line-height:1.45;text-align:center}
+  .order-navigation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;border:0;margin-bottom:14px}
+  .order-navigation #order-modes{grid-column:1/-1;display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .order-navigation #order-modes .condition,#handoff-open,#delivery-open{grid-column:auto;display:grid;align-items:center;min-height:44px;font-size:13px;white-space:normal;padding:6px 1px;line-height:1.45;text-align:center}
   #handoff-picker{font-size:13px;padding:8px}
   #handoff-title{font-size:19px}
   #handoff-focus{gap:14px}
@@ -83,7 +83,7 @@
   #handoff-how>code,#handoff-raw pre{padding:11px 8px}
 }
 @media(max-width:365px){
-  .order-navigation #order-modes .condition,#handoff-open{font-size:12px}
+  .order-navigation #order-modes .condition,#handoff-open,#delivery-open{font-size:12px}
   #handoff-steps button{font-size:12px}
   #handoff-report>aside{padding:10px 12px}
 }

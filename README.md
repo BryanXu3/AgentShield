@@ -2,7 +2,24 @@
 
 AgentShield is a local authorization gateway for AI agents and Model Context Protocol (MCP) tools. It limits which fields an agent can read for a task, checks the record a tool returns and rechecks permission before sending a queued reply.
 
-[Replay an order lookup (Chinese UI)](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [Try a blocked read](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
+[Follow a late reply](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [Replay an order lookup (Chinese UI)](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [Try a blocked read](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
+
+## Can a queued answer arrive after revocation?
+
+The worker checks an order, releases the reply and then loses its PostgreSQL role. The login now gets `42501`. [The independent recipient still writes the reply](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D). [Move its stop signal one step earlier](https://bryanxu3.github.io/AgentShield/delivery.html#PRFDA/D) and the result changes.
+
+| Policy · ten orderings each | First inbox writes after the request | After the database revokes the role |
+| --- | ---: | ---: |
+| Sender recheck | 3 | 3 |
+| Apply notifications as they arrive | 1 | 1 |
+| Accept only increasing versions | 1 | 1 |
+| Stop the recipient before revoking | 1 | 0 |
+
+The last policy delays the role change. The login still worked at the moment of all ten requests. The columns overlap. The [92 local trials](research/order_delivery/README.md) measure durable SQLite inbox writes, including controls for restarts and [an older grant arriving late](https://bryanxu3.github.io/AgentShield/delivery.html#old_grant/D/ack). The trusted receiving process can see the packet before committing.
+
+```sh
+python3.12 -ISB research/order_delivery/oracle.py
+```
 
 ## The order status is correct. What else can the login read?
 

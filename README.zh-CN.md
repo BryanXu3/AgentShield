@@ -2,7 +2,24 @@
 
 AgentShield 是在本机运行的 AI Agent 与 MCP 工具授权网关。它按任务限制 Agent 能读的字段，核对工具返回的记录，并在发送已入队的回复前复查授权。
 
-[回放订单查询](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [查看工单越权拦截](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [English](README.md) · [复现指南](docs/reproduction.md) · [安全边界](SECURITY.md)
+[回放在途消息](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [回放订单查询](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [查看工单越权拦截](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [English](README.md) · [复现指南](docs/reproduction.md) · [安全边界](SECURITY.md)
+
+## 发送前刚查过权限，为什么撤权后还能收到回复？
+
+工作进程核对订单后发出消息，随后 PostgreSQL 撤掉角色。原账号再查已经被拒绝，收件端却刚把回复写进 SQLite。[看消息先到](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D)，再[让停收通知先到](https://bryanxu3.github.io/AgentShield/delivery.html#PRFDA/D)。两次发送前的检查结果一样。
+
+| 每种策略各跑 10 种顺序 | 提交撤权申请后首次写入 | 数据库撤权后首次写入 |
+| --- | ---: | ---: |
+| 发送前重查 | 3 | 3 |
+| 按通知到达顺序覆盖 | 1 | 1 |
+| 只接受更高版本 | 1 | 1 |
+| 先确认停收，再撤角色 | 1 | 0 |
+
+最后一行推迟了实际撤权，10 次提出申请时原账号都还能读。两列可能包含同一次写入。[92 次本地试验](research/order_delivery/README.md)覆盖进程重启和[旧授权迟到](https://bryanxu3.github.io/AgentShield/delivery.html#old_grant/D/ack)等情形。观察终点是收件箱提交，受信收件进程在提交前就能接触消息内容。
+
+```sh
+python3.12 -ISB research/order_delivery/oracle.py
+```
 
 ## 订单状态答对了，这个账号还能读什么？
 

@@ -15,8 +15,8 @@ test:
 	$(RUN) pytest -ra
 
 lint:
-	$(RUN) ruff check src scripts tests examples/record_read research/commit_guard research/receipt_closure research/sender_resolution research/conditional_stop research/ticket_delivery
-	$(RUN) ruff format --check src scripts tests examples/record_read research/commit_guard research/receipt_closure research/sender_resolution research/conditional_stop research/ticket_delivery
+	$(RUN) ruff check src scripts tests examples/record_read research/commit_guard research/receipt_closure research/sender_resolution research/conditional_stop research/ticket_delivery research/order_delivery
+	$(RUN) ruff format --check src scripts tests examples/record_read research/commit_guard research/receipt_closure research/sender_resolution research/conditional_stop research/ticket_delivery research/order_delivery
 	@set -e; for file in web/*.js; do node --check "$$file"; done
 
 verify-studies:
@@ -25,6 +25,7 @@ verify-studies:
 	$(RUN) python -I -S -B examples/record_read/postgres/verify.py
 	$(RUN) python -I -S -B examples/record_read/postgres/freshness/verify.py
 	$(RUN) python -I -S -B examples/record_read/postgres/handoff/verify.py
+	$(RUN) python -I -S -B research/order_delivery/oracle.py
 	$(RUN) python -I -S -B examples/record_read/postgres/export_web.py --check
 	$(RUN) python -I -S -B examples/record_read/selection/run.py --check
 	$(RUN) python -I -S -B examples/record_read/acceptance/export_view.py --check
@@ -51,6 +52,7 @@ verify-console:
 	$(RUN) --group browser python scripts/verify_ticket_pairs.py
 	$(RUN) --group browser python scripts/verify_orders_view.py
 	$(RUN) --group browser python examples/record_read/postgres/handoff/browser.py
+	$(RUN) --group browser python research/order_delivery/browser.py
 	$(RUN) --group browser python scripts/verify_record_view.py
 	$(RUN) --group browser python scripts/verify_resolution_view.py
 	$(RUN) --group browser python scripts/verify_local_console.py

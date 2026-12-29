@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="在 PostgreSQL 订单队列和独立 SQLite 收件箱之间逐步回放撤权。比较通知延迟、旧授权重放和回执丢失。">
+  <title>跨库交付 · 智御 AgentShield</title>
+  <link rel="icon" href="assets/zhiyu-favicon.svg">
+  <link rel="stylesheet" href="t104.css">
+  <link rel="stylesheet" href="delivery.css">
+  <script id="delivery-data" src="delivery-data.js" data-snapshot="c2b41f34808e7de0c77bb135331ac71e3c02bd5e4facaa16089837259a6f1f9a" defer></script>
+  <script src="delivery.js" defer></script>
+</head>
+<body>
+  <a class="skip" id="skip" href="#PRDFA/D">跳到时序选择</a>
+  <header>
+    <div class="frame bar">
+      <a class="brand" href="index.html"><img src="assets/zhiyu-mark.svg" width="34" height="34" alt="">智御 <span>AgentShield</span></a>
+      <nav aria-label="相关实验">
+        <a href="orders.html#wide_rows">订单验收</a>
+        <a href="orders.html#handoff/queue_first">读完入队</a>
+        <a href="delivery.html#PRDFA/D" aria-current="page">跨库交付</a>
+        <a href="resolution.html#ticket-pep_only">工单投递</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="intro">
+      <div>
+        <div class="kicker"><span>合成订单回放</span><i></i> PostgreSQL 17.12 → SQLite</div>
+        <h1>消息已在路上，<span>撤权还来得及吗？</span></h1>
+        <p>华东订单的状态已通过检查并入队。切换时序，核对原账号的读权和收件箱的首次写入。</p>
+      </div>
+      <span class="label">本机实测 · 只读记录</span>
+    </section>
+    <noscript>请启用 JavaScript 查看离线记录。</noscript>
+    <section id="error" class="sheet" hidden role="alert">
+      <h2>无法核对这组记录</h2>
+      <p>链接、事件或配套数据不完整。<a href="#PRDFA/D">回到通知晚到的例子</a></p>
+    </section>
+    <div id="delivery" hidden>
+      <div class="choose">
+        <nav id="highlights" aria-label="典型时序">
+          <a data-key="PRDFA" href="#PRDFA/D">通知晚到</a>
+          <a data-key="PRFDA" href="#PRFDA/D">通知先到</a>
+          <a data-key="old_grant" href="#old_grant/D">旧授权回流</a>
+          <a data-key="delivery_after" href="#delivery_after/V">回执丢失</a>
+        </nav>
+        <label for="scenario">全部时序 <select id="scenario" aria-controls="trial"></select></label>
+      </div>
+
+      <section class="sheet" id="trial" aria-labelledby="trial-title" tabindex="-1">
+        <div class="spread trial-head">
+          <div>
+            <p id="trial-index"></p>
+            <h2 id="trial-title"></h2>
+          </div>
+          <button type="button" id="share">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4m-6 1-2 2a4 4 0 0 0 6 6l3-3m1-3 2-2a4 4 0 0 0-6-6L9 8"/></svg>复制链接
+          </button>
+        </div>
+        <div id="share-result" role="status"></div>
+        <p id="lesson" aria-live="polite"><strong>整组结果</strong><span id="lesson-text"></span></p>
+        <div id="steps" role="group" aria-label="回放时点，可使用左右方向键" aria-controls="observations"></div>
+        <div class="playback">
+          <button id="back" type="button" aria-label="上一步"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <div id="point" role="status" aria-atomic="true"></div>
+          <button id="forward" type="button" aria-label="下一步"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+        <div id="observations"></div>
+        <a id="contrast"></a>
+      </section>
+
+      <section class="sheet" id="summary" aria-labelledby="summary-title">
+        <div class="spread">
+          <div>
+            <div class="kicker"><span>完整时序汇总 · 不含边界对照</span></div>
+            <h2 id="summary-title">撤权从哪一步算起？</h2>
+          </div>
+          <div id="boundary" role="group" aria-label="选择撤权生效的业务约定" aria-controls="grid">
+            <button type="button" data-rule="request">提出撤权</button>
+            <button type="button" data-rule="source">源库撤权</button>
+            <button type="button" data-rule="ack">确认停收</button>
+          </div>
+        </div>
+        <p id="meaning" role="status"></p>
+        <div id="grid"></div>
+        <div id="key">
+          <span class="late">界线后首次写入</span>
+          <span class="early">界线前已写入</span>
+          <span class="empty">无写入</span>
+          <span id="na" class="na" hidden>没有确认环节</span>
+        </div>
+        <p id="cost"></p>
+        <p class="fine">每种方法各跑 10 种完整时序，右侧统计界线后才写入的组数。点击编号回到投递点。另有 13 种对照单列。计数只描述这组实验。</p>
+      </section>
+
+      <section class="sheet more" aria-label="证据与范围">
+        <details>
+          <summary>四种方法分别做了什么？</summary>
+          <p>每次都用原账号重读，再检查原订单修订号和授权代次。提出撤权后，四种方法都不再放出新请求。区别在于已放行的那一份。</p>
+          <dl>
+            <div><dt>只在发送前重查</dt><dd>立刻撤掉数据库角色。收件端没有通知渠道，仍持有原许可。</dd></div>
+            <div><dt>按到达顺序覆盖</dt><dd>立刻撤掉角色，再向收件端异步通知。后到的状态覆盖先到的状态，旧授权也能覆盖新撤权。</dd></div>
+            <div><dt>只接纳更高代次</dt><dd>同样先撤角色。收件端只向更高代次推进。重授是第 3 代，不能替第 1 代的消息续权。</dd></div>
+            <div><dt>先停收再撤权</dt><dd>先登记撤权请求并暂停新投递。收件端按代次停收后，源库必须核对原通知的确认，才真正撤掉角色。确认迟迟不到，原账号就可能一直可读。</dd></div>
+          </dl>
+          <p>收件端只在本地事务中核对许可、消息和回执。一次已有的写入不会被后来的撤权追回。<a href="#untracked/D">查看直接撤掉角色的边界对照 →</a></p>
+        </details>
+        <details id="evidence">
+          <summary>查看当前时序的完整观测</summary>
+          <p>每个点都由独立会话试读源库，再查收件文件。<code>rows</code> 是已提交行数，<code>sender</code> 是发送端当时能确认的结果。原始消息和随机标识未公开。</p>
+          <pre tabindex="0"></pre>
+        </details>
+        <details>
+          <summary>如何独立复核？</summary>
+          <p>两端在同一台机器上运行。数据库使用临时集群，收件进程通过本地管道接收命令。收件进程能接触明文，这里只把收件箱里已提交的行算作可见。延迟和断联由实验安排，不包含公网传输、真实客户或生产可靠性测量。</p>
+          <p>在仓库根目录运行以下命令，离线核对独立判定表与页面数据。</p>
+          <code>python3.12 -ISB research/order_delivery/oracle.py</code>
+          <a href="../docs/reproduction.md#跨库交付">查看数据库重跑步骤 ↗</a>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="frame">
+    <a href="orders.html#handoff/queue_first">← 回到入队时的版本检查</a>
+    <a href="resolution.html#ticket-pep_only">对照工单授权与收件许可 →</a>
+  </footer>
+</body>
+</html>
