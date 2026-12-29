@@ -176,8 +176,10 @@ with TemporaryDirectory() as directory:
     path = Path(directory) / "north.sqlite"
     provision(path, "desk", "north", "match", post=True)
     settings = host("B")
+
     def lookup(route):
         return lookup_inbox(path, route)
+
     assert audit_receipt(**settings, lookup=lookup) == "verified"
     settings["grants"].revoke(settings["grant_id"])
     assert audit_receipt(**settings, lookup=lookup) == "denied"
