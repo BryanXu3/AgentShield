@@ -251,29 +251,38 @@
   }
   function load(event){
     const path=location.hash.slice(1)||'wide_rows';
+    if(path.startsWith('handoff/')&&window.orderHandoff?.show(path))return;
+    window.orderHandoff?.hide();
     const pair=path.match(/^([a-z_]+)\/vs\/([a-z_]+)$/);
     if(pair)display(false,pair[1],event?'pair-link':null,pair[2]);
     else display(path.startsWith('control/'),path.replace(/^control\//,''));
   }
-  $('order-copy').addEventListener('click',async()=>{
+  async function copyLink(status,kind){
     const hash=location.hash,local=location.protocol==='file:';
     const link=(local?'orders.html':location.origin+location.pathname)+hash;
-    const status=$('order-copy-status');
     try{
       await navigator.clipboard.writeText(link);
-      if(location.hash===hash)status.textContent=local?'已复制相对链接':'已复制对照链接';
+      if(location.hash===hash)status.textContent=local?'已复制相对链接':'已复制'+kind+'链接';
     }catch{
       if(location.hash!==hash)return;
       const input=document.createElement('input');
       input.value=link;
       input.readOnly=true;
-      input.setAttribute('aria-label','对照链接');
-      status.replaceChildren('请手动复制已选中的对照链接',input);
+      input.setAttribute('aria-label',kind+'链接');
+      status.replaceChildren('请手动复制已选中的'+kind+'链接',input);
       input.focus();
       input.select();
     }
-  });
+  }
+  $('order-copy').addEventListener('click',()=>copyLink($('order-copy-status'),'对照'));
+  $('handoff-copy').addEventListener('click',()=>copyLink($('handoff-status'),'时序'));
   $('order-skip').addEventListener('click',e=>{
+    if(!$('handoff-report').hidden){
+      e.preventDefault();
+      const input=$('handoff-picker').getClientRects().length?$('handoff-picker'):$('handoff-cases').querySelector('[aria-current]');
+      input.focus();
+      return;
+    }
     if($('order-report').hidden)return;
     e.preventDefault();
     const input=$('order-picker').getClientRects().length?$('order-picker'):$('order-list').querySelector('[aria-pressed=true]');

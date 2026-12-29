@@ -1,0 +1,93 @@
+.order-navigation{display:flex;gap:32px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.order-navigation #order-modes{border:0;margin:0}
+#handoff-report{display:grid;grid-template-columns:245px minmax(0,1fr);align-items:start;gap:20px}
+#handoff-report>aside{padding:20px 14px}
+#handoff-report label{font-weight:620;font-size:16px;margin-left:12px}
+#handoff-picker{display:none;background:white;border-radius:9px;border:1px solid var(--line);font-size:14px;padding:10px;max-width:100%}
+#handoff-cases{display:grid;gap:3px;margin-top:15px}
+#handoff-cases a{display:flex;gap:17px;align-items:center;font-size:14px;color:var(--ink);min-height:44px;border-radius:9px;padding:7px 12px}
+#handoff-cases a span{font:12px/1.5 ui-monospace,monospace;color:var(--sub)}
+#handoff-cases a:hover{background:#f5f7fa;text-decoration:none}
+#handoff-cases [aria-current]{color:var(--blue);background:var(--pale);font-weight:620}
+#handoff-cases a:nth-child(9){margin-top:13px;position:relative}
+#handoff-cases a:nth-child(9):before{content:"";position:absolute;top:-8px;left:12px;right:12px;border-top:1px solid var(--line)}
+#handoff-focus{display:grid;gap:18px;min-width:0}
+#handoff-title{text-wrap:balance;margin:7px 0;font-size:23px}
+#handoff-copy{font-weight:550;font-size:13px;color:var(--blue);min-height:28px}
+#handoff-copy:hover{text-decoration:underline;text-underline-offset:4px}
+#handoff-status:not(:empty){margin:6px 0;font-size:13px;color:var(--blue)}
+#handoff-status input{display:block;width:100%;padding:8px;font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.handoff-time>p{font-size:12px;margin:0 0 10px;text-align:center}
+.handoff-time{background:#f5f8fe;border-radius:13px;padding:16px 18px;margin-block:18px 21px}
+#handoff-steps{display:flex;justify-content:space-between;align-items:stretch;gap:4px}
+#handoff-steps button{flex:1;position:relative;display:grid;justify-items:center;gap:5px;font-size:14px;padding:3px 0;color:var(--sub);border-radius:10px}
+#handoff-steps button+button:before{position:absolute;content:"";top:18px;right:calc(50% + 22px);width:calc(100% - 40px);border-top:1px solid #b5c7e7}
+#handoff-steps span{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:white;border:1px solid #ccd9ef;color:#3a5483;font:500 12px ui-monospace,monospace}
+#handoff-steps button:hover span{border-color:var(--blue)}
+#handoff-steps button[aria-pressed=true]{color:var(--blue);font-weight:630}
+#handoff-steps [aria-pressed=true] span{background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 0 0 4px #e2eaff}
+#handoff-facts dl{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #dde5f5;margin-top:13px;padding-top:12px;text-align:center}
+#handoff-facts dt,.handoff-caption span,#handoff-outcomes small{color:var(--sub);font-size:13px}
+#handoff-facts dd{color:var(--tone,var(--ink));font-size:15px;font-weight:610;margin-top:3px}
+.handoff-caption{flex-wrap:wrap;gap:5px 12px}
+.handoff-caption h3{font-size:16px;margin:0}
+#handoff-report table{table-layout:fixed;width:100%;border-collapse:collapse;font-size:14px;line-height:1.5;text-align:left;margin:10px 0}
+#handoff-report th,#handoff-report td{padding:9px 12px;font-weight:500;border-bottom:1px solid var(--thin);overflow-wrap:anywhere}
+#handoff-report thead th{background:#f6f8fc;color:var(--sub);font-size:13px}
+#handoff-outcomes th:first-child{width:34%}
+#handoff-outcomes th:nth-child(2){width:16%}
+#handoff-outcomes .badge{display:inline-flex;margin-right:14px;padding:3px 9px;min-width:81px}
+#handoff-outcomes small{display:inline-block}
+#handoff-note,.handoff-more p{margin-top:10px;font-size:13px}
+.handoff-more details+details{border-top:1px solid var(--thin);margin-top:16px;padding-top:16px}
+.handoff-more summary{font-size:15px;font-weight:560;line-height:1.6}
+#handoff-totals table{text-align:right}
+#handoff-totals th:first-child{text-align:left;width:34%}
+#handoff-how>code,#handoff-raw pre{display:block;background:#f6f8fc;border-radius:10px;padding:13px 16px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+#handoff-how a{font-size:14px}
+#handoff-raw pre{max-height:340px;overflow:auto}
+@media(max-width:1000px){
+  #handoff-report{grid-template-columns:208px minmax(0,1fr);gap:14px}
+  #handoff-report>aside{padding:18px 8px}
+  #handoff-outcomes small{display:block;margin-top:3px}
+}
+@media(max-width:810px){
+  #handoff-report{grid-template-columns:minmax(0,1fr)}
+  #handoff-report>aside{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px}
+  #handoff-report label{font-size:14px;margin:0}
+  #handoff-cases{display:none}
+  #handoff-picker{display:block}
+}
+@media(max-width:580px){
+  .order-navigation{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(0,1fr);gap:6px;border:0;margin-bottom:14px}
+  .order-navigation #order-modes{display:grid;gap:6px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+  .order-navigation #order-modes .condition,#handoff-open{grid-column:auto;display:grid;align-items:center;min-height:44px;font-size:13px;white-space:normal;padding:6px 1px;line-height:1.45;text-align:center}
+  #handoff-picker{font-size:13px;padding:8px}
+  #handoff-title{font-size:19px}
+  #handoff-focus{gap:14px}
+  .handoff-time{margin-block:15px;padding:11px 7px 12px}
+  #handoff-steps button{font-size:13px}
+  #handoff-steps span{width:28px;height:28px;font-size:11px}
+  #handoff-steps button+button:before{top:17px;right:calc(50% + 18px);width:calc(100% - 32px)}
+  #handoff-facts dl{grid-template-columns:1fr 1fr;gap:8px 6px;margin-top:9px;padding-top:10px}
+  #handoff-facts dt,.handoff-caption span,#handoff-outcomes small{font-size:12px}
+  #handoff-facts dd{font-size:14px;margin-top:1px}
+  #handoff-report th,#handoff-report td{font-size:13px;padding:8px 4px}
+  #handoff-report thead th{font-size:12px}
+  #handoff-outcomes th:first-child{width:32%}
+  #handoff-outcomes th:nth-child(2){width:20%}
+  #handoff-outcomes .badge{font-size:12px;margin-right:0;padding:3px 7px;min-width:0}
+  #handoff-totals th:first-child{width:28%}
+  #handoff-totals th,#handoff-totals td{padding:9px 1px;font-size:12px}
+  .handoff-more summary{font-size:14px}
+  #handoff-how>code,#handoff-raw pre{padding:11px 8px}
+}
+@media(max-width:365px){
+  .order-navigation #order-modes .condition,#handoff-open{font-size:12px}
+  #handoff-steps button{font-size:12px}
+  #handoff-report>aside{padding:10px 12px}
+}
+@media print{
+  .order-navigation,#handoff-report>aside,#handoff-copy,#handoff-next{display:none}
+  #handoff-report{display:block}
+}
