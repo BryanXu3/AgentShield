@@ -1,8 +1,25 @@
 # AgentShield
 
-AgentShield 是一个在本机运行的 AI Agent 与 MCP 工具授权网关。它按任务限制 Agent 可以读取的字段，核对工具返回的记录，并在投递已入队的回复前复查授权。
+AgentShield 是在本机运行的 AI Agent 与 MCP 工具授权网关。它按任务限制 Agent 能读的字段，核对工具返回的记录，并在发送已入队的回复前复查授权。
 
-[回放一次越权拦截](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [撤权后仍然送达的回复](https://bryanxu3.github.io/AgentShield/resolution.html#ticket-pep_only) · [English](README.md) · [复现指南](docs/reproduction.md) · [安全边界](SECURITY.md)
+[回放订单查询](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [查看工单越权拦截](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [English](README.md) · [复现指南](docs/reproduction.md) · [安全边界](SECURITY.md)
+
+## 订单状态答对了，这个账号还能读什么？
+
+客服 Agent 只问华东一笔订单的状态。回放中，答案正确，但同一个数据库账号还能读取另外三个区域的订单，每个区域六个字段。
+
+[AccessRisk](https://github.com/BryanXu3/AccessRisk) 用另一个连接逐项核对四个区域、七个字段。[10 种合成 PostgreSQL 配置](examples/record_read/postgres/README.md)中，7 种能返回正确状态，**其中 5 种没通过独立验收**。3 种权限过宽，1 种缺少服务列，1 种手机尾号有误。
+
+[撤掉数据库权限，再读缓存](https://bryanxu3.github.io/AgentShield/orders.html#control/cache_after_db_revoke)。应用授权仍有效，这次调用没查数据库就返回了缓存中的状态。再撤掉应用授权，下一次调用才被拦住。
+
+[对照三种缓存策略](examples/record_read/postgres/freshness/README.md)。订单更新后，原来的可重复读事务仍读到旧值，新事务才能看到变化。遇到超时和断连，两种复查方式都暂扣了两条本可返回的结果。查完到发出之间仍可能发生撤权。
+
+网页回放已保存的实验记录。在仓库根目录用 Python 3.12 离线核对两组结果。
+
+```sh
+python3.12 -ISB examples/record_read/postgres/verify.py
+python3.12 -ISB examples/record_read/postgres/freshness/verify.py
+```
 
 ## 客服 Agent 多要一个邮箱字段，会发生什么？
 
@@ -47,14 +64,6 @@ python3.12 -ISB examples/record_read/run.py --check
 [回放北区 → 南区的两次读取](https://bryanxu3.github.io/AgentShield/read.html#relabel-cross)。如果让宿主保留原始记录，应用只能在本次加载的[候选对象](examples/record_read/selection/README.md)里选择，拦下错单会带来什么代价？
 
 [用 RowProbeKit 重跑同一组 36 次调用](examples/record_read/acceptance/README.md)。28 次合法读取中，按请求重写来源会放出 6 张错单。只拦截会拒绝这 6 次合法请求。[按租户拆分缓存](https://bryanxu3.github.io/AgentShield/read.html#partition-cross)后，28 次都返回正确来源，另 8 次不合规请求仍在查询前被拒绝。
-
-### 查对了订单状态，能证明权限合适吗？
-
-[看同一账号的两次验收](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows)。Agent 查询一单的状态，[AccessRisk](https://github.com/BryanXu3/AccessRisk) 在另一个连接里逐格复查四个区域、七个字段。10 种 PostgreSQL 配置中有 7 次正确返回，其中 5 次没通过完整验收。3 次存在额外可见项，另两次分别缺少服务列、手机尾号错误。
-
-[只收回数据库权限后再读缓存](https://bryanxu3.github.io/AgentShield/orders.html#control/cache_after_db_revoke)。本次调用没有执行 SQL，应用授权仍允许返回原副本。撤销应用授权后下一次调用才被拒绝。可按[复现说明](examples/record_read/postgres/README.md)运行临时集群或离线检查记录。
-
-[对比三种缓存处理方式](examples/record_read/postgres/freshness/README.md)。订单更新后，在原有的可重复读事务里再查一次仍得到旧值，新事务能看到变化。遇到超时和连接不可用，两种复查方式都暂扣了两条本可返回的结果。即使查到了最新值，查完到发出之间仍可能发生撤权。
 
 ### 费用单查完后才撤权，收件箱还会收到吗？
 

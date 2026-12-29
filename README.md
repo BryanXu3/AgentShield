@@ -1,8 +1,25 @@
 # AgentShield
 
-AgentShield is a local authorization gateway for AI agents and Model Context Protocol (MCP) tools. It checks which fields an agent can read for a task, validates the tool’s response and rechecks permission before sending a queued reply.
+AgentShield is a local authorization gateway for AI agents and Model Context Protocol (MCP) tools. It limits which fields an agent can read for a task, checks the record a tool returns and rechecks permission before sending a queued reply.
 
-[Replay a blocked read (中文)](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [Follow a reply after revocation](https://bryanxu3.github.io/AgentShield/resolution.html#ticket-pep_only) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
+[Replay an order lookup (Chinese UI)](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [Try a blocked read](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
+
+## The order status is correct. What else can the login read?
+
+A support agent gets the right status for one order in East China. In the replay, the same database login can also read six fields in each of three other regions.
+
+[AccessRisk](https://github.com/BryanXu3/AccessRisk) checked four regions and seven fields in a separate session. The agent returned the right status in seven of [ten synthetic PostgreSQL configurations](examples/record_read/postgres/README.md). **Five of those seven failed the audit.** Three granted excess access, one lacked the service column and one showed the wrong phone suffix.
+
+[Revoke database access and try the cached copy](https://bryanxu3.github.io/AgentShield/orders.html#control/cache_after_db_revoke). The application grant still allows the reply without a query. Revoking that grant blocks the next call.
+
+[Compare three cache strategies](examples/record_read/postgres/freshness/README.md). An existing repeatable-read transaction missed an update. A new transaction saw it. Both rechecks withheld two valid replies when the reader timed out or went offline. Permission can still change between the check and delivery.
+
+The demo replays saved observations. Check both studies offline with Python 3.12 from the repository root.
+
+```sh
+python3.12 -ISB examples/record_read/postgres/verify.py
+python3.12 -ISB examples/record_read/postgres/freshness/verify.py
+```
 
 ## What happens if the agent asks for an email address?
 
@@ -47,14 +64,6 @@ python3.12 -ISB examples/record_read/run.py --check
 [Follow the two reads from North to South](https://bryanxu3.github.io/AgentShield/read.html#relabel-cross). What does it cost to keep the records in the host and let the application choose only from [this call’s candidates](examples/record_read/selection/README.md)?
 
 [Replay 36 calls with RowProbeKit](examples/record_read/acceptance/README.md). Of 28 legitimate reads, relabeling released six wrong records. Rejecting cache mismatches blocked those six valid requests. [Partitioning by tenant](https://bryanxu3.github.io/AgentShield/read.html#partition-cross) served all 28 from the correct source. All three variants refused the other eight requests before lookup.
-
-### Does a correct order status prove the grant fits?
-
-[Inspect the same login from two sessions](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows). A task asks for one order state. [AccessRisk](https://github.com/BryanXu3/AccessRisk) separately checks 28 region and field combinations. The task returned the correct state in seven of ten PostgreSQL configurations. Five of those seven failed the wider audit, including three with excess visibility.
-
-[Check a retained copy after database revocation](https://bryanxu3.github.io/AgentShield/orders.html#control/cache_after_db_revoke). The application grant still allowed the copy. No task SQL ran. Revoking the application grant stopped the next call. [Reproduce the synthetic fixture](examples/record_read/postgres/README.md) with a disposable PostgreSQL cluster or inspect the recorded results offline.
-
-[Compare three ways to reuse an order](examples/record_read/postgres/freshness/README.md). After an update, a second query in the old transaction still returned the old state. A new transaction saw the change. Both rechecks withheld two valid replies when the reader timed out or was offline. Even a fresh query left a gap between selection and delivery.
 
 ### Can a revoked read still reach the inbox?
 
