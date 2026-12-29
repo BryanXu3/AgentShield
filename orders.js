@@ -13,6 +13,18 @@
     repaired:['修复后复查','六列与手机尾号都已核实','再次核对华东的六个批准字段、其他区域和手机号。此次读取正确，数据库授权也符合预期。','bad_mask'],
     revoked:['完全撤销','账号不再能读这四个区域','目标是零访问。任务查询权限不足，另一个会话逐格确认 28 个读取都被拒绝。','residual']
   };
+  const observations={
+    matched:'按需开通时，账号只能读取华东获批的六列。',
+    missing_column:'缺少服务列时，账号仍能查状态，却看不到服务名称。',
+    wide_rows:'区域过宽时，账号还能读取另外三个区域的六列。',
+    table_grant:'整表授权让账号额外读到了华东的控制列。',
+    inherited:'继承组角色后，华东多开一列，华南多开七列。',
+    residual:'只撤直接角色时，目标是零访问，组角色却仍开放华东和华南各三列。',
+    no_policy:'缺少行策略时，查询返回空结果，华东应开的六列都读不到。',
+    bad_mask:'尾号异常时，手机号掩码格式正确，末尾数字却与预期不符。',
+    repaired:'修复后复查，华东六列和手机尾号都符合预期。',
+    revoked:'完全撤销后，独立连接的 28 次试读都被拒绝，达到了零访问的目标。'
+  };
   const controls={
     wrong_login:['切换登录账号','同一笔订单，换账号后返回 0 行','替代账号直接查得到相同状态，但这条任务查询还会核对登录身份。身份不符时查询结果为空。','wrong_region_id_pair'],
     more_fields:['多要一列','在读库之前拒绝额外字段','任务仅授权订单状态。请求同时索取手机号，应用检查字段范围时终止了本次调用。','outside_task'],
@@ -73,14 +85,61 @@
       <div class="${note}"><dt>状态核对</dt><dd>${token}</dd></div>
     </dl>`;
   }
+  const auditUrl=key=>'https://bryanxu3.github.io/AccessRisk/governance.html#acceptance/'+key;
   function audit(item,key){
     const metrics=[['实读',item.visible],['多开',item.extra],['缺少',item.missing],['错值',item.bad_mask],['应读',wanted(key)]];
     return `<section id="order-judgement" data-audit="${item.audit_passed?'pass':'fail'}">
       <div class="spread"><h3>独立数据库验收</h3><span class="badge ${item.audit_passed?'pass':'block'}">${item.audit_passed?'范围与预期一致':'验收未通过'}</span></div>
       <dl id="order-counts">${metrics.map(([label,n],i)=>`<div class="${n>0&&i>0&&i<4?'attention':''}"><dt>${label}</dt><dd>${n}</dd></div>`).join('')}</dl>
       <div class="spread order-link"><span>${wanted(key)?'目标为华东六列':'目标为全部撤销'} · 共查 28 格</span>
-      <a data-audit-link href="https://bryanxu3.github.io/AccessRisk/governance.html#acceptance/${key}" target="_blank" rel="noopener noreferrer">在 AccessRisk 公开演示中逐格核对 ↗</a></div>
+      <a data-audit-link href="${auditUrl(key)}" target="_blank" rel="noopener noreferrer">在 AccessRisk 公开演示中逐格核对 ↗</a></div>
     </section>`;
+  }
+  function contrast(left,right,rows){
+    const a=rows[left],b=rows[right];
+    if(wanted(left)!==wanted(right)){
+      if(a.visible===b.visible)return `实读同为 ${a.visible} 格，验收目标不同`;
+      return '验收目标不同，一边要求华东六列，另一边要求零访问';
+    }
+    if(!wanted(left))return `任务查询都被拒，一边仍能读 ${Math.max(a.visible,b.visible)} 格`;
+    if(a.result!==b.result)return '只有一边查到了订单状态';
+    const difference=Math.abs(a.visible-b.visible);
+    if(difference)return `状态都答对了，账号实读相差 ${difference} 格`;
+    if(a.bad_mask!==b.bad_mask)return `都能读到 ${a.visible} 格，只有一边的手机尾号正确`;
+    return '两次都答对了，也都通过了独立验收';
+  }
+  function comparison(left,right,rows){
+    const keys=[left,right];
+    const metrics=[
+      ['sql','任务查询',r=>r.sql==='42501'?'权限不足 <small>42501</small>':statements[r.sql]],
+      ['result','应用结果',r=>r.same_state?'返回正确状态':'未返回状态'],
+      ['target','验收目标',(_,k)=>wanted(k)?'华东 6 格':'全部撤销'],
+      ['visible','账号实读',r=>`<b>${r.visible}</b> / 28
+        <svg viewBox="0 0 28 1" preserveAspectRatio="none" aria-hidden="true"><rect width="${r.visible}" height="1"/></svg>`],
+      ['extra','多开',r=>r.extra],
+      ['missing','缺少',r=>r.missing],
+      ['bad_mask','错值',r=>r.bad_mask],
+      ['audit_passed','独立验收',r=>r.audit_passed?'通过':'未通过']
+    ];
+    const lines=metrics.map(([id,label,format])=>{
+      const values=keys.map(k=>format(rows[k],k));
+      const cells=values.map((value,i)=>{
+        const warning=['extra','missing','bad_mask'].includes(id)&&value>0;
+        const tone=id==='audit_passed'?(rows[keys[i]].audit_passed?'pass':'block'):warning?'block':'';
+        return `<td class="${tone}">${value}</td>`;
+      }).join('');
+      return `<tr data-metric="${id}" class="${values[0]!==values[1]?'changed':''}"><th scope="row">${label}</th>${cells}</tr>`;
+    });
+    const title=contrast(left,right,rows).replaceAll('，','，</span><span>');
+    return `<h2 id="order-contrast"><span>${title}</span></h2>
+      <p>${observations[left]}${observations[right]}</p>
+      <table id="order-comparison" aria-label="同一笔订单的任务查询与独立验收">
+        <thead><tr><th scope="col">配置名称</th>${keys.map(k=>`<th scope="col" data-key="${k}">${cases[k][0]}</th>`).join('')}</tr></thead>
+        <tbody>${lines.join('')}</tbody>
+        <tfoot><tr><th scope="row">逐格记录</th>${keys.map(k=>`<td><a data-audit-link href="${auditUrl(k)}"
+          target="_blank" rel="noopener noreferrer" aria-label="在 AccessRisk 核对${cases[k][0]}">查看记录 ↗</a></td>`).join('')}</tr></tfoot>
+      </table>
+      <p class="order-units">每种配置各查 28 格，每格对应一个区域的一个字段。多开和缺少按各自的目标计算，错值单独核对手机尾号。</p>`;
   }
   function summary(data,isolated){
     if(isolated)return `<div class="order-explain"><h3>先确认访问了哪一层</h3>
@@ -100,7 +159,9 @@
       <p>应用正确返回了 ${out.status_reads_allowed} 次状态，其中 ${out.allowed_with_failed_audit} 次没有通过独立验收。三次权限过宽，一次缺列，一次尾号错误。</p>
       <div class="order-strip" role="img" aria-label="按场景编号顺序排列。两次结果与授权都正确，五次结果正确但验收失败，三次没有返回状态。">
         ${Object.keys(cases).map(k=>`<i class="${data.cases[k].result!=='allowed'?'skipped':data.cases[k].audit_passed?'pass':'hold'}"></i>`).join('')}
-      </div><div class="order-legend"><span class="pass">均通过 2</span><span class="hold">答对但验收失败 5</span><span class="skipped">未返回 3</span></div></div>`;
+      </div><div class="order-legend"><span class="pass">均通过 2</span><span class="hold">答对但验收失败 5</span><span class="skipped">未返回 3</span></div>
+      <div class="order-examples"><a href="#wide_rows/vs/matched">都答对了，谁能多读 18 格？</a>
+      <a href="#residual/vs/revoked">都被拒了，谁还保留权限？</a></div></div>`;
   }
   function tone(item){
     if(item.same_state===false)return 'block';
@@ -108,14 +169,19 @@
     if(item.sql==='none')return 'hold';
     return item.audit_passed===false?'hold':'pass';
   }
-  function display(isolated,key,focus){
+  function display(isolated,key,focus,against=null){
     const data=window.ORDER_READS,book=isolated?controls:cases;
-    if(!valid(data)||!Object.hasOwn(book,key)){
+    const compare=$('order-compare'),pane=$('order-decision');
+    $('order-copy-status').textContent='';
+    if(!valid(data)||!Object.hasOwn(book,key)||
+        (against!==null&&(isolated||!Object.hasOwn(cases,against)||against===key))){
       $('order-error').hidden=false;
       $('order-report').hidden=true;
       $('order-method').hidden=true;
-      $('order-decision').replaceChildren();
-      for(const attr of ['sql','state','result'])delete $('order-decision').dataset[attr];
+      $('order-readout').replaceChildren();
+      $('order-active').replaceChildren();
+      compare.replaceChildren();
+      for(const attr of ['sql','state','result','against'])delete pane.dataset[attr];
       $('order-summary').replaceChildren();
       $('order-list').replaceChildren();
       $('order-picker').replaceChildren();
@@ -125,11 +191,11 @@
     }
     const route=isolated?'control/':'',rows=isolated?data.controls:data.cases;
     const item=rows[key],keys=Object.keys(book),[name,title,why,other]=book[key];
-    const url='#'+route+key;
+    const url='#'+route+key+(against?'/vs/'+against:'');
     if(location.hash!==url){
       try{history.replaceState(history.state,'',url)}catch{location.replace(url)}
     }
-    document.title=name+' · 订单验收 · 智御 AgentShield';
+    document.title=name+(against?' 与 '+cases[against][0]:'')+' · 订单验收 · 智御 AgentShield';
     $('order-error').hidden=true;
     $('order-method').hidden=false;
     $('order-report').hidden=false;
@@ -139,39 +205,74 @@
     });
     $('order-series').textContent=isolated?'调用条件':'数据库配置';
     const picker=$('order-picker'),menu=$('order-list'),index=k=>String(keys.indexOf(k)+1).padStart(2,'0');
-    picker.innerHTML=keys.map(k=>`<option value="${k}">${index(k)}　${book[k][0]}</option>`).join('');
+    const option=k=>`<option value="${k}">${index(k)}　${book[k][0]}</option>`;
+    picker.innerHTML=keys.map(option).join('');
     picker.value=key;
     menu.innerHTML=keys.map(k=>`<button type="button" class="${tone(rows[k])}" data-order="${k}" aria-pressed="${k===key}" aria-controls="order-decision">
-      <span>${index(k)}</span>${book[k][0]}<i aria-hidden="true"></i></button>`).join('');
-    const pane=$('order-decision');
+      <span>${index(k)}</span>${book[k][0]}${k===against?'<span class="order-reference">对照</span>':'<i aria-hidden="true"></i>'}</button>`).join('');
+    $('order-active').innerHTML=against?'<label for="order-compare">对照配置</label>':`<span>${name}</span><i></i><code>${key}</code>`;
+    $('order-actions').hidden=!against;
+    compare.hidden=isolated;
+    compare.innerHTML=isolated?'':`<option value="">${against?'退出对照':'选择对照配置'}</option>`+
+      keys.filter(k=>k!==key).map(option).join('');
+    compare.value=against||'';
+    if(against)pane.dataset.against=against;
+    else delete pane.dataset.against;
     pane.dataset.sql=item.sql;
     pane.dataset.result=item.result;
     pane.dataset.state=String(item.same_state??'unknown');
-    pane.innerHTML=`<div class="kicker"><span>${name}</span><i></i>${key}</div>
-      <h2>${title}</h2><p>${why}</p>${outcome(item)}
+    $('order-readout').innerHTML=against?comparison(key,against,rows):
+      `<h2>${title}</h2><p>${why}</p>${outcome(item)}
       ${isolated?`<div class="order-reason"><span>应用返回码</span><code>${item.result}</code></div>`:audit(item,key)}
-      <a class="order-alt" href="#${route+other}">对照查看　${book[other][0]} →</a>`;
+      <a class="order-alt" href="#${isolated?route+other:key+'/vs/'+other}">${isolated?'对照查看':'并排对照'}　${book[other][0]} →</a>`;
     $('order-summary').innerHTML=summary(data,isolated);
     if(!isolated)$('order-summary').querySelectorAll('.order-strip i')[keys.indexOf(key)].classList.add('current');
-    picker.onchange=()=>display(isolated,picker.value,'picker');
+    const selectCurrent=(next,source)=>display(isolated,next,source,next===against?key:against);
+    compare.onchange=()=>display(false,key,'compare',compare.value||null);
+    $('order-swap').onclick=()=>display(false,against,'swap',key);
+    $('order-close').onclick=()=>display(false,key,'compare');
+    picker.onchange=()=>selectCurrent(picker.value,'picker');
     menu.onclick=event=>{
       const button=event.target.closest('[data-order]');
-      if(button)display(isolated,button.dataset.order,'list');
+      if(button)selectCurrent(button.dataset.order,'list');
     };
     menu.onkeydown=event=>{
       if(!['ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
       event.preventDefault();
       const n=keys.indexOf(key)+(event.key==='ArrowDown'?1:-1);
       const pos=event.key==='Home'?0:event.key==='End'?keys.length-1:(n+keys.length)%keys.length;
-      display(isolated,keys[pos],'list');
+      selectCurrent(keys[pos],'list');
     };
     if(focus==='picker')picker.focus({preventScroll:true});
     else if(focus==='list')menu.querySelector('[aria-pressed="true"]').focus();
+    else if(focus==='compare')compare.focus({preventScroll:true});
+    else if(focus==='swap')$('order-swap').focus({preventScroll:true});
+    else if(focus==='pair-link')compare.focus();
   }
-  function load(){
+  function load(event){
     const path=location.hash.slice(1)||'wide_rows';
-    display(path.startsWith('control/'),path.replace(/^control\//,''));
+    const pair=path.match(/^([a-z_]+)\/vs\/([a-z_]+)$/);
+    if(pair)display(false,pair[1],event?'pair-link':null,pair[2]);
+    else display(path.startsWith('control/'),path.replace(/^control\//,''));
   }
+  $('order-copy').addEventListener('click',async()=>{
+    const hash=location.hash,local=location.protocol==='file:';
+    const link=(local?'orders.html':location.origin+location.pathname)+hash;
+    const status=$('order-copy-status');
+    try{
+      await navigator.clipboard.writeText(link);
+      if(location.hash===hash)status.textContent=local?'已复制相对链接':'已复制对照链接';
+    }catch{
+      if(location.hash!==hash)return;
+      const input=document.createElement('input');
+      input.value=link;
+      input.readOnly=true;
+      input.setAttribute('aria-label','对照链接');
+      status.replaceChildren('请手动复制已选中的对照链接',input);
+      input.focus();
+      input.select();
+    }
+  });
   $('order-skip').addEventListener('click',e=>{
     if($('order-report').hidden)return;
     e.preventDefault();
