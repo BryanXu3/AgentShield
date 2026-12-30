@@ -2,7 +2,23 @@
 
 AgentShield is a local authorization gateway for AI agents and Model Context Protocol (MCP) tools. It limits which fields an agent can read for a task, checks the record a tool returns and rechecks permission before sending a queued reply.
 
-[Inspect a missed handoff](https://bryanxu3.github.io/AgentShield/continuity.html#silent) · [Follow a reassigned Odoo task](https://bryanxu3.github.io/AgentShield/project.html#reassigned) · [Check the intended inbox](https://bryanxu3.github.io/AgentShield/witness.html#relabel) · [Audit receipt scope](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant) · [Inspect a mismatched receipt](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [Follow a late reply](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [Replay an order lookup (Chinese UI)](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [Try a blocked read](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
+[Trace the late withdrawal](https://bryanxu3.github.io/AgentShield/joint.html#host_late) · [Inspect a missed handoff](https://bryanxu3.github.io/AgentShield/continuity.html#silent) · [Follow a reassigned Odoo task](https://bryanxu3.github.io/AgentShield/project.html#reassigned) · [Check the intended inbox](https://bryanxu3.github.io/AgentShield/witness.html#relabel) · [Audit receipt scope](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant) · [Inspect a mismatched receipt](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [Follow a late reply](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [Replay an order lookup (Chinese UI)](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [Try a blocked read](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
+
+## Can the board prevent a post after approval is withdrawn?
+
+[Replay the remaining late post](https://bryanxu3.github.io/AgentShield/joint.html#host_late). The worker still owns the inspection. The assistant has approval. The host withdraws permission before the board commits. Locking the task alone leaves one unauthorized summary. So does [querying a second database](https://bryanxu3.github.io/AgentShield/joint.html#host_late/query/3) immediately before the withdrawal.
+
+[![The grant changed from active v1 to withdrawn v2. The joint publication path leaves the board empty.](docs/images/joint.png)](https://bryanxu3.github.io/AgentShield/joint.html#host_late)
+
+We [reran the same 18 synthetic Odoo requests](research/project_gate/joint/README.md) with a host that issues and withdraws posting permission in the Project database. The writer locks that original grant and the task watch through commit. **Only the late post changed.** All ten ineligible requests stopped. Five of eight valid summaries were saved correctly. Three still needed review. If the issuer stays in another database, requiring a common commit costs all five automatic completions.
+
+[Follow the three-way wait](https://bryanxu3.github.io/AgentShield/joint.html#transfer_first) or compare [a withdrawal that commits before the board](https://bryanxu3.github.io/AgentShield/joint.html#split_open). Fourteen separate transaction probes cover ordering and recovery. Seven [read-on-demand controls](https://bryanxu3.github.io/AgentShield/joint.html#after_decision) store only a reference. A withdrawal after the final read decision can still precede the return of the fields. Neither group counts as automatic delivery.
+
+```sh
+python3.12 -ISB research/project_gate/joint/run.py --check
+python3.12 -ISB research/project_gate/joint/run.py --case host_late
+python3.12 -ISB research/project_gate/joint/run.py --probe transfer_first
+```
 
 ## Can the assistant post after a handoff nobody reported?
 

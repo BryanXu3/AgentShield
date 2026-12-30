@@ -93,6 +93,10 @@ def test_product_serves_only_the_allowlisted_exercise_assets(product):
         "continuity.css",
         "continuity.js",
         "continuity-data.js",
+        "joint.html",
+        "joint.css",
+        "joint.js",
+        "joint-data.js",
         "grant.html",
         "grant.css",
         "grant.js",
@@ -123,6 +127,9 @@ def test_product_serves_only_the_allowlisted_exercise_assets(product):
     assert client.get("/research/project_gate/continuity/watch.sql").status_code == 404
     assert client.get("/research/project_gate/grant/observations.json").status_code == 404
     assert client.get("/research/project_gate/grant/schema.sql").status_code == 404
+    assert client.get("/research/project_gate/joint/observations.json").status_code == 404
+    assert client.get("/research/project_gate/joint/authority.sql").status_code == 404
+    assert client.get("/research/project_gate/joint/board.sql").status_code == 404
 
 
 def test_comparison_positions_are_derived_from_the_executed_checkpoints(capsys):

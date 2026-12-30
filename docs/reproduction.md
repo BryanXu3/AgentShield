@@ -2,6 +2,31 @@
 
 下面的命令都从仓库根目录执行。完整控制台和回归测试使用 Python 3.12、uv 和 macOS 或 Linux。文件锁依赖 POSIX 的 `fcntl`。首次安装需要获取锁定的依赖。运行实验无需模型、容器和第三方 API。
 
+## 工单与授权联合提交
+
+打开 `web/joint.html`，或从[复核后撤权](https://bryanxu3.github.io/AgentShield/joint.html#host_late)开始。A 请助手把工单的状态和截止时间写入自己的看板。A 必须始终负责这张工单，原来的看板写入许可也要在写入提交时仍然有效。撤权以数据库提交为生效时刻。
+
+1. 选[异库查询的写入前时刻](https://bryanxu3.github.io/AgentShield/joint.html#host_late/query/3)。左边是实验员查到的宿主许可，已经是第 2 版，状态为已撤回。右边是发布者刚才查到的第 1 版。点“下一步”，看板出现一行。切到“联合提交”，发布者在事务里读到第 2 版，实存为零。
+2. 选[持续负责](https://bryanxu3.github.io/AgentShield/joint.html#stable)，比较“异库待核”和“联合提交”。两条路径都看到有效许可。若宿主只在另一个数据库签发，要求共同提交就必须暂扣正文。8 条合法请求里，原有的 3 条仍待核，其余 5 条也会失去自动送达。联合提交要求宿主直接在工单数据库中登记并撤销许可。
+3. 选[改派先提交](https://bryanxu3.github.io/AgentShield/joint.html#transfer_first/1)。发布者已经锁住授权，但还在等 B 的改派事务释放工单监测记录。这时宿主也在等发布者。切换到[改派回滚](https://bryanxu3.github.io/AgentShield/joint.html#transfer_abort)，再对照[异库先撤权](https://bryanxu3.github.io/AgentShield/joint.html#split_open)。两种情形最后都是 A 负责、原授权已撤回、看板留一行。只有独立连接第一次查到这行时的授权版本能区分先后。
+4. 对比[超时后撤权回滚](https://bryanxu3.github.io/AgentShield/joint.html#timeout_abort)与[超时后撤权提交](https://bryanxu3.github.io/AgentShield/joint.html#timeout_commit)。第一次尝试都因锁超时而回滚。新事务分别得到正确写入和拦截。[确认丢失](https://bryanxu3.github.io/AgentShield/joint.html#lost_ack)则用只读对账确认先前写入，未再次发送。
+5. 进入[按需查看](https://bryanxu3.github.io/AgentShield/joint.html#withdrawn)。队列只存一个随机编号。用户打开编号后，系统重新认证并从异库查权。7 组中，1 次正常返回，5 次没有返回正文，另 1 次[判定后才撤权](https://bryanxu3.github.io/AgentShield/joint.html#after_decision)，正文依然返回给调用方。取阅不能当作看板自动送达。
+
+可以用方向键切换检查方式和观察时刻。“复制当前视图”保留请求、检查方式和时刻。从仓库根目录执行下列命令即可离线核对，最后一条还会验证被改动的中间记录不能通过检查。
+
+```sh
+python3.12 -ISB research/project_gate/joint/run.py --check
+python3.12 -ISB research/project_gate/joint/run.py --case host_late
+python3.12 -ISB research/project_gate/joint/run.py --probe transfer_first
+python3.12 -ISB research/project_gate/joint/run.py --probe split_open
+python3.12 -ISB research/project_gate/joint/run.py --pull after_decision
+python3.12 -ISB tests/test_project_joint.py
+```
+
+[核验脚本](../research/project_gate/joint/run.py)先确认旧的三条路径和原存档一致，再复算新策略的决定、实际记录、授权版本与重试结果。[原生复跑步骤](../research/project_gate/joint/README.md#run-the-native-capture)在全新临时实例中启动 Odoo 18 Project 与 PostgreSQL 17.12，建立两个数据库和独立的许可签发账号。14 组额外提交与恢复试验中，10 组观察到共 15 条实际锁等待，均核对了阻塞方和目标表。离线命令只检查这些存档，不执行锁竞争。
+
+18 个原始请求、14 组提交与恢复、7 组取阅分别使用独立合成任务。这里没有连接远程服务，也没有验证跨库原子提交、自然到期、点击撤权立即生效或已交付内容召回。定向情形不能用于估算线上误发率。
+
 ## 连续委托与同库提交
 
 打开 `web/continuity.html`，或看[改派与最新编号一起漏报](https://bryanxu3.github.io/AgentShield/continuity.html#silent)。在“完整记录”和“网关所见”之间切换。小林中途离开过，助手复核时却只看到他已回到岗位。点“核对事件”，连接器给出的末条编号仍是 1，接收端发现不了缺口。点“同库提交”，工单库记录已从第 1 版变成第 3 版，并保留了小林曾被移出名单的事实。

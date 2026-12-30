@@ -6,6 +6,8 @@ The [previous Odoo board](../continuity/README.md) caught a handoff that a conne
 
 This follow-up holds the task fixed. The [fixture](fixture.py) takes that earlier dispatch observation, runs it through the existing gateway again and freezes the approved state and UTC deadline, subject, scope and grant version 1. It makes no new Odoo calls. The host now controls **local posting permission** in a dedicated PostgreSQL table. The [business rule](protocol.md) makes withdrawal effective when it commits. A later approval advances the version and requires new work.
 
+The [joint rerun](../joint/README.md) combines this grant comparison with live Odoo changes. [Follow the lock chain](https://bryanxu3.github.io/AgentShield/joint.html#transfer_first) when an edit blocks a writer that already holds the grant and a withdrawal arrives.
+
 ## Why the final row can be misleading
 
 In [three pairs of overlapping transactions](https://bryanxu3.github.io/AgentShield/grant.html#board_first), the publisher executes its insert first but keeps the transaction open. The host then tries to withdraw permission. In the replay, switch to “只看最终” and back to “看提交顺序”. All three end with one summary under version 1 and a withdrawn grant at version 2. A separate connection checks what became visible first.

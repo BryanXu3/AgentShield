@@ -93,6 +93,7 @@
         <table id="scores" aria-labelledby="score-title"></table>
         <div id="matches" role="status"></div>
         <p>另有 6 条应当拦截，1 条因<a href="#missing">授权登记缺失</a>必须待核。异步副本在<a href="#between">撤权晚于查询</a>和<a href="#lag">同步延迟</a>时各误发一次，还因<a href="#mirror_missing">副本缺失</a>暂扣了一条合法摘要。锁定原表的前提是宿主撤权和看板写入都受同一行约束。</p>
+        <p>这里固定了工单。<a href="joint.html#transfer_first">再让改派、写入和撤权同时发生</a>，也可<a href="joint.html#host_late">回看 18 个原始请求的联合提交结果</a>。</p>
       </section>
       <section class="panel notes" aria-label="实验边界和数据">
         <details>

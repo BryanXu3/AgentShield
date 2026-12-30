@@ -17,6 +17,8 @@ python3.12 -ISB research/project_gate/run.py --board silent
 python3.12 -ISB tests/test_project_gate.py
 ```
 
+[Follow the same 18 requests through joint publication](joint/README.md) after the [continuity study](continuity/README.md). The new fixture changes both the task and the original posting grant, with a separate database as the control. These schedules are independent of the 16 requests below.
+
 ## What a recheck changes
 
 The [predeclared table](oracle.py) contains six eligible jobs and ten that must stop. Every initial read passes. Each column below counts a different outcome in the same 16 schedules. The scorer checks the rows actually inserted into a simulated SQLite board, including field names and both values.

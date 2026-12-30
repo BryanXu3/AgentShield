@@ -2,7 +2,23 @@
 
 AgentShield 是在本机运行的 AI Agent 与 MCP 工具授权网关。它按任务限制 Agent 能读的字段，核对工具返回的记录，并在发送已入队的回复前复查授权。
 
-[回放改派漏报](https://bryanxu3.github.io/AgentShield/continuity.html#silent) · [回放质检工单改派](https://bryanxu3.github.io/AgentShield/project.html#reassigned) · [直查收件箱](https://bryanxu3.github.io/AgentShield/witness.html#relabel) · [跨系统复核](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant) · [核对重授后的回执](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [回放在途消息](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [回放订单查询](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [查看工单越权拦截](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [English](README.md) · [复现指南](docs/reproduction.md) · [安全边界](SECURITY.md)
+[复核后撤权](https://bryanxu3.github.io/AgentShield/joint.html#host_late) · [回放改派漏报](https://bryanxu3.github.io/AgentShield/continuity.html#silent) · [回放质检工单改派](https://bryanxu3.github.io/AgentShield/project.html#reassigned) · [直查收件箱](https://bryanxu3.github.io/AgentShield/witness.html#relabel) · [跨系统复核](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant) · [核对重授后的回执](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [回放在途消息](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [回放订单查询](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [查看工单越权拦截](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [English](README.md) · [复现指南](docs/reproduction.md) · [安全边界](SECURITY.md)
+
+## 复核后撤权，还能拦住那一条误发吗？
+
+[回放原来的误发](https://bryanxu3.github.io/AgentShield/joint.html#host_late)。值班员 A 仍在负责工单，助手也通过了复核。看板提交前，宿主撤回了授权。只锁工单会误发，[在另一个数据库查完授权](https://bryanxu3.github.io/AgentShield/joint.html#host_late/query/3)再写入也会误发。
+
+[![许可版本从有效的 v1 变为已撤回的 v2，联合提交没有留下看板记录。](docs/images/joint.png)](https://bryanxu3.github.io/AgentShield/joint.html#host_late)
+
+[复跑同一组 18 张合成工单](research/project_gate/joint/README.md)时，宿主直接在 Odoo Project 所用的数据库里签发和撤销看板许可。发布者先锁住许可原表，再锁工单监测记录，两把锁都保留到提交。**只有复核后撤权这一例改变了结果。** 10 条失效请求全部停止，8 条合法请求仍然正确写入 5 条、待核 3 条。如果签发权留在异库，同时又要求共同提交，就得再放弃这 5 条自动送达。
+
+另有 14 组提交与恢复试验，可[逐步核对改派、发布和撤权如何互相等待](https://bryanxu3.github.io/AgentShield/joint.html#transfer_first)。7 组[按需查看](https://bryanxu3.github.io/AgentShield/joint.html#after_decision)只保存待取编号，其中一次在判定通过后、返回前撤权，调用方仍收到正文。这两组都不计入 18 条请求的送达数。
+
+```sh
+python3.12 -ISB research/project_gate/joint/run.py --check
+python3.12 -ISB research/project_gate/joint/run.py --case host_late
+python3.12 -ISB research/project_gate/joint/run.py --probe transfer_first
+```
 
 ## 改派又改回，旧摘要还能发吗？
 

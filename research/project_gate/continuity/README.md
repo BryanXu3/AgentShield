@@ -35,6 +35,8 @@ We ran 18 fresh synthetic requests with ordinary Odoo 18 Project users. Each row
 
 A [separate PostgreSQL study](../grant/README.md) freezes the approved `host_late` task and changes where the host permission takes effect. [Compare the commit order](https://bryanxu3.github.io/AgentShield/grant.html#board_first) when the publisher has already executed its insert. One final row can represent either an authorized publication or a write committed after withdrawal. The 10 grant schedules and seven concurrency probes are independent of the measurements above.
 
+The [joint rerun](../joint/README.md) returns to all 18 live Odoo requests. [Inspect the late host case](https://bryanxu3.github.io/AgentShield/joint.html#host_late) with both grant and task locks in force, or compare a separate issuing database. The earlier observations above remain unchanged.
+
 ## How the local recipient works
 
 1. The [native fixture](native.py) creates a new Unix-socket-only cluster with two ordinary internal Project users and 20 synthetic tasks. It installs [custom PostgreSQL triggers](watch.sql) before the first queue read. Each request has a host-registered job, task, actor, project and recipient. The fixture uses one trusted local mapping per task and displays all task IDs as Q-17.

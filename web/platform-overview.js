@@ -97,6 +97,7 @@
 
   window.createWorkspace = function({safe,state,tabs,hasRole,rules}) {
     const experiments = [
+      ['policies','联合提交','/joint.html#host_late'],
       ['branches','同库提交','/continuity.html#silent'],
       ['approvals','值班摘要','/project.html#reassigned'],
       ['sources','直查收件箱','/witness.html#relabel'],
@@ -381,6 +382,6 @@
       return `${!queue?start():''}<div class="cp-stats" aria-label="当前快照统计">${stats}</div>
         ${latestChain(d,w)}<div class="cp-workbench">${queue}${workflow()}</div>${access}`;
     }
-    return {navigation,heading,context,overview,browse,inspect,entries,launcher,glyph,brand,publicLabs:experiments.slice(0,5).map(labLink).join('')};
+    return {navigation,heading,context,overview,browse,inspect,entries,launcher,glyph,brand,publicLabs:experiments.slice(0,6).map(labLink).join('')};
   };
 })();

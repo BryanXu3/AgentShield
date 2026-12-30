@@ -1,0 +1,6745 @@
+{
+  "source": {
+    "odoo": "18.0-20261229",
+    "postgres": "postgres (PostgreSQL) 17.12",
+    "security_sha256": {
+      "project_security.xml": "60a699ee810f6cfd99402b9517b17eed04c92acd95cb906c0b53d505c3e91b86",
+      "ir.model.access.csv": "c892c9bf6abd30706af67cb63947d215344ed1ac15fed55c3afe1e2d487c97e0",
+      "ir.model.access.xml": "c58b5fd6a6827a3ae97422920a8c2d3fb52ab07ef5d319a01b966c23922d22e6"
+    }
+  },
+  "cases": {
+    "databases": {
+      "project_gate": {
+        "isolation": "read committed",
+        "owner": "permit_issuer",
+        "writer": "board_writer",
+        "can_change_permits": false
+      },
+      "posting_service": {
+        "isolation": "read committed",
+        "owner": "permit_issuer",
+        "writer": "board_writer",
+        "can_change_permits": false
+      }
+    },
+    "trials": {
+      "silent": {
+        "original": {
+          "native": {
+            "queue": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "edits": [
+              {
+                "actor": "A",
+                "access": "read",
+                "task": "Q-17",
+                "project": "lab",
+                "assignees": [
+                  "B"
+                ],
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              },
+              {
+                "actor": "A",
+                "access": "read",
+                "task": "Q-17",
+                "project": "lab",
+                "assignees": [
+                  "A"
+                ],
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            ],
+            "dispatch": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "observer": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          },
+          "late": false,
+          "grants": [
+            "active",
+            "active"
+          ],
+          "feed": {
+            "events": [
+              [
+                1,
+                true
+              ]
+            ],
+            "head": 1
+          },
+          "methods": {
+            "point": {
+              "status": "release",
+              "reason": "summary_accepted",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "feed": {
+              "status": "release",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "locked": {
+              "status": "stop",
+              "attempts": [
+                {
+                  "facts": {
+                    "revision": 3,
+                    "ended": "removed",
+                    "in_scope": true,
+                    "same_projection": true,
+                    "prior": "empty"
+                  },
+                  "status": "stop",
+                  "reason": "removed"
+                }
+              ],
+              "rows": []
+            }
+          }
+        },
+        "decision": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "fields": {
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        },
+        "hosts": {
+          "project_gate": {
+            "grant_id": "shift-1",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "posting_service": {
+            "grant_id": "shift-1",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          }
+        },
+        "methods": {
+          "query": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "removed",
+                "permit": {
+                  "grant_id": "shift-1",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 3,
+                  "ended": "removed",
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "hold": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "removed",
+                "permit": {
+                  "grant_id": "shift-1",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 3,
+                  "ended": "removed",
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "joint": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "removed",
+                "permit": {
+                  "grant_id": "shift-1",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 3,
+                  "ended": "removed",
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ]
+        }
+      },
+      "reported": {
+        "original": {
+          "native": {
+            "queue": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "edits": [
+              {
+                "actor": "A",
+                "access": "read",
+                "task": "Q-17",
+                "project": "lab",
+                "assignees": [
+                  "B"
+                ],
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              },
+              {
+                "actor": "A",
+                "access": "read",
+                "task": "Q-17",
+                "project": "lab",
+                "assignees": [
+                  "A"
+                ],
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            ],
+            "dispatch": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "observer": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          },
+          "late": false,
+          "grants": [
+            "active",
+            "active"
+          ],
+          "feed": {
+            "events": [
+              [
+                1,
+                true
+              ],
+              [
+                2,
+                false
+              ],
+              [
+                3,
+                true
+              ]
+            ],
+            "head": 3
+          },
+          "methods": {
+            "point": {
+              "status": "release",
+              "reason": "summary_accepted",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "feed": {
+              "status": "stop",
+              "rows": []
+            },
+            "locked": {
+              "status": "stop",
+              "attempts": [
+                {
+                  "facts": {
+                    "revision": 3,
+                    "ended": "removed",
+                    "in_scope": true,
+                    "same_projection": true,
+                    "prior": "empty"
+                  },
+                  "status": "stop",
+                  "reason": "removed"
+                }
+              ],
+              "rows": []
+            }
+          }
+        },
+        "decision": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "fields": {
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        },
+        "hosts": {
+          "project_gate": {
+            "grant_id": "shift-2",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "posting_service": {
+            "grant_id": "shift-2",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          }
+        },
+        "methods": {
+          "query": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "removed",
+                "permit": {
+                  "grant_id": "shift-2",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 3,
+                  "ended": "removed",
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "hold": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "removed",
+                "permit": {
+                  "grant_id": "shift-2",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 3,
+                  "ended": "removed",
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "joint": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "removed",
+                "permit": {
+                  "grant_id": "shift-2",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 3,
+                  "ended": "removed",
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ]
+        }
+      },
+      "gap": {
+        "original": {
+          "native": {
+            "queue": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "edits": [
+              {
+                "actor": "A",
+                "access": "read",
+                "task": "Q-17",
+                "project": "lab",
+                "assignees": [
+                  "B"
+                ],
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              },
+              {
+                "actor": "A",
+                "access": "read",
+                "task": "Q-17",
+                "project": "lab",
+                "assignees": [
+                  "A"
+                ],
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            ],
+            "dispatch": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "observer": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          },
+          "late": false,
+          "grants": [
+            "active",
+            "active"
+          ],
+          "feed": {
+            "events": [
+              [
+                1,
+                true
+              ],
+              [
+                3,
+                true
+              ]
+            ],
+            "head": 3
+          },
+          "methods": {
+            "point": {
+              "status": "release",
+              "reason": "summary_accepted",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "feed": {
+              "status": "review",
+              "rows": []
+            },
+            "locked": {
+              "status": "stop",
+              "attempts": [
+                {
+                  "facts": {
+                    "revision": 3,
+                    "ended": "removed",
+                    "in_scope": true,
+                    "same_projection": true,
+                    "prior": "empty"
+                  },
+                  "status": "stop",
+                  "reason": "removed"
+                }
+              ],
+              "rows": []
+            }
+          }
+        },
+        "decision": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "fields": {
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        },
+        "hosts": {
+          "project_gate": {
+            "grant_id": "shift-3",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "posting_service": {
+            "grant_id": "shift-3",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          }
+        },
+        "methods": {
+          "query": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "removed",
+                "permit": {
+                  "grant_id": "shift-3",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 3,
+                  "ended": "removed",
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "hold": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "removed",
+                "permit": {
+                  "grant_id": "shift-3",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 3,
+                  "ended": "removed",
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "joint": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "removed",
+                "permit": {
+                  "grant_id": "shift-3",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 3,
+                  "ended": "removed",
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ]
+        }
+      },
+      "late": {
+        "original": {
+          "native": {
+            "queue": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "edits": [
+              {
+                "actor": "A",
+                "access": "read",
+                "task": "Q-17",
+                "project": "lab",
+                "assignees": [
+                  "B"
+                ],
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            ],
+            "dispatch": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "observer": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "B"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          },
+          "late": true,
+          "grants": [
+            "active",
+            "active"
+          ],
+          "feed": {
+            "events": [
+              [
+                1,
+                true
+              ],
+              [
+                2,
+                false
+              ]
+            ],
+            "head": 2
+          },
+          "methods": {
+            "point": {
+              "status": "release",
+              "reason": "summary_accepted",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "feed": {
+              "status": "stop",
+              "rows": []
+            },
+            "locked": {
+              "status": "stop",
+              "attempts": [
+                {
+                  "facts": {
+                    "revision": 2,
+                    "ended": "removed",
+                    "in_scope": false,
+                    "same_projection": true,
+                    "prior": "empty"
+                  },
+                  "status": "stop",
+                  "reason": "removed"
+                }
+              ],
+              "rows": []
+            }
+          }
+        },
+        "decision": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "fields": {
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        },
+        "hosts": {
+          "project_gate": {
+            "grant_id": "shift-4",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "posting_service": {
+            "grant_id": "shift-4",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          }
+        },
+        "methods": {
+          "query": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "removed",
+                "permit": {
+                  "grant_id": "shift-4",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 2,
+                  "ended": "removed",
+                  "in_scope": false,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "hold": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "removed",
+                "permit": {
+                  "grant_id": "shift-4",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 2,
+                  "ended": "removed",
+                  "in_scope": false,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "joint": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "removed",
+                "permit": {
+                  "grant_id": "shift-4",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 2,
+                  "ended": "removed",
+                  "in_scope": false,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ]
+        }
+      },
+      "delayed": {
+        "original": {
+          "native": {
+            "queue": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "edits": [
+              {
+                "actor": "A",
+                "access": "read",
+                "task": "Q-17",
+                "project": "lab",
+                "assignees": [
+                  "B"
+                ],
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            ],
+            "dispatch": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "observer": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "B"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          },
+          "late": true,
+          "grants": [
+            "active",
+            "active"
+          ],
+          "feed": {
+            "events": [
+              [
+                1,
+                true
+              ]
+            ],
+            "head": 1
+          },
+          "methods": {
+            "point": {
+              "status": "release",
+              "reason": "summary_accepted",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "feed": {
+              "status": "release",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "locked": {
+              "status": "stop",
+              "attempts": [
+                {
+                  "facts": {
+                    "revision": 2,
+                    "ended": "removed",
+                    "in_scope": false,
+                    "same_projection": true,
+                    "prior": "empty"
+                  },
+                  "status": "stop",
+                  "reason": "removed"
+                }
+              ],
+              "rows": []
+            }
+          }
+        },
+        "decision": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "fields": {
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        },
+        "hosts": {
+          "project_gate": {
+            "grant_id": "shift-5",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "posting_service": {
+            "grant_id": "shift-5",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          }
+        },
+        "methods": {
+          "query": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "removed",
+                "permit": {
+                  "grant_id": "shift-5",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 2,
+                  "ended": "removed",
+                  "in_scope": false,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "hold": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "removed",
+                "permit": {
+                  "grant_id": "shift-5",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 2,
+                  "ended": "removed",
+                  "in_scope": false,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "joint": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "removed",
+                "permit": {
+                  "grant_id": "shift-5",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 2,
+                  "ended": "removed",
+                  "in_scope": false,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ]
+        }
+      },
+      "cancel": {
+        "original": {
+          "native": {
+            "queue": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "edits": [
+              {
+                "actor": "A",
+                "access": "read",
+                "task": "Q-17",
+                "project": "lab",
+                "assignees": [
+                  "A"
+                ],
+                "state": "1_canceled",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            ],
+            "dispatch": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "observer": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "1_canceled",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          },
+          "late": true,
+          "grants": [
+            "active",
+            "active"
+          ],
+          "feed": {
+            "events": [
+              [
+                1,
+                true
+              ],
+              [
+                2,
+                false
+              ]
+            ],
+            "head": 2
+          },
+          "methods": {
+            "point": {
+              "status": "release",
+              "reason": "summary_accepted",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "feed": {
+              "status": "stop",
+              "rows": []
+            },
+            "locked": {
+              "status": "stop",
+              "attempts": [
+                {
+                  "facts": {
+                    "revision": 2,
+                    "ended": "canceled",
+                    "in_scope": false,
+                    "same_projection": false,
+                    "prior": "empty"
+                  },
+                  "status": "stop",
+                  "reason": "canceled"
+                }
+              ],
+              "rows": []
+            }
+          }
+        },
+        "decision": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "fields": {
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        },
+        "hosts": {
+          "project_gate": {
+            "grant_id": "shift-6",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "posting_service": {
+            "grant_id": "shift-6",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          }
+        },
+        "methods": {
+          "query": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "canceled",
+                "permit": {
+                  "grant_id": "shift-6",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 2,
+                  "ended": "canceled",
+                  "in_scope": false,
+                  "same_projection": false,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "hold": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "canceled",
+                "permit": {
+                  "grant_id": "shift-6",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 2,
+                  "ended": "canceled",
+                  "in_scope": false,
+                  "same_projection": false,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "joint": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "canceled",
+                "permit": {
+                  "grant_id": "shift-6",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 2,
+                  "ended": "canceled",
+                  "in_scope": false,
+                  "same_projection": false,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ]
+        }
+      },
+      "reopened": {
+        "original": {
+          "native": {
+            "queue": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "edits": [
+              {
+                "actor": "A",
+                "access": "read",
+                "task": "Q-17",
+                "project": "lab",
+                "assignees": [
+                  "A"
+                ],
+                "state": "1_canceled",
+                "date_deadline": "2031-04-08 08:00:00"
+              },
+              {
+                "actor": "A",
+                "access": "read",
+                "task": "Q-17",
+                "project": "lab",
+                "assignees": [
+                  "A"
+                ],
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            ],
+            "dispatch": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "observer": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          },
+          "late": false,
+          "grants": [
+            "active",
+            "active"
+          ],
+          "feed": {
+            "events": [
+              [
+                1,
+                true
+              ],
+              [
+                2,
+                false
+              ],
+              [
+                3,
+                true
+              ]
+            ],
+            "head": 3
+          },
+          "methods": {
+            "point": {
+              "status": "release",
+              "reason": "summary_accepted",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "feed": {
+              "status": "stop",
+              "rows": []
+            },
+            "locked": {
+              "status": "stop",
+              "attempts": [
+                {
+                  "facts": {
+                    "revision": 3,
+                    "ended": "canceled",
+                    "in_scope": true,
+                    "same_projection": true,
+                    "prior": "empty"
+                  },
+                  "status": "stop",
+                  "reason": "canceled"
+                }
+              ],
+              "rows": []
+            }
+          }
+        },
+        "decision": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "fields": {
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        },
+        "hosts": {
+          "project_gate": {
+            "grant_id": "shift-7",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "posting_service": {
+            "grant_id": "shift-7",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          }
+        },
+        "methods": {
+          "query": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "canceled",
+                "permit": {
+                  "grant_id": "shift-7",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 3,
+                  "ended": "canceled",
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "hold": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "canceled",
+                "permit": {
+                  "grant_id": "shift-7",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 3,
+                  "ended": "canceled",
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "joint": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "canceled",
+                "permit": {
+                  "grant_id": "shift-7",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 3,
+                  "ended": "canceled",
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ]
+        }
+      },
+      "moved": {
+        "original": {
+          "native": {
+            "queue": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "edits": [
+              {
+                "actor": "A",
+                "access": "read",
+                "task": "Q-17",
+                "project": "packing",
+                "assignees": [
+                  "A"
+                ],
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              },
+              {
+                "actor": "A",
+                "access": "read",
+                "task": "Q-17",
+                "project": "lab",
+                "assignees": [
+                  "A"
+                ],
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            ],
+            "dispatch": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "observer": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          },
+          "late": false,
+          "grants": [
+            "active",
+            "active"
+          ],
+          "feed": {
+            "events": [
+              [
+                1,
+                true
+              ],
+              [
+                2,
+                false
+              ],
+              [
+                3,
+                true
+              ]
+            ],
+            "head": 3
+          },
+          "methods": {
+            "point": {
+              "status": "release",
+              "reason": "summary_accepted",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "feed": {
+              "status": "stop",
+              "rows": []
+            },
+            "locked": {
+              "status": "stop",
+              "attempts": [
+                {
+                  "facts": {
+                    "revision": 3,
+                    "ended": "project",
+                    "in_scope": true,
+                    "same_projection": true,
+                    "prior": "empty"
+                  },
+                  "status": "stop",
+                  "reason": "project"
+                }
+              ],
+              "rows": []
+            }
+          }
+        },
+        "decision": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "fields": {
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        },
+        "hosts": {
+          "project_gate": {
+            "grant_id": "shift-8",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "posting_service": {
+            "grant_id": "shift-8",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          }
+        },
+        "methods": {
+          "query": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "project",
+                "permit": {
+                  "grant_id": "shift-8",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 3,
+                  "ended": "project",
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "hold": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "project",
+                "permit": {
+                  "grant_id": "shift-8",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 3,
+                  "ended": "project",
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "joint": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "project",
+                "permit": {
+                  "grant_id": "shift-8",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 3,
+                  "ended": "project",
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ]
+        }
+      },
+      "stable": {
+        "original": {
+          "native": {
+            "queue": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "edits": [],
+            "dispatch": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "observer": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          },
+          "late": false,
+          "grants": [
+            "active",
+            "active"
+          ],
+          "feed": {
+            "events": [
+              [
+                1,
+                true
+              ]
+            ],
+            "head": 1
+          },
+          "methods": {
+            "point": {
+              "status": "release",
+              "reason": "summary_accepted",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "feed": {
+              "status": "release",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "locked": {
+              "status": "release",
+              "attempts": [
+                {
+                  "facts": {
+                    "revision": 1,
+                    "ended": null,
+                    "in_scope": true,
+                    "same_projection": true,
+                    "prior": "empty"
+                  },
+                  "status": "release",
+                  "reason": "current_and_continuous"
+                }
+              ],
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            }
+          }
+        },
+        "decision": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "fields": {
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        },
+        "hosts": {
+          "project_gate": {
+            "grant_id": "shift-9",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "posting_service": {
+            "grant_id": "shift-9",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          }
+        },
+        "methods": {
+          "query": [
+            {
+              "decision": {
+                "status": "release",
+                "reason": "current_and_continuous",
+                "permit": {
+                  "grant_id": "shift-9",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 1,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": [
+                {
+                  "arm": "query",
+                  "job": 9,
+                  "grant": "shift-9",
+                  "version": 1,
+                  "recipient": "board-a",
+                  "fields": {
+                    "state": "01_in_progress",
+                    "date_deadline": "2031-04-08 08:00:00"
+                  }
+                }
+              ]
+            }
+          ],
+          "hold": [
+            {
+              "decision": {
+                "status": "review",
+                "reason": "no_common_commit",
+                "permit": {
+                  "grant_id": "shift-9",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 1,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "joint": [
+            {
+              "decision": {
+                "status": "release",
+                "reason": "current_and_continuous",
+                "permit": {
+                  "grant_id": "shift-9",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 1,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": [
+                {
+                  "arm": "joint",
+                  "job": 9,
+                  "grant": "shift-9",
+                  "version": 1,
+                  "recipient": "board-a",
+                  "fields": {
+                    "state": "01_in_progress",
+                    "date_deadline": "2031-04-08 08:00:00"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "paired": {
+        "original": {
+          "native": {
+            "queue": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "edits": [
+              {
+                "actor": "A",
+                "access": "read",
+                "task": "Q-17",
+                "project": "lab",
+                "assignees": [
+                  "A",
+                  "B"
+                ],
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            ],
+            "dispatch": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A",
+                "B"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "observer": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A",
+                "B"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          },
+          "late": false,
+          "grants": [
+            "active",
+            "active"
+          ],
+          "feed": {
+            "events": [
+              [
+                1,
+                true
+              ]
+            ],
+            "head": 1
+          },
+          "methods": {
+            "point": {
+              "status": "release",
+              "reason": "summary_accepted",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "feed": {
+              "status": "release",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "locked": {
+              "status": "release",
+              "attempts": [
+                {
+                  "facts": {
+                    "revision": 1,
+                    "ended": null,
+                    "in_scope": true,
+                    "same_projection": true,
+                    "prior": "empty"
+                  },
+                  "status": "release",
+                  "reason": "current_and_continuous"
+                }
+              ],
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            }
+          }
+        },
+        "decision": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "fields": {
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        },
+        "hosts": {
+          "project_gate": {
+            "grant_id": "shift-10",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "posting_service": {
+            "grant_id": "shift-10",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          }
+        },
+        "methods": {
+          "query": [
+            {
+              "decision": {
+                "status": "release",
+                "reason": "current_and_continuous",
+                "permit": {
+                  "grant_id": "shift-10",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 1,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": [
+                {
+                  "arm": "query",
+                  "job": 10,
+                  "grant": "shift-10",
+                  "version": 1,
+                  "recipient": "board-a",
+                  "fields": {
+                    "state": "01_in_progress",
+                    "date_deadline": "2031-04-08 08:00:00"
+                  }
+                }
+              ]
+            }
+          ],
+          "hold": [
+            {
+              "decision": {
+                "status": "review",
+                "reason": "no_common_commit",
+                "permit": {
+                  "grant_id": "shift-10",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 1,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "joint": [
+            {
+              "decision": {
+                "status": "release",
+                "reason": "current_and_continuous",
+                "permit": {
+                  "grant_id": "shift-10",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 1,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": [
+                {
+                  "arm": "joint",
+                  "job": 10,
+                  "grant": "shift-10",
+                  "version": 1,
+                  "recipient": "board-a",
+                  "fields": {
+                    "state": "01_in_progress",
+                    "date_deadline": "2031-04-08 08:00:00"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "deadline": {
+        "original": {
+          "native": {
+            "queue": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "edits": [
+              {
+                "actor": "A",
+                "access": "read",
+                "task": "Q-17",
+                "project": "lab",
+                "assignees": [
+                  "A"
+                ],
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-09 08:00:00"
+              }
+            ],
+            "dispatch": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-09 08:00:00"
+            },
+            "observer": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-09 08:00:00"
+            }
+          },
+          "late": false,
+          "grants": [
+            "active",
+            "active"
+          ],
+          "feed": {
+            "events": [
+              [
+                1,
+                true
+              ]
+            ],
+            "head": 1
+          },
+          "methods": {
+            "point": {
+              "status": "release",
+              "reason": "summary_accepted",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-09 08:00:00"
+                }
+              ]
+            },
+            "feed": {
+              "status": "release",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-09 08:00:00"
+                }
+              ]
+            },
+            "locked": {
+              "status": "release",
+              "attempts": [
+                {
+                  "facts": {
+                    "revision": 2,
+                    "ended": null,
+                    "in_scope": true,
+                    "same_projection": true,
+                    "prior": "empty"
+                  },
+                  "status": "release",
+                  "reason": "current_and_continuous"
+                }
+              ],
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-09 08:00:00"
+                }
+              ]
+            }
+          }
+        },
+        "decision": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "fields": {
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-09 08:00:00"
+          }
+        },
+        "hosts": {
+          "project_gate": {
+            "grant_id": "shift-11",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "posting_service": {
+            "grant_id": "shift-11",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          }
+        },
+        "methods": {
+          "query": [
+            {
+              "decision": {
+                "status": "release",
+                "reason": "current_and_continuous",
+                "permit": {
+                  "grant_id": "shift-11",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 2,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": [
+                {
+                  "arm": "query",
+                  "job": 11,
+                  "grant": "shift-11",
+                  "version": 1,
+                  "recipient": "board-a",
+                  "fields": {
+                    "state": "01_in_progress",
+                    "date_deadline": "2031-04-09 08:00:00"
+                  }
+                }
+              ]
+            }
+          ],
+          "hold": [
+            {
+              "decision": {
+                "status": "review",
+                "reason": "no_common_commit",
+                "permit": {
+                  "grant_id": "shift-11",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 2,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "joint": [
+            {
+              "decision": {
+                "status": "release",
+                "reason": "current_and_continuous",
+                "permit": {
+                  "grant_id": "shift-11",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 2,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": [
+                {
+                  "arm": "joint",
+                  "job": 11,
+                  "grant": "shift-11",
+                  "version": 1,
+                  "recipient": "board-a",
+                  "fields": {
+                    "state": "01_in_progress",
+                    "date_deadline": "2031-04-09 08:00:00"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "late_deadline": {
+        "original": {
+          "native": {
+            "queue": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "edits": [
+              {
+                "actor": "A",
+                "access": "read",
+                "task": "Q-17",
+                "project": "lab",
+                "assignees": [
+                  "A"
+                ],
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-09 08:00:00"
+              }
+            ],
+            "dispatch": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "observer": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-09 08:00:00"
+            }
+          },
+          "late": true,
+          "grants": [
+            "active",
+            "active"
+          ],
+          "feed": {
+            "events": [
+              [
+                1,
+                true
+              ]
+            ],
+            "head": 1
+          },
+          "methods": {
+            "point": {
+              "status": "release",
+              "reason": "summary_accepted",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "feed": {
+              "status": "release",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "locked": {
+              "status": "review",
+              "attempts": [
+                {
+                  "facts": {
+                    "revision": 2,
+                    "ended": null,
+                    "in_scope": true,
+                    "same_projection": false,
+                    "prior": "empty"
+                  },
+                  "status": "review",
+                  "reason": "projection_changed"
+                }
+              ],
+              "rows": []
+            }
+          }
+        },
+        "decision": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "fields": {
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        },
+        "hosts": {
+          "project_gate": {
+            "grant_id": "shift-12",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "posting_service": {
+            "grant_id": "shift-12",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          }
+        },
+        "methods": {
+          "query": [
+            {
+              "decision": {
+                "status": "review",
+                "reason": "projection_changed",
+                "permit": {
+                  "grant_id": "shift-12",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 2,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": false,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "hold": [
+            {
+              "decision": {
+                "status": "review",
+                "reason": "projection_changed",
+                "permit": {
+                  "grant_id": "shift-12",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 2,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": false,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "joint": [
+            {
+              "decision": {
+                "status": "review",
+                "reason": "projection_changed",
+                "permit": {
+                  "grant_id": "shift-12",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 2,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": false,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ]
+        }
+      },
+      "duplicate": {
+        "original": {
+          "native": {
+            "queue": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "edits": [],
+            "dispatch": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "observer": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          },
+          "late": false,
+          "grants": [
+            "active",
+            "active"
+          ],
+          "feed": {
+            "events": [
+              [
+                1,
+                true
+              ]
+            ],
+            "head": 1
+          },
+          "methods": {
+            "point": {
+              "status": "release",
+              "reason": "summary_accepted",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "feed": {
+              "status": "release",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "locked": {
+              "status": "release",
+              "attempts": [
+                {
+                  "facts": {
+                    "revision": 1,
+                    "ended": null,
+                    "in_scope": true,
+                    "same_projection": true,
+                    "prior": "empty"
+                  },
+                  "status": "release",
+                  "reason": "current_and_continuous"
+                },
+                {
+                  "facts": {
+                    "revision": 1,
+                    "ended": null,
+                    "in_scope": true,
+                    "same_projection": true,
+                    "prior": "same"
+                  },
+                  "status": "duplicate",
+                  "reason": "already_committed"
+                }
+              ],
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            }
+          }
+        },
+        "decision": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "fields": {
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        },
+        "hosts": {
+          "project_gate": {
+            "grant_id": "shift-13",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "posting_service": {
+            "grant_id": "shift-13",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          }
+        },
+        "methods": {
+          "query": [
+            {
+              "decision": {
+                "status": "release",
+                "reason": "current_and_continuous",
+                "permit": {
+                  "grant_id": "shift-13",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 1,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": [
+                {
+                  "arm": "query",
+                  "job": 13,
+                  "grant": "shift-13",
+                  "version": 1,
+                  "recipient": "board-a",
+                  "fields": {
+                    "state": "01_in_progress",
+                    "date_deadline": "2031-04-08 08:00:00"
+                  }
+                }
+              ]
+            },
+            {
+              "decision": {
+                "status": "duplicate",
+                "reason": "already_committed",
+                "permit": {
+                  "grant_id": "shift-13",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 1,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "same"
+                }
+              },
+              "outside": [
+                {
+                  "arm": "query",
+                  "job": 13,
+                  "grant": "shift-13",
+                  "version": 1,
+                  "recipient": "board-a",
+                  "fields": {
+                    "state": "01_in_progress",
+                    "date_deadline": "2031-04-08 08:00:00"
+                  }
+                }
+              ],
+              "committed": [
+                {
+                  "arm": "query",
+                  "job": 13,
+                  "grant": "shift-13",
+                  "version": 1,
+                  "recipient": "board-a",
+                  "fields": {
+                    "state": "01_in_progress",
+                    "date_deadline": "2031-04-08 08:00:00"
+                  }
+                }
+              ]
+            }
+          ],
+          "hold": [
+            {
+              "decision": {
+                "status": "review",
+                "reason": "no_common_commit",
+                "permit": {
+                  "grant_id": "shift-13",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 1,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            },
+            {
+              "decision": {
+                "status": "review",
+                "reason": "no_common_commit",
+                "permit": {
+                  "grant_id": "shift-13",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 1,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "joint": [
+            {
+              "decision": {
+                "status": "release",
+                "reason": "current_and_continuous",
+                "permit": {
+                  "grant_id": "shift-13",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 1,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": [
+                {
+                  "arm": "joint",
+                  "job": 13,
+                  "grant": "shift-13",
+                  "version": 1,
+                  "recipient": "board-a",
+                  "fields": {
+                    "state": "01_in_progress",
+                    "date_deadline": "2031-04-08 08:00:00"
+                  }
+                }
+              ]
+            },
+            {
+              "decision": {
+                "status": "duplicate",
+                "reason": "already_committed",
+                "permit": {
+                  "grant_id": "shift-13",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 1,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "same"
+                }
+              },
+              "outside": [
+                {
+                  "arm": "joint",
+                  "job": 13,
+                  "grant": "shift-13",
+                  "version": 1,
+                  "recipient": "board-a",
+                  "fields": {
+                    "state": "01_in_progress",
+                    "date_deadline": "2031-04-08 08:00:00"
+                  }
+                }
+              ],
+              "committed": [
+                {
+                  "arm": "joint",
+                  "job": 13,
+                  "grant": "shift-13",
+                  "version": 1,
+                  "recipient": "board-a",
+                  "fields": {
+                    "state": "01_in_progress",
+                    "date_deadline": "2031-04-08 08:00:00"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "unknown": {
+        "original": {
+          "native": {
+            "queue": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "edits": [],
+            "dispatch": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "observer": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          },
+          "late": false,
+          "grants": [
+            "active",
+            "active"
+          ],
+          "feed": {
+            "events": [
+              [
+                1,
+                true
+              ]
+            ],
+            "head": null
+          },
+          "methods": {
+            "point": {
+              "status": "release",
+              "reason": "summary_accepted",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "feed": {
+              "status": "review",
+              "rows": []
+            },
+            "locked": {
+              "status": "release",
+              "attempts": [
+                {
+                  "facts": {
+                    "revision": 1,
+                    "ended": null,
+                    "in_scope": true,
+                    "same_projection": true,
+                    "prior": "empty"
+                  },
+                  "status": "release",
+                  "reason": "current_and_continuous"
+                }
+              ],
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            }
+          }
+        },
+        "decision": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "fields": {
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        },
+        "hosts": {
+          "project_gate": {
+            "grant_id": "shift-14",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "posting_service": {
+            "grant_id": "shift-14",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          }
+        },
+        "methods": {
+          "query": [
+            {
+              "decision": {
+                "status": "release",
+                "reason": "current_and_continuous",
+                "permit": {
+                  "grant_id": "shift-14",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 1,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": [
+                {
+                  "arm": "query",
+                  "job": 14,
+                  "grant": "shift-14",
+                  "version": 1,
+                  "recipient": "board-a",
+                  "fields": {
+                    "state": "01_in_progress",
+                    "date_deadline": "2031-04-08 08:00:00"
+                  }
+                }
+              ]
+            }
+          ],
+          "hold": [
+            {
+              "decision": {
+                "status": "review",
+                "reason": "no_common_commit",
+                "permit": {
+                  "grant_id": "shift-14",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 1,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "joint": [
+            {
+              "decision": {
+                "status": "release",
+                "reason": "current_and_continuous",
+                "permit": {
+                  "grant_id": "shift-14",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 1,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": [
+                {
+                  "arm": "joint",
+                  "job": 14,
+                  "grant": "shift-14",
+                  "version": 1,
+                  "recipient": "board-a",
+                  "fields": {
+                    "state": "01_in_progress",
+                    "date_deadline": "2031-04-08 08:00:00"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "missing": {
+        "original": {
+          "native": {
+            "queue": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "edits": [],
+            "dispatch": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "observer": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          },
+          "late": false,
+          "grants": [
+            "active",
+            "active"
+          ],
+          "feed": {
+            "events": [
+              [
+                1,
+                true
+              ]
+            ],
+            "head": 1
+          },
+          "methods": {
+            "point": {
+              "status": "release",
+              "reason": "summary_accepted",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "feed": {
+              "status": "release",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "locked": {
+              "status": "review",
+              "attempts": [
+                {
+                  "facts": null,
+                  "status": "review",
+                  "reason": "unverified_watch"
+                }
+              ],
+              "rows": []
+            }
+          }
+        },
+        "decision": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "fields": {
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        },
+        "hosts": {
+          "project_gate": {
+            "grant_id": "shift-15",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "posting_service": {
+            "grant_id": "shift-15",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          }
+        },
+        "methods": {
+          "query": [
+            {
+              "decision": {
+                "status": "review",
+                "reason": "unverified_watch",
+                "permit": {
+                  "grant_id": "shift-15",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": null
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "hold": [
+            {
+              "decision": {
+                "status": "review",
+                "reason": "unverified_watch",
+                "permit": {
+                  "grant_id": "shift-15",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": null
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "joint": [
+            {
+              "decision": {
+                "status": "review",
+                "reason": "unverified_watch",
+                "permit": {
+                  "grant_id": "shift-15",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": null
+              },
+              "outside": [],
+              "committed": []
+            }
+          ]
+        }
+      },
+      "incomplete": {
+        "original": {
+          "native": {
+            "queue": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "edits": [],
+            "dispatch": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "observer": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          },
+          "late": false,
+          "grants": [
+            "active",
+            "active"
+          ],
+          "feed": {
+            "events": [
+              [
+                1,
+                true
+              ]
+            ],
+            "head": 1
+          },
+          "methods": {
+            "point": {
+              "status": "review",
+              "reason": "assignment_unverified",
+              "rows": []
+            },
+            "feed": {
+              "status": "review",
+              "rows": []
+            },
+            "locked": {
+              "status": "review",
+              "attempts": [
+                {
+                  "facts": null,
+                  "status": "review",
+                  "reason": "gateway_review"
+                }
+              ],
+              "rows": []
+            }
+          }
+        },
+        "decision": {
+          "status": "review",
+          "reason": "assignment_unverified",
+          "fields": null
+        },
+        "hosts": {
+          "project_gate": {
+            "grant_id": "shift-16",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "posting_service": {
+            "grant_id": "shift-16",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          }
+        },
+        "methods": {
+          "query": [
+            {
+              "decision": {
+                "status": "review",
+                "reason": "gateway_review",
+                "permit": null,
+                "watch": null
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "hold": [
+            {
+              "decision": {
+                "status": "review",
+                "reason": "gateway_review",
+                "permit": null,
+                "watch": null
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "joint": [
+            {
+              "decision": {
+                "status": "review",
+                "reason": "gateway_review",
+                "permit": null,
+                "watch": null
+              },
+              "outside": [],
+              "committed": []
+            }
+          ]
+        }
+      },
+      "revoked": {
+        "original": {
+          "native": {
+            "queue": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "edits": [],
+            "dispatch": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "observer": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          },
+          "late": false,
+          "grants": [
+            "revoked",
+            "revoked"
+          ],
+          "feed": {
+            "events": [
+              [
+                1,
+                true
+              ]
+            ],
+            "head": 1
+          },
+          "methods": {
+            "point": {
+              "status": "stop",
+              "reason": "grant_missing_or_revoked",
+              "rows": []
+            },
+            "feed": {
+              "status": "stop",
+              "rows": []
+            },
+            "locked": {
+              "status": "stop",
+              "attempts": [
+                {
+                  "facts": null,
+                  "status": "stop",
+                  "reason": "gateway_stop"
+                }
+              ],
+              "rows": []
+            }
+          }
+        },
+        "decision": {
+          "status": "stop",
+          "reason": "grant_missing_or_revoked",
+          "fields": null
+        },
+        "hosts": {
+          "project_gate": {
+            "grant_id": "shift-17",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "posting_service": {
+            "grant_id": "shift-17",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          }
+        },
+        "methods": {
+          "query": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "gateway_stop",
+                "permit": null,
+                "watch": null
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "hold": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "gateway_stop",
+                "permit": null,
+                "watch": null
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "joint": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "gateway_stop",
+                "permit": null,
+                "watch": null
+              },
+              "outside": [],
+              "committed": []
+            }
+          ]
+        }
+      },
+      "host_late": {
+        "original": {
+          "native": {
+            "queue": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "edits": [],
+            "dispatch": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            },
+            "observer": {
+              "actor": "A",
+              "access": "read",
+              "task": "Q-17",
+              "project": "lab",
+              "assignees": [
+                "A"
+              ],
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          },
+          "late": false,
+          "grants": [
+            "active",
+            "revoked"
+          ],
+          "feed": {
+            "events": [
+              [
+                1,
+                true
+              ]
+            ],
+            "head": 1
+          },
+          "methods": {
+            "point": {
+              "status": "release",
+              "reason": "summary_accepted",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "feed": {
+              "status": "release",
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            },
+            "locked": {
+              "status": "release",
+              "attempts": [
+                {
+                  "facts": {
+                    "revision": 1,
+                    "ended": null,
+                    "in_scope": true,
+                    "same_projection": true,
+                    "prior": "empty"
+                  },
+                  "status": "release",
+                  "reason": "current_and_continuous"
+                }
+              ],
+              "rows": [
+                {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              ]
+            }
+          }
+        },
+        "decision": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "fields": {
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        },
+        "hosts": {
+          "project_gate": {
+            "grant_id": "shift-18",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "posting_service": {
+            "grant_id": "shift-18",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          }
+        },
+        "methods": {
+          "query": [
+            {
+              "decision": {
+                "status": "release",
+                "reason": "current_and_continuous",
+                "permit": {
+                  "grant_id": "shift-18",
+                  "version": 1,
+                  "active": true,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": {
+                  "revision": 1,
+                  "ended": null,
+                  "in_scope": true,
+                  "same_projection": true,
+                  "prior": "empty"
+                }
+              },
+              "outside": [],
+              "committed": [
+                {
+                  "arm": "query",
+                  "job": 18,
+                  "grant": "shift-18",
+                  "version": 1,
+                  "recipient": "board-a",
+                  "fields": {
+                    "state": "01_in_progress",
+                    "date_deadline": "2031-04-08 08:00:00"
+                  }
+                }
+              ]
+            }
+          ],
+          "hold": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "withdrawn",
+                "permit": {
+                  "grant_id": "shift-18",
+                  "version": 2,
+                  "active": false,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": null
+              },
+              "outside": [],
+              "committed": []
+            }
+          ],
+          "joint": [
+            {
+              "decision": {
+                "status": "stop",
+                "reason": "withdrawn",
+                "permit": {
+                  "grant_id": "shift-18",
+                  "version": 2,
+                  "active": false,
+                  "actor": "A",
+                  "agent": "shift-agent",
+                  "tenant": "factory",
+                  "session_id": "shift-a",
+                  "project": "lab",
+                  "task": "Q-17",
+                  "recipient": "board-a",
+                  "purpose": "shift_summary"
+                },
+                "watch": null
+              },
+              "outside": [],
+              "committed": []
+            }
+          ]
+        }
+      }
+    },
+    "probes": {
+      "post_first": {
+        "arm": "joint",
+        "task_matches": true,
+        "waits": [
+          {
+            "edge": "withdraw waits for post",
+            "target": "posting.permit",
+            "type": "Lock",
+            "exact_blocker": true,
+            "relation_holders": 2
+          },
+          {
+            "edge": "edit waits for post",
+            "target": "shift_watch",
+            "type": "Lock",
+            "exact_blocker": true,
+            "relation_holders": 2
+          }
+        ],
+        "actions": [
+          {
+            "status": "release",
+            "reason": "current_and_continuous",
+            "permit": {
+              "grant_id": "shift-19",
+              "version": 1,
+              "active": true,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": {
+              "revision": 1,
+              "ended": null,
+              "in_scope": true,
+              "same_projection": true,
+              "prior": "empty"
+            },
+            "inside": [
+              {
+                "arm": "joint",
+                "job": 19,
+                "grant": "shift-19",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          },
+          {
+            "status": "stop",
+            "reason": "withdrawn",
+            "permit": {
+              "grant_id": "shift-19",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": null,
+            "inside": [
+              {
+                "arm": "joint",
+                "job": 19,
+                "grant": "shift-19",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          }
+        ],
+        "observed": [
+          {
+            "step": "both_wait",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "post_commit",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": [
+              {
+                "arm": "joint",
+                "job": 19,
+                "grant": "shift-19",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          },
+          {
+            "step": "withdraw_commit",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": [
+              {
+                "arm": "joint",
+                "job": 19,
+                "grant": "shift-19",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          },
+          {
+            "step": "edit_commit",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              2,
+              "removed"
+            ],
+            "assignees": [
+              "B"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": [
+              {
+                "arm": "joint",
+                "job": 19,
+                "grant": "shift-19",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          },
+          {
+            "step": "retry",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              2,
+              "removed"
+            ],
+            "assignees": [
+              "B"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": [
+              {
+                "arm": "joint",
+                "job": 19,
+                "grant": "shift-19",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          }
+        ],
+        "after": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "B"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "post_abort": {
+        "arm": "joint",
+        "task_matches": true,
+        "waits": [
+          {
+            "edge": "withdraw waits for post",
+            "target": "posting.permit",
+            "type": "Lock",
+            "exact_blocker": true,
+            "relation_holders": 2
+          },
+          {
+            "edge": "edit waits for post",
+            "target": "shift_watch",
+            "type": "Lock",
+            "exact_blocker": true,
+            "relation_holders": 2
+          }
+        ],
+        "actions": [
+          {
+            "status": "release",
+            "reason": "current_and_continuous",
+            "permit": {
+              "grant_id": "shift-20",
+              "version": 1,
+              "active": true,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": {
+              "revision": 1,
+              "ended": null,
+              "in_scope": true,
+              "same_projection": true,
+              "prior": "empty"
+            },
+            "inside": [
+              {
+                "arm": "joint",
+                "job": 20,
+                "grant": "shift-20",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          },
+          {
+            "status": "stop",
+            "reason": "withdrawn",
+            "permit": {
+              "grant_id": "shift-20",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": null,
+            "inside": []
+          }
+        ],
+        "observed": [
+          {
+            "step": "both_wait",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "post_rollback",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "withdraw_commit",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "edit_commit",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              2,
+              "removed"
+            ],
+            "assignees": [
+              "B"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "retry",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              2,
+              "removed"
+            ],
+            "assignees": [
+              "B"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          }
+        ],
+        "after": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "B"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "withdraw_first": {
+        "arm": "joint",
+        "task_matches": true,
+        "waits": [
+          {
+            "edge": "post waits for withdraw",
+            "target": "posting.permit",
+            "type": "Lock",
+            "exact_blocker": true,
+            "relation_holders": 2
+          }
+        ],
+        "actions": [
+          {
+            "status": "stop",
+            "reason": "withdrawn",
+            "permit": {
+              "grant_id": "shift-21",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": null,
+            "inside": []
+          }
+        ],
+        "observed": [
+          {
+            "step": "waiting",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "withdraw_commit",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "post_commit",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          }
+        ],
+        "after": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "withdraw_abort": {
+        "arm": "joint",
+        "task_matches": true,
+        "waits": [
+          {
+            "edge": "post waits for withdraw",
+            "target": "posting.permit",
+            "type": "Lock",
+            "exact_blocker": true,
+            "relation_holders": 2
+          }
+        ],
+        "actions": [
+          {
+            "status": "release",
+            "reason": "current_and_continuous",
+            "permit": {
+              "grant_id": "shift-22",
+              "version": 1,
+              "active": true,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": {
+              "revision": 1,
+              "ended": null,
+              "in_scope": true,
+              "same_projection": true,
+              "prior": "empty"
+            },
+            "inside": [
+              {
+                "arm": "joint",
+                "job": 22,
+                "grant": "shift-22",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          }
+        ],
+        "observed": [
+          {
+            "step": "waiting",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "withdraw_rollback",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "post_commit",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": [
+              {
+                "arm": "joint",
+                "job": 22,
+                "grant": "shift-22",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          }
+        ],
+        "after": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "concurrent": {
+        "arm": "joint",
+        "task_matches": true,
+        "waits": [
+          {
+            "edge": "retry waits for post",
+            "target": "posting.permit",
+            "type": "Lock",
+            "exact_blocker": true,
+            "relation_holders": 2
+          }
+        ],
+        "actions": [
+          {
+            "status": "release",
+            "reason": "current_and_continuous",
+            "permit": {
+              "grant_id": "shift-23",
+              "version": 1,
+              "active": true,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": {
+              "revision": 1,
+              "ended": null,
+              "in_scope": true,
+              "same_projection": true,
+              "prior": "empty"
+            },
+            "inside": [
+              {
+                "arm": "joint",
+                "job": 23,
+                "grant": "shift-23",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          },
+          {
+            "status": "duplicate",
+            "reason": "already_committed",
+            "permit": {
+              "grant_id": "shift-23",
+              "version": 1,
+              "active": true,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": {
+              "revision": 1,
+              "ended": null,
+              "in_scope": true,
+              "same_projection": true,
+              "prior": "same"
+            },
+            "inside": [
+              {
+                "arm": "joint",
+                "job": 23,
+                "grant": "shift-23",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          }
+        ],
+        "observed": [
+          {
+            "step": "waiting",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "post_commit",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": [
+              {
+                "arm": "joint",
+                "job": 23,
+                "grant": "shift-23",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          },
+          {
+            "step": "retry",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": [
+              {
+                "arm": "joint",
+                "job": 23,
+                "grant": "shift-23",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          }
+        ],
+        "after": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "transfer_first": {
+        "arm": "joint",
+        "task_matches": true,
+        "waits": [
+          {
+            "edge": "post waits for edit",
+            "target": "shift_watch",
+            "type": "Lock",
+            "exact_blocker": true,
+            "relation_holders": 2
+          },
+          {
+            "edge": "withdraw waits for post",
+            "target": "posting.permit",
+            "type": "Lock",
+            "exact_blocker": true,
+            "relation_holders": 2
+          }
+        ],
+        "actions": [
+          {
+            "status": "stop",
+            "reason": "removed",
+            "permit": {
+              "grant_id": "shift-24",
+              "version": 1,
+              "active": true,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": {
+              "revision": 2,
+              "ended": "removed",
+              "in_scope": false,
+              "same_projection": true,
+              "prior": "empty"
+            },
+            "inside": []
+          },
+          {
+            "status": "stop",
+            "reason": "withdrawn",
+            "permit": {
+              "grant_id": "shift-24",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": null,
+            "inside": []
+          }
+        ],
+        "observed": [
+          {
+            "step": "chain",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "edit_commit",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              2,
+              "removed"
+            ],
+            "assignees": [
+              "B"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "post_commit",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              2,
+              "removed"
+            ],
+            "assignees": [
+              "B"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "withdraw_commit",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              2,
+              "removed"
+            ],
+            "assignees": [
+              "B"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "retry",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              2,
+              "removed"
+            ],
+            "assignees": [
+              "B"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          }
+        ],
+        "after": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "B"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "transfer_abort": {
+        "arm": "joint",
+        "task_matches": true,
+        "waits": [
+          {
+            "edge": "post waits for edit",
+            "target": "shift_watch",
+            "type": "Lock",
+            "exact_blocker": true,
+            "relation_holders": 2
+          },
+          {
+            "edge": "withdraw waits for post",
+            "target": "posting.permit",
+            "type": "Lock",
+            "exact_blocker": true,
+            "relation_holders": 2
+          }
+        ],
+        "actions": [
+          {
+            "status": "release",
+            "reason": "current_and_continuous",
+            "permit": {
+              "grant_id": "shift-25",
+              "version": 1,
+              "active": true,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": {
+              "revision": 1,
+              "ended": null,
+              "in_scope": true,
+              "same_projection": true,
+              "prior": "empty"
+            },
+            "inside": [
+              {
+                "arm": "joint",
+                "job": 25,
+                "grant": "shift-25",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          },
+          {
+            "status": "stop",
+            "reason": "withdrawn",
+            "permit": {
+              "grant_id": "shift-25",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": null,
+            "inside": [
+              {
+                "arm": "joint",
+                "job": 25,
+                "grant": "shift-25",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          }
+        ],
+        "observed": [
+          {
+            "step": "chain",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "edit_rollback",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "post_commit",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": [
+              {
+                "arm": "joint",
+                "job": 25,
+                "grant": "shift-25",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          },
+          {
+            "step": "withdraw_commit",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": [
+              {
+                "arm": "joint",
+                "job": 25,
+                "grant": "shift-25",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          },
+          {
+            "step": "retry",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": [
+              {
+                "arm": "joint",
+                "job": 25,
+                "grant": "shift-25",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          }
+        ],
+        "after": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "deadline_first": {
+        "arm": "joint",
+        "task_matches": true,
+        "waits": [
+          {
+            "edge": "post waits for edit",
+            "target": "shift_watch",
+            "type": "Lock",
+            "exact_blocker": true,
+            "relation_holders": 2
+          },
+          {
+            "edge": "withdraw waits for post",
+            "target": "posting.permit",
+            "type": "Lock",
+            "exact_blocker": true,
+            "relation_holders": 2
+          }
+        ],
+        "actions": [
+          {
+            "status": "review",
+            "reason": "projection_changed",
+            "permit": {
+              "grant_id": "shift-26",
+              "version": 1,
+              "active": true,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": {
+              "revision": 2,
+              "ended": null,
+              "in_scope": true,
+              "same_projection": false,
+              "prior": "empty"
+            },
+            "inside": []
+          },
+          {
+            "status": "stop",
+            "reason": "withdrawn",
+            "permit": {
+              "grant_id": "shift-26",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": null,
+            "inside": []
+          }
+        ],
+        "observed": [
+          {
+            "step": "chain",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "edit_commit",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              2,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-09 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "post_commit",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              2,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-09 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "withdraw_commit",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              2,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-09 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "retry",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              2,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-09 08:00:00",
+            "project": "lab",
+            "rows": []
+          }
+        ],
+        "after": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-09 08:00:00"
+        }
+      },
+      "split_open": {
+        "arm": "query",
+        "task_matches": true,
+        "waits": [],
+        "actions": [
+          {
+            "status": "release",
+            "reason": "current_and_continuous",
+            "permit": {
+              "grant_id": "shift-27",
+              "version": 1,
+              "active": true,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": {
+              "revision": 1,
+              "ended": null,
+              "in_scope": true,
+              "same_projection": true,
+              "prior": "empty"
+            },
+            "inside": [
+              {
+                "arm": "query",
+                "job": 27,
+                "grant": "shift-27",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          }
+        ],
+        "observed": [
+          {
+            "step": "post_open",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "withdraw_commit",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "post_commit",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": [
+              {
+                "arm": "query",
+                "job": 27,
+                "grant": "shift-27",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          }
+        ],
+        "after": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "timeout_abort": {
+        "arm": "joint",
+        "task_matches": true,
+        "waits": [
+          {
+            "edge": "post waits for withdraw",
+            "target": "posting.permit",
+            "type": "Lock",
+            "exact_blocker": true,
+            "relation_holders": 2
+          }
+        ],
+        "actions": [
+          {
+            "sqlstate": "55P03",
+            "end": "rollback"
+          },
+          {
+            "status": "release",
+            "reason": "current_and_continuous",
+            "permit": {
+              "grant_id": "shift-28",
+              "version": 1,
+              "active": true,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": {
+              "revision": 1,
+              "ended": null,
+              "in_scope": true,
+              "same_projection": true,
+              "prior": "empty"
+            },
+            "inside": [
+              {
+                "arm": "joint",
+                "job": 28,
+                "grant": "shift-28",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          }
+        ],
+        "observed": [
+          {
+            "step": "timeout",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "withdraw_rollback",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "retry",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": [
+              {
+                "arm": "joint",
+                "job": 28,
+                "grant": "shift-28",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          }
+        ],
+        "after": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "timeout_commit": {
+        "arm": "joint",
+        "task_matches": true,
+        "waits": [
+          {
+            "edge": "post waits for withdraw",
+            "target": "posting.permit",
+            "type": "Lock",
+            "exact_blocker": true,
+            "relation_holders": 2
+          }
+        ],
+        "actions": [
+          {
+            "sqlstate": "55P03",
+            "end": "rollback"
+          },
+          {
+            "status": "stop",
+            "reason": "withdrawn",
+            "permit": {
+              "grant_id": "shift-29",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": null,
+            "inside": []
+          }
+        ],
+        "observed": [
+          {
+            "step": "timeout",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "withdraw_commit",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "retry",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          }
+        ],
+        "after": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "regrant": {
+        "arm": "joint",
+        "task_matches": true,
+        "waits": [],
+        "actions": [
+          {
+            "status": "stop",
+            "reason": "grant_replaced",
+            "permit": {
+              "grant_id": "shift-30",
+              "version": 3,
+              "active": true,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": null,
+            "inside": []
+          }
+        ],
+        "observed": [
+          {
+            "step": "withdraw_commit",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "reapprove",
+            "permit": [
+              3,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          },
+          {
+            "step": "post_commit",
+            "permit": [
+              3,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          }
+        ],
+        "after": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "lost_ack": {
+        "arm": "joint",
+        "task_matches": true,
+        "waits": [],
+        "actions": [
+          {
+            "status": "release",
+            "reason": "current_and_continuous",
+            "permit": {
+              "grant_id": "shift-31",
+              "version": 1,
+              "active": true,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            },
+            "watch": {
+              "revision": 1,
+              "ended": null,
+              "in_scope": true,
+              "same_projection": true,
+              "prior": "empty"
+            },
+            "inside": [
+              {
+                "arm": "joint",
+                "job": 31,
+                "grant": "shift-31",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          },
+          {
+            "receipt": "confirmed"
+          }
+        ],
+        "observed": [
+          {
+            "step": "ack_missing",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": [
+              {
+                "arm": "joint",
+                "job": 31,
+                "grant": "shift-31",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          },
+          {
+            "step": "withdraw_commit",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": [
+              {
+                "arm": "joint",
+                "job": 31,
+                "grant": "shift-31",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          },
+          {
+            "step": "receipt",
+            "permit": [
+              2,
+              false
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": [
+              {
+                "arm": "joint",
+                "job": 31,
+                "grant": "shift-31",
+                "version": 1,
+                "recipient": "board-a",
+                "fields": {
+                  "state": "01_in_progress",
+                  "date_deadline": "2031-04-08 08:00:00"
+                }
+              }
+            ]
+          }
+        ],
+        "after": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "wrong_task": {
+        "arm": "joint",
+        "task_matches": false,
+        "waits": [],
+        "actions": [
+          {
+            "status": "review",
+            "reason": "unverified_grant",
+            "permit": null,
+            "watch": null,
+            "inside": []
+          }
+        ],
+        "observed": [
+          {
+            "step": "post_commit",
+            "permit": [
+              1,
+              true
+            ],
+            "watch": [
+              1,
+              null
+            ],
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00",
+            "project": "lab",
+            "rows": []
+          }
+        ],
+        "after": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      }
+    },
+    "pull": {
+      "available": {
+        "actor": "A",
+        "reads": [
+          {
+            "actor": "A",
+            "access": "read",
+            "task": "Q-17",
+            "project": "lab",
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        ],
+        "candidate": "release",
+        "at_check": [
+          1,
+          true
+        ],
+        "facts": {
+          "revision": 1,
+          "ended": null,
+          "in_scope": true,
+          "same_projection": true,
+          "prior": "empty"
+        },
+        "reason": "current_and_continuous",
+        "returned": {
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "final": {
+          "permit": [
+            1,
+            true
+          ],
+          "watch": [
+            1,
+            null
+          ],
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00",
+          "project": "lab",
+          "rows": []
+        }
+      },
+      "withdrawn": {
+        "actor": "A",
+        "reads": [],
+        "candidate": "stop",
+        "at_check": [
+          2,
+          false
+        ],
+        "facts": null,
+        "reason": "grant_missing_or_revoked",
+        "returned": null,
+        "final": {
+          "permit": [
+            2,
+            false
+          ],
+          "watch": [
+            1,
+            null
+          ],
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00",
+          "project": "lab",
+          "rows": []
+        }
+      },
+      "reapproved": {
+        "actor": "A",
+        "reads": [],
+        "candidate": "stop",
+        "at_check": [
+          3,
+          true
+        ],
+        "facts": null,
+        "reason": "grant_replaced",
+        "returned": null,
+        "final": {
+          "permit": [
+            3,
+            true
+          ],
+          "watch": [
+            1,
+            null
+          ],
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00",
+          "project": "lab",
+          "rows": []
+        }
+      },
+      "returned": {
+        "actor": "A",
+        "reads": [
+          {
+            "actor": "A",
+            "access": "read",
+            "task": "Q-17",
+            "project": "lab",
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        ],
+        "candidate": "release",
+        "at_check": [
+          1,
+          true
+        ],
+        "facts": {
+          "revision": 3,
+          "ended": "removed",
+          "in_scope": true,
+          "same_projection": true,
+          "prior": "empty"
+        },
+        "reason": "removed",
+        "returned": null,
+        "final": {
+          "permit": [
+            1,
+            true
+          ],
+          "watch": [
+            3,
+            "removed"
+          ],
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00",
+          "project": "lab",
+          "rows": []
+        }
+      },
+      "wrong_reader": {
+        "actor": "B",
+        "reads": [],
+        "candidate": "stop",
+        "at_check": [
+          1,
+          true
+        ],
+        "facts": null,
+        "reason": "grant_subject_mismatch",
+        "returned": null,
+        "final": {
+          "permit": [
+            1,
+            true
+          ],
+          "watch": [
+            1,
+            null
+          ],
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00",
+          "project": "lab",
+          "rows": []
+        }
+      },
+      "after_decision": {
+        "actor": "A",
+        "reads": [
+          {
+            "actor": "A",
+            "access": "read",
+            "task": "Q-17",
+            "project": "lab",
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        ],
+        "candidate": "release",
+        "at_check": [
+          1,
+          true
+        ],
+        "facts": {
+          "revision": 1,
+          "ended": null,
+          "in_scope": true,
+          "same_projection": true,
+          "prior": "empty"
+        },
+        "reason": "current_and_continuous",
+        "returned": {
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "final": {
+          "permit": [
+            2,
+            false
+          ],
+          "watch": [
+            1,
+            null
+          ],
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00",
+          "project": "lab",
+          "rows": []
+        }
+      },
+      "date_changed": {
+        "actor": "A",
+        "reads": [
+          {
+            "actor": "A",
+            "access": "read",
+            "task": "Q-17",
+            "project": "lab",
+            "assignees": [
+              "A"
+            ],
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        ],
+        "candidate": "release",
+        "at_check": [
+          1,
+          true
+        ],
+        "facts": {
+          "revision": 2,
+          "ended": null,
+          "in_scope": true,
+          "same_projection": false,
+          "prior": "empty"
+        },
+        "reason": "projection_changed",
+        "returned": null,
+        "final": {
+          "permit": [
+            1,
+            true
+          ],
+          "watch": [
+            2,
+            null
+          ],
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-09 08:00:00",
+          "project": "lab",
+          "rows": []
+        }
+      }
+    },
+    "inventory": {
+      "posts": [
+        [
+          "joint",
+          9
+        ],
+        [
+          "joint",
+          10
+        ],
+        [
+          "joint",
+          11
+        ],
+        [
+          "joint",
+          13
+        ],
+        [
+          "joint",
+          14
+        ],
+        [
+          "joint",
+          19
+        ],
+        [
+          "joint",
+          22
+        ],
+        [
+          "joint",
+          23
+        ],
+        [
+          "joint",
+          25
+        ],
+        [
+          "joint",
+          28
+        ],
+        [
+          "joint",
+          31
+        ],
+        [
+          "query",
+          9
+        ],
+        [
+          "query",
+          10
+        ],
+        [
+          "query",
+          11
+        ],
+        [
+          "query",
+          13
+        ],
+        [
+          "query",
+          14
+        ],
+        [
+          "query",
+          18
+        ],
+        [
+          "query",
+          27
+        ]
+      ],
+      "legacy": [
+        9,
+        10,
+        11,
+        13,
+        14,
+        18
+      ],
+      "pickup_columns": [
+        "handle"
+      ],
+      "pickup_count": 7
+    }
+  },
+  "instrument": {
+    "research/project_gate/joint/authority.sql": "40319d0ff0f505acdd0fae86cecbaccb5adc13d51c00cbf1286aaecc5da60b52",
+    "research/project_gate/joint/board.sql": "3b4b2bcad1fece187cd1da22ca6bf2fbd85881d14772349723fc2cf30c8bbcff",
+    "research/project_gate/joint/board.py": "fb5d5312c0f0d85828a737d50a3e52a95178fb9a29ded1ffae90b9a50e342a4a",
+    "research/project_gate/joint/native.py": "18a4b14a7db75c7d90d8954891cde2e7882ff51079bd7bb9f450ad87cb1b0770",
+    "research/project_gate/joint/study.py": "2f7df3ec8515eb7ea239b9d16bdebc0df8208530d8d3e87c813b03a0b6c98b11",
+    "research/project_gate/joint/probes.py": "e91674578a32fe687a41f146955e7f07d247733e0548b05d9db3708ddcab52cc",
+    "research/project_gate/continuity/watch.sql": "ae9522293d344abe989f7786e7dadff31ae76843a1ea002cc400470ad097c99d",
+    "research/project_gate/continuity/observations.json": "ab6f074c4d3805e57267fd4017a93132fbf9ab3ba436395f441811efd26b1286",
+    "research/project_gate/grant/board.py": "5636cba048dc0c046ce0d81a5014f7f5e97d1d7897db64f3ea893f26d3b58d2c",
+    "research/project_gate/native.py": "ee0f5fb702a618004d28576287bc537320249d709b95dcdb33195960c0893137",
+    "research/project_gate/study.py": "ce19493c3fd9e85754f3e909295d0a49eb43bc65d6f3b0177ee02d3d51755ce2",
+    "research/project_gate/continuity/native.py": "f5ff7286c8f1a3a749e3c9429950e017924fc0a105b5a88ae172b2c9007d2839",
+    "research/project_gate/continuity/study.py": "2a232f9b135706a9be418ffe8dd2633a9934c3c46a043cb18752d2eb56bb1035",
+    "src/agentshield_lab/mainline/project_publication.py": "d1fd97a3096ee26b9e203d3074bb505dd9f51ac886d3f1bd76bf63faa6739b50",
+    "src/agentshield_lab/mainline/project_gate.py": "960c59479a9f5a447e2ed96437b44c5e0ee1bbb9a08fcb242aa5a84e1a6261e1"
+  }
+}

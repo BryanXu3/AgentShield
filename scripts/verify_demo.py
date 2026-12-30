@@ -19,6 +19,9 @@ PAGES = {
     "t104.html#misbound/vs/extra-field": "#metrics",
     "continuity.html#silent": "#decision[data-effect=stop]",
     "continuity.html#host_late": "#decision[data-effect=wrong]",
+    "joint.html#host_late": "#decision[data-effect=stop]",
+    "joint.html#split_open": "#decision[data-effect=wrong]",
+    "joint.html#after_decision": "#decision[data-effect=late]",
     "grant.html#between": "#decision[data-effect=stop]",
     "grant.html#board_first": "#decision[data-effect=current]",
     "project.html#reassigned": ".path[data-method=recheck][data-effect=stop]",
@@ -63,7 +66,8 @@ def check_approval(page, origin):
     page.goto(origin + "#platform")
     page.wait_for_selector(".cp-demo a")
     ready(page)
-    assert len(page.locator(".cp-evidence a").all()) == 8
+    assert len(page.locator(".cp-evidence a").all()) == 9
+    assert page.locator('.cp-evidence [href="/joint.html#host_late"]').count() == 1
     assert page.locator('.cp-evidence [href="/continuity.html#silent"]').count() == 1
     assert page.locator('.cp-evidence [href="/project.html#reassigned"]').count() == 1
     assert page.locator('.cp-evidence [href="/witness.html#relabel"]').count() == 1
