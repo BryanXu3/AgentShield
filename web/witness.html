@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="用 16 组本机 SQLite 记录，对照连接器给出的回执、按原批准直查的提交状态，以及实验员独立核对的北区底账。">
+  <title>直查收件箱 · 智御 AgentShield</title>
+  <link rel="icon" href="assets/zhiyu-favicon.svg">
+  <link rel="stylesheet" href="t104.css">
+  <link rel="stylesheet" href="renewal.css">
+  <link rel="stylesheet" href="witness.css">
+  <script id="witness-data" src="witness-data.js" data-snapshot="7663043c298df1f78223149dd6b5540e5b8bb461071ff13d6007cc3bc159d71b" defer></script>
+  <script src="witness.js" defer></script>
+</head>
+<body>
+  <button class="skip" id="skip" type="button">跳到情形选择</button>
+  <header>
+    <div class="frame bar">
+      <a class="brand" href="index.html"><img src="assets/zhiyu-mark.svg" width="34" height="34" alt="">智御 <span>AgentShield</span></a>
+      <nav aria-label="相关实验">
+        <a href="delivery.html#PRDFA/D">跨库交付</a>
+        <a href="renewal.html#audit/relabel">跨系统复核</a>
+        <a href="witness.html#relabel" aria-current="page">直查收件箱</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="intro">
+      <div>
+        <div class="kicker"><span>收件端复核</span><i></i> E-17</div>
+        <h1>回执对得上，<span>就算送达了吗？</span></h1>
+        <p>客服 Agent 发出「已发货」的回复。要确认北区工单台是否收到，可以回查连接器，也可以按原批准直接查收件箱。</p>
+      </div>
+      <span class="label">SQLite 本机回放 · 合成数据</span>
+    </section>
+    <noscript>请启用 JavaScript 查看实验记录。</noscript>
+    <section id="error" class="sheet" role="alert" hidden>
+      <h2>暂时无法核对这组记录</h2>
+      <p>请检查链接和配套数据。<a href="#relabel">回到来源被改写的例子</a></p>
+    </section>
+    <div id="viewer" hidden>
+      <nav id="conditions" aria-label="选择实验组">
+        <a class="condition" href="#relabel">同号回执</a>
+        <a class="condition" href="#match">提交与丢失</a>
+        <a class="condition" href="#revoked">授权变化</a>
+        <a class="condition" href="#alias">证据来源</a>
+        <button id="share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4m-6 1-2 2a4 4 0 0 0 6 6l3-3m1-3 2-2a4 4 0 0 0-6-6L9 8"/></svg>复制链接</button>
+      </nav>
+      <div id="share-result" role="status"></div>
+      <section class="sheet audit-layout" aria-labelledby="case-title">
+        <div class="audit-picker">
+          <label for="case-select">选择情形</label>
+          <select id="case-select"></select>
+          <nav id="case-list" aria-label="本组情形"></nav>
+          <a class="previous" href="renewal.html#audit/relabel">回看原来的误判 ↗</a>
+        </div>
+        <div class="audit-content">
+          <div class="spread">
+            <h2 id="case-title" tabindex="-1"></h2>
+            <span id="position"></span>
+          </div>
+          <div id="scope"><span id="approval"></span><span id="authority"></span></div>
+          <section class="paths" aria-label="两条复核路径" aria-live="polite" aria-atomic="true">
+            <div class="lane">
+              <div class="method">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8m-8 4h5m-5 4h8"/></svg>
+                <strong>回查连接器</strong>
+                <span id="old-count"></span>
+              </div>
+              <div class="outputs">
+                <div class="output"><span>原方法判定</span><span id="old-result"></span></div>
+              </div>
+            </div>
+            <div class="lane direct">
+              <div class="method">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg>
+                <strong>直查收件箱</strong>
+                <span id="new-count"></span>
+              </div>
+              <div class="outputs">
+                <div class="output"><span>回执内容</span><span id="claim-result"></span></div>
+                <div class="output"><span>目标提交</span><span id="target-result"></span></div>
+              </div>
+            </div>
+          </section>
+          <div class="ground">
+            <div class="spread">
+              <h3>实验员另查的底账</h3>
+              <button type="button" id="toggle" aria-expanded="true" aria-controls="facts">收起底账</button>
+            </div>
+            <div id="facts">
+              <dl id="truth"></dl>
+              <div id="finding">
+                <strong id="assessment"></strong>
+                <p id="reason"></p>
+              </div>
+            </div>
+          </div>
+          <a id="pair"></a>
+        </div>
+      </section>
+      <section class="sheet notes" aria-label="实验依据">
+        <details>
+          <summary>为什么把回执和提交分开看？</summary>
+          <p>原方法让连接器再查一次，同时核对完整批准和查证权。连接器如果把南区写成北区，重查仍会重复原来的错误。</p>
+          <p>独立复核只在本地核对已收到的回执。宿主用原批准找到预先登记的收件库，按操作查一次，核对实际来源、批准内容和写入代次。即使回执丢失，仍能单独查证提交。两种方法都会在查询前后核对查证权。</p>
+          <p>两个判定都不授权重发或修改工单。看不到记录时，原消息可能还在路上。即使查到提交，也无法据此认定客户已读或证明回执的真正出处。</p>
+        </details>
+        <details>
+          <summary>16 例一共查询了多少次？</summary>
+          <p id="totals"></p>
+          <p>次数只统计复核期间的连接器回查和收件库只读打开尝试。收到初始回执、检查文件身份、读取授权以及实验员另查底账均不计入。两种方法测量的工作不同，这些次数无法推算耗时或实际错误率。</p>
+          <p>已知两路共用一个文件或由同一方管理时，直查停止。分别登记的文件仍可能是副本。<a href="#shadow">查看宿主信错副本的失败对照 →</a></p>
+        </details>
+        <details id="evidence">
+          <summary>本例原始记录与复现命令</summary>
+          <p>north 依次列出北区每条记录的操作、写入代次和本地编号。source 和 reported 分别记录连接器所读的库与回执上写的来源。实验员可查看这些合成底账，复核接口只返回 claim 和 target 两个判定。</p>
+          <pre tabindex="0"></pre>
+          <code id="command"></code>
+          <a href="../docs/reproduction.md#直查收件箱">复现实验与核对信任边界 ↗</a>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="frame">
+    <a href="renewal.html#audit/relabel">← 回看三种方法为何误认</a>
+    <a href="delivery.html#delivery_after/V">对照提交后丢失回执 →</a>
+  </footer>
+</body>
+</html>

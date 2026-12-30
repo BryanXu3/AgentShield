@@ -2,7 +2,25 @@
 
 AgentShield is a local authorization gateway for AI agents and Model Context Protocol (MCP) tools. It limits which fields an agent can read for a task, checks the record a tool returns and rechecks permission before sending a queued reply.
 
-[Audit receipt scope](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant) · [Inspect a mismatched receipt](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [Follow a late reply](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [Replay an order lookup (Chinese UI)](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [Try a blocked read](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
+[Check the intended inbox](https://bryanxu3.github.io/AgentShield/witness.html#relabel) · [Audit receipt scope](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant) · [Inspect a mismatched receipt](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [Follow a late reply](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [Replay an order lookup (Chinese UI)](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [Try a blocked read](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
+
+## Can a receipt prove that a reply reached North?
+
+[A connector relabels South’s receipt as North’s](https://bryanxu3.github.io/AgentShield/witness.html#relabel). Asking it again confirms the wrong delivery. The [host-side review](src/agentshield_lab/mainline/receipt_witness.py) checks the receipt it already has, then uses the original approval to select a read-only inbox. North has **no matching row** at the time of inspection. That leaves delivery unresolved and gives the agent no authority to resend.
+
+| Replay | Receipt content | Observation at the registered inbox |
+| --- | --- | --- |
+| [The reply committed but its receipt was lost](https://bryanxu3.github.io/AgentShield/witness.html#lost) | Missing | B committed. Keep the existing delivery. |
+| [North assigned 1 to A and 2 to B](https://bryanxu3.github.io/AgentShield/witness.html#renumber) | Wrong local number | B committed under its own number. |
+| [Both tenants assigned 1 to B](https://bryanxu3.github.io/AgentShield/witness.html#twins) | Consistent | B committed in North. The receipt’s origin remains unproven. |
+| [The host registered a mislabelled copy](https://bryanxu3.github.io/AgentShield/witness.html#shadow) | Consistent | **False confirmation.** North is empty. |
+
+Across [16 synthetic SQLite cases](research/order_delivery/witness/README.md), the new review made 13 read-only open attempts and no calls back to the reporting connector. Prior revocation and two known cases of shared custody stopped before opening a database. The original guarded audit made 15 connector calls. These counts cover reconciliation only. The offline replay at `web/witness.html` shows the experimenter’s inventory separately from the two statuses returned to the host.
+
+```sh
+python3.12 -ISB research/order_delivery/witness/run.py --check
+python3.12 -ISB research/order_delivery/witness/run.py --case relabel
+```
 
 ## Both IDs match. Did the right inbox receive the reply?
 

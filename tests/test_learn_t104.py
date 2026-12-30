@@ -81,6 +81,10 @@ def test_product_serves_only_the_allowlisted_exercise_assets(product):
         "renewal.js",
         "renewal-data.js",
         "renewal-audit-data.js",
+        "witness.html",
+        "witness.css",
+        "witness.js",
+        "witness-data.js",
     ):
         response = client.get(f"/{name}")
         assert response.status_code == 200
@@ -99,6 +103,8 @@ def test_product_serves_only_the_allowlisted_exercise_assets(product):
     assert client.get("/docs/unknown.md").status_code == 404
     assert client.get("/unknown-static.html").status_code == 404
     assert client.get("/scripts/learn_t104.py").status_code == 404
+    assert client.get("/research/order_delivery/witness/results.json").status_code == 404
+    assert client.get("/witness.sqlite").status_code == 404
 
 
 def test_comparison_positions_are_derived_from_the_executed_checkpoints(capsys):

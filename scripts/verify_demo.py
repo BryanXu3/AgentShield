@@ -17,6 +17,8 @@ WEB = Path(__file__).resolve().parents[1] / "web"
 PAGES = {
     "t104.html#misbound": "#scenario-title",
     "t104.html#misbound/vs/extra-field": "#metrics",
+    "witness.html#relabel": "#target-result[data-status=not_observed]",
+    "witness.html#shadow": "#finding.failure",
     "orders.html#wide_rows": "#order-counts",
     "orders.html#control/old_cached_value": "[data-state='false']",
     "policy-lab.html#case/37": "#lab",
@@ -55,7 +57,8 @@ def check_approval(page, origin):
     page.goto(origin + "#platform")
     page.wait_for_selector(".cp-demo a")
     ready(page)
-    assert len(page.locator(".cp-evidence a").all()) == 5
+    assert len(page.locator(".cp-evidence a").all()) == 6
+    assert page.locator('.cp-evidence [href="/witness.html#relabel"]').count() == 1
     tab(page, "approvals")
     assert page.locator("[data-review]").count() == 0
     page.locator(".cp-demo a").click()

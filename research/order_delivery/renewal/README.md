@@ -146,6 +146,10 @@ tenant isolation at the source and preserve the original provenance.
 These ten cases exercise 13 temporary databases. They make no claim about
 error rates, production integrations or network identity.
 
+### Check the intended inbox independently
+
+[Replay the same relabelling failure](https://bryanxu3.github.io/AgentShield/witness.html#relabel) with a host that keeps the incoming receipt separate from its read-only connection to North. The [follow-up study](../witness/README.md) also includes two indistinguishable local receipts and a negative control in which the host itself trusts a mislabelled copy.
+
 ### Using the read-only interface
 
 The host retains the approved connector, tenant, inbox, operation, sender,

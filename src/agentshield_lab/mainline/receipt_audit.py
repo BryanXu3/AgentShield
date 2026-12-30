@@ -75,6 +75,14 @@ def _check(rows, approval, receipt_id):
     if len(rows) != 1:
         return "ambiguous"
     row = rows[0]
+    result = _check_record(row, approval)
+    if result == "verified" and row.receipt_id != receipt_id:
+        return "conflict"
+    return result
+
+
+def _check_record(row, approval):
+    """Check the retained approval and commit epoch independently of local numbering."""
     if (
         type(row) is not CommittedReceipt
         or not _valid(row.approval)
@@ -83,13 +91,46 @@ def _check(rows, approval, receipt_id):
         or not _text(row.receipt_id)
     ):
         return "unavailable"
-    if (
-        row.approval != approval
-        or row.committed_epoch != approval.epoch
-        or row.receipt_id != receipt_id
-    ):
+    if row.approval != approval or row.committed_epoch != approval.epoch:
         return "conflict"
     return "verified"
+
+
+def _inspection_grant(
+    principal: Principal,
+    task: TaskContext,
+    grants: GrantStore,
+    grant_id: str,
+    approval: ReceiptApproval,
+) -> Grant | None:
+    """Take one current snapshot of the exact reviewer's inspection grant."""
+    if not _valid(approval) or not _text(grant_id):
+        return None
+    try:
+        grant = grants.get(grant_id)
+        if (
+            type(grant) is Grant
+            and grant.grant_id == grant_id
+            and type(grant.version) is int
+            and grant.version > 0
+            and principal.tenant_id == task.tenant_id == grant.tenant_id == approval.route.tenant_id
+            and not grant_binding_reason(principal, task, grant)
+            and type(grant.expires_at) is datetime
+            and grant.expires_at > datetime.now(UTC)
+            and grant.purpose == "delivery_audit"
+            and all(
+                type(group) is tuple and all(map(_text, group))
+                for group in (grant.actions, grant.resources, grant.fields)
+            )
+            and "inspect_receipt" in grant.actions
+            and "receipt_status" in grant.fields
+            and receipt_resource(approval) in grant.resources
+        ):
+            return grant
+    except Exception:
+        # Never disclose provider errors or recover by relying on the sending grant.
+        return None
+    return None
 
 
 def audit_receipt(
@@ -107,38 +148,11 @@ def audit_receipt(
     The adapter gets the route only, never the expected evidence or receipt.
     Absence cannot prove non-delivery. No verdict authorizes a send or retry.
     """
-    if not _valid(approval) or not _text(receipt_id) or not _text(grant_id):
+    if not _text(receipt_id):
         return "denied"
 
     def current():
-        try:
-            grant = grants.get(grant_id)
-            if (
-                type(grant) is Grant
-                and grant.grant_id == grant_id
-                and type(grant.version) is int
-                and grant.version > 0
-                and principal.tenant_id
-                == task.tenant_id
-                == grant.tenant_id
-                == approval.route.tenant_id
-                and not grant_binding_reason(principal, task, grant)
-                and type(grant.expires_at) is datetime
-                and grant.expires_at > datetime.now(UTC)
-                and grant.purpose == "delivery_audit"
-                and all(
-                    type(group) is tuple and all(map(_text, group))
-                    for group in (grant.actions, grant.resources, grant.fields)
-                )
-                and "inspect_receipt" in grant.actions
-                and "receipt_status" in grant.fields
-                and receipt_resource(approval) in grant.resources
-            ):
-                return grant
-        except Exception:
-            # Never disclose provider errors or recover by relying on the sending grant.
-            return None
-        return None
+        return _inspection_grant(principal, task, grants, grant_id, approval)
 
     original = current()
     if original is None:

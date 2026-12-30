@@ -2,6 +2,23 @@
 
 下面的命令都从仓库根目录执行。完整控制台和回归测试使用 Python 3.12、uv 和 macOS 或 Linux。文件锁依赖 POSIX 的 `fcntl`。首次安装需要获取锁定的依赖。运行实验无需模型、容器和第三方 API。
 
+## 直查收件箱
+
+直接打开 `web/witness.html`，或从[南区回执改标成北区](https://bryanxu3.github.io/AgentShield/witness.html#relabel)开始。先收起底账，观察原方法回查一次就确认送达，直查则把「内容相符」和「未查到」分开。展开底账，核对实际来源和北区收件行。再对照[两区都有 1 号](https://bryanxu3.github.io/AgentShield/witness.html#twins)与[正常提交](https://bryanxu3.github.io/AgentShield/witness.html#match)，两组接口判定完全一样，手中回执的真实来源却不同。
+
+```sh
+python3.12 -ISB research/order_delivery/witness/run.py --check
+python3.12 -ISB research/order_delivery/witness/run.py --case renumber
+python3.12 -ISB research/order_delivery/witness/run.py --case shadow
+PYTHONPATH=src python3.12 -BS -m unittest discover -s tests -p test_receipt_witness.py
+```
+
+第一条命令为每例新建临时 SQLite 文件，与[独立判定表](../research/order_delivery/witness/oracle.py)、[保存的原始记录](../research/order_delivery/witness/results.json)、网页数据和页面摘要逐项核对。单例命令只运行选中的情形。`north` 按顺序保存操作、写入代次和本地编号。`registered` 是宿主实际选择的库，`registered_origin` 是库内标注的租户。实验员在锁库前另查底账，复核函数看不到这份答案。
+
+[宿主接口](../src/agentshield_lab/mainline/receipt_witness.py)按完整原批准固定登记两个存储及各自的管理方。复核权要匹配用户、Agent、任务、会话、租户和批准资源。查前失权不接触收件库，查后换版或撤权暂扣两个判定。报告库可以在登记后离线，复核只用手中已有的回执。直查最多尝试一次只读连接，按操作匹配批准、正文和实际写入代次，再将本地编号与回执核对。没有回执也可以确认提交，查空、上锁或两路同源都不足以认定未送达。
+
+对照[登记错库](https://bryanxu3.github.io/AgentShield/witness.html#misroute)与[副本也被改标](https://bryanxu3.github.io/AgentShield/witness.html#shadow)。只有前者还能靠库内来源查出冲突。后者的文件编号、登记管理方和来源标签都能通过检查，真正的北区收件箱却是空的。登记信息和文件由可信宿主维护，不能从连接器的回答推导。完整的[接口示例、计数口径与边界](../research/order_delivery/witness/README.md)列出 16 个合成场景。
+
 ## 跨系统回执复核
 
 [从北区查到南区回执](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant)开始。对照连接器指向的库、返回来源和北区工单台实存行数。切到[来源被改写](https://bryanxu3.github.io/AgentShield/renewal.html#audit/relabel)，底账完全相同，唯一改变的是连接器把南区改标成北区，完整核对也会误判。

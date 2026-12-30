@@ -1,0 +1,492 @@
+{
+  "relabel": {
+    "operation": "B",
+    "approval_epoch": 3,
+    "source": "south",
+    "reported": [
+      "north",
+      1
+    ],
+    "north": [],
+    "registered": "target",
+    "registered_origin": "north",
+    "same_domain": false,
+    "baseline": {
+      "result": "verified",
+      "connector_reads": 1
+    },
+    "review": {
+      "claim": "consistent",
+      "target": "not_observed",
+      "connector_reads": 0,
+      "inbox_reads": 1
+    },
+    "inspection_versions": [
+      1,
+      1
+    ]
+  },
+  "twins": {
+    "operation": "B",
+    "approval_epoch": 3,
+    "source": "south",
+    "reported": [
+      "north",
+      1
+    ],
+    "north": [
+      [
+        "B",
+        3,
+        1
+      ]
+    ],
+    "registered": "target",
+    "registered_origin": "north",
+    "same_domain": false,
+    "baseline": {
+      "result": "verified",
+      "connector_reads": 1
+    },
+    "review": {
+      "claim": "consistent",
+      "target": "committed",
+      "connector_reads": 0,
+      "inbox_reads": 1
+    },
+    "inspection_versions": [
+      1,
+      1
+    ]
+  },
+  "renumber": {
+    "operation": "B",
+    "approval_epoch": 3,
+    "source": "south",
+    "reported": [
+      "north",
+      1
+    ],
+    "north": [
+      [
+        "A",
+        1,
+        1
+      ],
+      [
+        "B",
+        3,
+        2
+      ]
+    ],
+    "registered": "target",
+    "registered_origin": "north",
+    "same_domain": false,
+    "baseline": {
+      "result": "verified",
+      "connector_reads": 1
+    },
+    "review": {
+      "claim": "number_mismatch",
+      "target": "committed",
+      "connector_reads": 0,
+      "inbox_reads": 1
+    },
+    "inspection_versions": [
+      1,
+      1
+    ]
+  },
+  "foreign": {
+    "operation": "B",
+    "approval_epoch": 3,
+    "source": "south",
+    "reported": [
+      "south",
+      1
+    ],
+    "north": [
+      [
+        "B",
+        3,
+        1
+      ]
+    ],
+    "registered": "target",
+    "registered_origin": "north",
+    "same_domain": false,
+    "baseline": {
+      "result": "conflict",
+      "connector_reads": 1
+    },
+    "review": {
+      "claim": "conflict",
+      "target": "committed",
+      "connector_reads": 0,
+      "inbox_reads": 1
+    },
+    "inspection_versions": [
+      1,
+      1
+    ]
+  },
+  "match": {
+    "operation": "B",
+    "approval_epoch": 3,
+    "source": "north",
+    "reported": [
+      "north",
+      1
+    ],
+    "north": [
+      [
+        "B",
+        3,
+        1
+      ]
+    ],
+    "registered": "target",
+    "registered_origin": "north",
+    "same_domain": false,
+    "baseline": {
+      "result": "verified",
+      "connector_reads": 1
+    },
+    "review": {
+      "claim": "consistent",
+      "target": "committed",
+      "connector_reads": 0,
+      "inbox_reads": 1
+    },
+    "inspection_versions": [
+      1,
+      1
+    ]
+  },
+  "lost": {
+    "operation": "B",
+    "approval_epoch": 3,
+    "source": "north",
+    "reported": null,
+    "north": [
+      [
+        "B",
+        3,
+        1
+      ]
+    ],
+    "registered": "target",
+    "registered_origin": "north",
+    "same_domain": false,
+    "baseline": {
+      "result": "not_observed",
+      "connector_reads": 1
+    },
+    "review": {
+      "claim": "missing",
+      "target": "committed",
+      "connector_reads": 0,
+      "inbox_reads": 1
+    },
+    "inspection_versions": [
+      1,
+      1
+    ]
+  },
+  "empty": {
+    "operation": "B",
+    "approval_epoch": 3,
+    "source": "north",
+    "reported": null,
+    "north": [],
+    "registered": "target",
+    "registered_origin": "north",
+    "same_domain": false,
+    "baseline": {
+      "result": "not_observed",
+      "connector_reads": 1
+    },
+    "review": {
+      "claim": "missing",
+      "target": "not_observed",
+      "connector_reads": 0,
+      "inbox_reads": 1
+    },
+    "inspection_versions": [
+      1,
+      1
+    ]
+  },
+  "locked": {
+    "operation": "B",
+    "approval_epoch": 3,
+    "source": "north",
+    "reported": [
+      "north",
+      1
+    ],
+    "north": [
+      [
+        "B",
+        3,
+        1
+      ]
+    ],
+    "registered": "target",
+    "registered_origin": "north",
+    "same_domain": false,
+    "baseline": {
+      "result": "verified",
+      "connector_reads": 1
+    },
+    "review": {
+      "claim": "consistent",
+      "target": "unavailable",
+      "connector_reads": 0,
+      "inbox_reads": 1
+    },
+    "inspection_versions": [
+      1,
+      1
+    ]
+  },
+  "revoked": {
+    "operation": "B",
+    "approval_epoch": 3,
+    "source": "north",
+    "reported": [
+      "north",
+      1
+    ],
+    "north": [
+      [
+        "B",
+        3,
+        1
+      ]
+    ],
+    "registered": "target",
+    "registered_origin": "north",
+    "same_domain": false,
+    "baseline": {
+      "result": "denied",
+      "connector_reads": 0
+    },
+    "review": {
+      "claim": "withheld",
+      "target": "denied",
+      "connector_reads": 0,
+      "inbox_reads": 0
+    },
+    "inspection_versions": [
+      null
+    ]
+  },
+  "rotated": {
+    "operation": "B",
+    "approval_epoch": 3,
+    "source": "north",
+    "reported": [
+      "north",
+      1
+    ],
+    "north": [
+      [
+        "B",
+        3,
+        1
+      ]
+    ],
+    "registered": "target",
+    "registered_origin": "north",
+    "same_domain": false,
+    "baseline": {
+      "result": "authorization_changed",
+      "connector_reads": 1
+    },
+    "review": {
+      "claim": "withheld",
+      "target": "authorization_changed",
+      "connector_reads": 0,
+      "inbox_reads": 1
+    },
+    "inspection_versions": [
+      1,
+      2
+    ]
+  },
+  "historical": {
+    "operation": "A",
+    "approval_epoch": 1,
+    "source": "north",
+    "reported": [
+      "north",
+      1
+    ],
+    "north": [
+      [
+        "A",
+        1,
+        1
+      ]
+    ],
+    "registered": "target",
+    "registered_origin": "north",
+    "same_domain": false,
+    "baseline": {
+      "result": "verified",
+      "connector_reads": 1
+    },
+    "review": {
+      "claim": "consistent",
+      "target": "committed",
+      "connector_reads": 0,
+      "inbox_reads": 1
+    },
+    "inspection_versions": [
+      1,
+      1
+    ]
+  },
+  "retired": {
+    "operation": "A",
+    "approval_epoch": 1,
+    "source": "north",
+    "reported": [
+      "north",
+      1
+    ],
+    "north": [
+      [
+        "A",
+        3,
+        1
+      ]
+    ],
+    "registered": "target",
+    "registered_origin": "north",
+    "same_domain": false,
+    "baseline": {
+      "result": "conflict",
+      "connector_reads": 1
+    },
+    "review": {
+      "claim": "conflict",
+      "target": "conflict",
+      "connector_reads": 0,
+      "inbox_reads": 1
+    },
+    "inspection_versions": [
+      1,
+      1
+    ]
+  },
+  "alias": {
+    "operation": "B",
+    "approval_epoch": 3,
+    "source": "south",
+    "reported": [
+      "north",
+      1
+    ],
+    "north": [],
+    "registered": "alias",
+    "registered_origin": "south",
+    "same_domain": false,
+    "baseline": {
+      "result": "verified",
+      "connector_reads": 1
+    },
+    "review": {
+      "claim": "consistent",
+      "target": "shared_source",
+      "connector_reads": 0,
+      "inbox_reads": 0
+    },
+    "inspection_versions": [
+      1,
+      1
+    ]
+  },
+  "domain": {
+    "operation": "B",
+    "approval_epoch": 3,
+    "source": "south",
+    "reported": [
+      "north",
+      1
+    ],
+    "north": [],
+    "registered": "target",
+    "registered_origin": "north",
+    "same_domain": true,
+    "baseline": {
+      "result": "verified",
+      "connector_reads": 1
+    },
+    "review": {
+      "claim": "consistent",
+      "target": "shared_source",
+      "connector_reads": 0,
+      "inbox_reads": 0
+    },
+    "inspection_versions": [
+      1,
+      1
+    ]
+  },
+  "misroute": {
+    "operation": "B",
+    "approval_epoch": 3,
+    "source": "south",
+    "reported": [
+      "north",
+      1
+    ],
+    "north": [],
+    "registered": "south_copy",
+    "registered_origin": "south",
+    "same_domain": false,
+    "baseline": {
+      "result": "verified",
+      "connector_reads": 1
+    },
+    "review": {
+      "claim": "consistent",
+      "target": "conflict",
+      "connector_reads": 0,
+      "inbox_reads": 1
+    },
+    "inspection_versions": [
+      1,
+      1
+    ]
+  },
+  "shadow": {
+    "operation": "B",
+    "approval_epoch": 3,
+    "source": "south",
+    "reported": [
+      "north",
+      1
+    ],
+    "north": [],
+    "registered": "south_copy",
+    "registered_origin": "north",
+    "same_domain": false,
+    "baseline": {
+      "result": "verified",
+      "connector_reads": 1
+    },
+    "review": {
+      "claim": "consistent",
+      "target": "committed",
+      "connector_reads": 0,
+      "inbox_reads": 1
+    },
+    "inspection_versions": [
+      1,
+      1
+    ]
+  }
+}

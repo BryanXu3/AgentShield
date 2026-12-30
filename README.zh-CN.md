@@ -2,7 +2,25 @@
 
 AgentShield 是在本机运行的 AI Agent 与 MCP 工具授权网关。它按任务限制 Agent 能读的字段，核对工具返回的记录，并在发送已入队的回复前复查授权。
 
-[跨系统复核](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant) · [核对重授后的回执](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [回放在途消息](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [回放订单查询](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [查看工单越权拦截](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [English](README.md) · [复现指南](docs/reproduction.md) · [安全边界](SECURITY.md)
+[直查收件箱](https://bryanxu3.github.io/AgentShield/witness.html#relabel) · [跨系统复核](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant) · [核对重授后的回执](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [回放在途消息](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [回放订单查询](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [查看工单越权拦截](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [English](README.md) · [复现指南](docs/reproduction.md) · [安全边界](SECURITY.md)
+
+## 回执写着北区，收件箱里有这条回复吗？
+
+[连接器把南区的回执标成北区](https://bryanxu3.github.io/AgentShield/witness.html#relabel)，回查一次仍会误认送达。[宿主复核接口](src/agentshield_lab/mainline/receipt_witness.py)先在本地核对手里的回执，再按原批准选择只读收件库。回执内容相符，北区此刻却有 **0 条**匹配记录。查空时交付仍待核实，不能据此重发。
+
+| 回放情形 | 回执内容 | 直查结果 |
+| --- | --- | --- |
+| [提交后丢了回执](https://bryanxu3.github.io/AgentShield/witness.html#lost) | 无回执 | B 已提交，保留已有交付。 |
+| [北区 1 号属于 A，2 号属于 B](https://bryanxu3.github.io/AgentShield/witness.html#renumber) | 编号不符 | B 已按自己的编号提交。 |
+| [两区都给 B 开了 1 号回执](https://bryanxu3.github.io/AgentShield/witness.html#twins) | 内容相符 | 北区已提交 B，手里回执的出处仍无法证明。 |
+| [宿主登记了错标的南区副本](https://bryanxu3.github.io/AgentShield/witness.html#shadow) | 内容相符 | **误认送达**，北区仍为空。 |
+
+[16 个合成 SQLite 场景](research/order_delivery/witness/README.md)中，独立复核尝试只读打开收件库 13 次，回查连接器 0 次。查前撤权、同一文件、同一管理方这三例都在打开数据库前停止。原有的授权复核方法回查了 15 次连接器。次数仅统计复核阶段。离线页面 `web/witness.html`可收起实验员另查的底账，单看接口返回的两个判定。
+
+```sh
+python3.12 -ISB research/order_delivery/witness/run.py --check
+python3.12 -ISB research/order_delivery/witness/run.py --case relabel
+```
 
 ## 操作和回执编号都一致，北区真的收到了吗？
 
