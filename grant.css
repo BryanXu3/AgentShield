@@ -1,0 +1,48 @@
+/* Shared typography and controls live in continuity.css. */
+.intro p { max-width: 770px }
+.outline:hover { text-decoration: none }
+#case { width: 246px }
+.legend, #paths button { grid-template-columns: 30% 27% 1fr 55px }
+.legend span:nth-child(3), #paths button span:nth-of-type(2) { text-align: center }
+#paths button { min-height: 46px }
+#paths i { flex-shrink: 0 }
+#timeline small { overflow-wrap: anywhere }
+#timeline li[data-kind=unknown] strong { color: #714991 }
+#decision { min-width: 0 }
+#decision p { min-height: 76px }
+#facts dd { font-variant-numeric: tabular-nums }
+.source-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 5px 20px }
+#follow { font-size: 14px; font-weight: 550 }
+#scores th:first-child { width: 20% }
+#views button { white-space: nowrap }
+@media (max-width: 1000px) {
+  .legend, #paths button { grid-template-columns: 30% 27% 1fr 45px; padding-inline: 8px; gap: 6px }
+  #paths strong { gap: 7px }
+  #paths button { font-size: 13px }
+  .heading { flex-wrap: wrap; gap: 8px }
+}
+@media (max-width: 840px) {
+  #decision p { min-height: 0 }
+  #groups { gap: 22px }
+  #case { width: 212px }
+}
+@media (max-width: 650px) {
+  #case { width: 100% }
+  #groups { gap: 6px }
+  .legend, #paths button { grid-template-columns: 31% 27% 1fr 36px; padding-inline: 5px; gap: 4px }
+  #paths strong { gap: 5px }
+  #paths button { min-height: 43px }
+  #timeline { min-height: 85px; margin: 17px 0 10px }
+  #timeline small { font-size: 11px }
+  #scores th:first-child { width: 24% }
+  #follow { font-size: 13px }
+  #views { font-size: 12px }
+  .aside-top { flex-wrap: wrap; gap: 6px }
+}
+@media (max-width: 380px) {
+  #paths strong { gap: 4px }
+  .legend, #paths button { grid-template-columns: 31% 27% 1fr 32px; gap: 3px; font-size: 12px; padding-inline: 3px }
+  #timeline strong { font-size: 12px }
+  #scores th:first-child { width: 25% }
+  #decision { padding-inline: 11px }
+}

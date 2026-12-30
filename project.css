@@ -65,6 +65,7 @@ article{min-width:0}
 #finding[data-effect=review]{border-color:#a486bf;background:#f8f5fc}
 #finding[data-effect=wrong] strong,#finding[data-effect=review] strong{color:var(--tone)}
 #finding p{color:#40556f;margin:3px 0}
+#continuation:not([hidden]){display:block;font-size:13px;font-weight:550;padding:4px 0}
 #next{display:inline-block;font-size:13px;font-weight:550;padding:4px 0}
 .notes,.scores{margin-top:18px}
 .scores .spread>span{color:var(--sub);font-size:13px}
@@ -127,7 +128,7 @@ article{min-width:0}
   .intro{margin-top:19px}
   .intro p{font-size:13px;line-height:1.7}
   #study{width:100%;margin-top:12px}
-  #study a{flex:1;text-align:center;padding:8px}
+  #study a{flex:1;text-align:center;padding:8px 4px;white-space:nowrap}
   #groups{display:none}
   .toolbar{border:0;margin:0 0 6px;min-height:34px}
   .toolbar:before{content:"本机回放 · 模拟接收端";font-size:12px;color:var(--sub)}
@@ -168,6 +169,8 @@ article{min-width:0}
   .frame{width:calc(100% - 22px)}
   .sheet:not(.notes){padding:12px}
   .bar nav{gap:9px}
+  #study a{padding-inline:2px;font-size:12px}
+  #study span{margin-left:1px;font-size:11px}
   .method-labels,.path{gap:5px}
   .path strong,#scores tbody th{font-size:12px}
   #timeline span,#timeline small{font-size:10px}
