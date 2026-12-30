@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="回放 18 次 Odoo 工单请求。切换撤权、改派和写入的提交次序，核对数据库真正留下的摘要，以及无法共同提交时的代价。">
+  <title>工单与授权联合提交 · 智御 AgentShield</title>
+  <link rel="icon" href="assets/zhiyu-favicon.svg">
+  <link rel="stylesheet" href="joint.css">
+  <script id="archive" src="joint-data.js" data-snapshot="7520231697fe8df27a62259fd1079b00441d770f3d67e7ee57253bfaf1e0b093" defer></script>
+  <script src="joint.js" defer></script>
+</head>
+<body>
+  <button id="skip" type="button">跳到情形选择</button>
+  <header>
+    <div class="frame top">
+      <a class="brand" href="https://github.com/BryanXu3/AgentShield"><img src="assets/zhiyu-mark.svg" width="33" height="33" alt="">智御 <span>AgentShield</span></a>
+      <nav aria-label="值班摘要系列">
+        <a href="continuity.html#host_late">工单改派</a>
+        <a href="grant.html#board_first">授权撤回</a>
+        <a href="#host_late" aria-current="page">联合提交</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <div class="eyebrow"><span>质检工单 Q-17</span> Odoo 18 Project · PostgreSQL 17.12</div>
+        <h1 id="page-title">复核后撤权，<span>摘要还会误发吗？</span></h1>
+        <p>值班员 A 只请助手发送工单状态和截止时间。在看板写入前，A 必须一直负责这张工单，助手的原授权也必须有效。</p>
+      </div>
+      <button id="jump" class="outlined" type="button">查看 18 例结果 <span aria-hidden="true">↓</span></button>
+    </section>
+    <noscript>请启用 JavaScript 查看本机合成实验记录。</noscript>
+    <div id="error" class="paper" role="alert" hidden>
+      <h2>无法核对这组记录</h2>
+      <p>请检查地址和配套数据文件。<a href="#host_late">回到复核后撤权</a></p>
+    </div>
+    <div id="viewer" hidden>
+      <div class="toolbar">
+        <nav id="groups" aria-label="切换实验组">
+          <a href="#host_late" data-kind="case">原始请求 <span>18</span></a>
+          <a href="#transfer_first" data-kind="probe">提交与重试 <span>14</span></a>
+          <a href="#withdrawn" data-kind="pull">按需查看 <span>7</span></a>
+        </nav>
+        <button id="share" type="button" aria-label="复制当前检查方式和时刻的链接">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-3 2-2a5 5 0 0 1 7 7l-2 2m-4 0-2 2a5 5 0 0 1-7-7l2-2"/></svg><span>复制当前视图</span>
+        </button>
+      </div>
+      <div id="notice" role="status"></div>
+      <section class="paper replay" aria-labelledby="title">
+        <div class="picker">
+          <label for="case">选择情形</label>
+          <div class="choice">
+            <select id="case" aria-label="选择情形"></select>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+          </div>
+          <span id="position"></span>
+          <div class="arrows">
+            <a id="prev" aria-label="上一例"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg></a>
+            <a id="next" aria-label="下一例"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></a>
+          </div>
+          <a id="pair"></a>
+        </div>
+        <div class="body">
+          <div class="headline">
+            <h2 id="title" tabindex="-1"></h2>
+            <span id="scope"></span>
+          </div>
+          <div id="paths" role="group" aria-label="比较检查方式和最终结果"></div>
+          <div class="split">
+            <article aria-labelledby="trace-heading">
+              <div class="title-row">
+                <h3 id="trace-heading">逐步查回</h3>
+                <span id="trace-note">点选时刻查看记录</span>
+              </div>
+              <div id="labels" aria-hidden="true"></div>
+              <div id="trace" role="group" aria-label="检查时刻，可用上下方向键切换"></div>
+              <div class="stepper">
+                <button id="earlier" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>上一步</button>
+                <span id="step-count"></span>
+                <button id="later" type="button">下一步<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>
+              </div>
+            </article>
+            <aside id="decision" aria-live="polite" aria-atomic="true">
+              <div class="badge-row"><span id="stage"></span><span id="badge"></span></div>
+              <h3 id="verdict"></h3>
+              <p id="why"></p>
+              <dl id="facts"></dl>
+              <a id="contrast"></a>
+            </aside>
+          </div>
+        </div>
+      </section>
+      <div class="caption"><span id="source"></span><a href="continuity.html#host_late">回看原始误发 →</a></div>
+      <section class="paper results" aria-labelledby="score-title">
+        <div class="headline">
+          <h2 id="score-title" tabindex="-1">拦下 1 条误发，保留 5 条正确写入</h2>
+          <span>点数字筛选对应情形</span>
+        </div>
+        <p>18 个原始请求中，10 条应当停止，8 条应当送达。并发试验和按需查看单独计算。</p>
+        <table id="scores" aria-labelledby="score-title"></table>
+        <div id="matches" role="status"></div>
+        <p>联合提交仍有 3 条合法请求待核，分别是<a href="#late_deadline">复核后延期</a>、<a href="#missing">监测记录缺失</a>和<a href="#incomplete">负责人名单不全</a>。许可只在异库生效时，若坚持共同提交，就要再暂扣 5 条。改成<a href="#withdrawn">打开时取阅</a>可以少存一份正文，自动送达数仍为零。</p>
+      </section>
+      <section class="paper notes" aria-label="复现与边界">
+        <details id="evidence">
+          <summary>核对本例记录与复现命令</summary>
+          <p id="record-note"></p>
+          <code id="command"></code>
+          <pre id="record" tabindex="0"></pre>
+          <p>离线命令复算存档。<a href="https://github.com/BryanXu3/AgentShield/blob/main/docs/reproduction.md#工单与授权联合提交">查看本地复现指南 →</a></p>
+        </details>
+        <details>
+          <summary>谁决定撤权何时生效？</summary>
+          <p>宿主是发放和撤销看板许可的服务。它提交撤权时，许可才失效。若发布者已锁住原表，撤权要等到发布者提交或回滚。<a href="#post_first">先写入、后撤权</a>的记录无法收回。若业务要求按下撤权按钮就立即取消，这套约定不满足要求。</p>
+          <p>联合提交要求宿主直接维护工单库里的许可原表。发布者没有修改许可的权限。它依次锁定原授权和工单监测记录，核对身份、版本、工单、收件方及批准的两项内容。改派和撤权分别更新这两条记录。重复提交还要核对已保存的内容。</p>
+          <p>异库组在同一台机器的同一个 PostgreSQL 实例里另建一个数据库。独立查询结束后，<a href="#split_open">即使写入已经执行，撤权仍可抢先提交</a>。本实验没有连接远程授权服务，也没有验证跨库原子提交。</p>
+        </details>
+        <details>
+          <summary>这些记录可以说明什么？</summary>
+          <p>39 张合成工单分别用于 18 个原始请求、14 组提交与恢复试验和 7 组取阅试验。A、B 是普通项目账号。每张工单对外都显示为 Q-17，底层任务编号各不相同。表中时间为北京时间，原始记录为 UTC。</p>
+          <p>监测表和触发器是实验额外安装的。结论依赖持续可信的工单监测、宿主登记和受信发布服务。没有覆盖自然到期、管理员篡改、所有 Odoo 访问规则变化或外部投递，不能据此估计线上误发率。</p>
+          <p>按需查看组只保存随机编号，打开时重新认证。<a href="#after_decision">最终判定与返回之间撤权</a>仍可让正文返回给调用方。取阅只保证核准时刻，不能代替自动投递或撤回已读内容。</p>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="frame"><a href="grant.html#board_first">← 查看固定工单的授权实验</a><a href="project.html#reassigned">回到工单复核 →</a></footer>
+</body>
+</html>
