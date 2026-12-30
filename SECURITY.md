@@ -14,6 +14,7 @@
 - 控制台明确提交任务范围。兼容旧客户端的接口允许省略 `scope`，此时可用字段和用途更宽。两者的选择逻辑见 [compile_scope](src/agentshield_lab/platform/delegation.py)。
 - [调用绑定](src/agentshield_lab/platform/invocation.py) 只在带有逐次调用标识的路径上检查一次性消费。直接读取的对象可核对完整性和当前授权，但缺少逐次调用证明。[ContextForge 适配器](src/agentshield_lab/platform/contextforge.py) 依赖受信任的网关进程及其插件配置。
 - 过期或撤销会限制后续受控读取、派生和执行，已交付给边界之外的副本无法收回。来源一致可证明引用了哪些记录，无法据此判断外连传输了何种内容。
+- [质检工单摘要](research/project_gate/README.md)的持续负责要求由宿主定义。宿主必须可信地提供当前账号、原委托、项目、任务和接收方。普通账号能读工单不代表助手仍能投递。改派又改回且授权版本未变，或最后一次读取后才发生改派，都会漏拦。追加实验仅在本机 SQLite 内把模拟事件核对和看板写入放进同一事务。源头漏报变更和最新编号时会误发，不能推断 Odoo 提供连续事件或参与该事务。
 - [本地队列](src/agentshield_lab/mainline/durable_outbox.py) 在提交状态不明时先查回执。独立的接收端、队列与工单镜像没有跨库原子提交。实验不涵盖生产环境中的网络分区、高可用或分布式恰好一次投递。
 - [CommitGuard](research/commit_guard/protocol.md) 需要可信的初始审批。消息、接收方、幂等键和原始许可由可信发送端保存，工具输入不得自行指定授权。回执绑定用于核对一致性，无法防止数据库被恶意改写。接收端本地事务不覆盖发件队列或外部系统。
 

@@ -2,7 +2,29 @@
 
 AgentShield 是在本机运行的 AI Agent 与 MCP 工具授权网关。它按任务限制 Agent 能读的字段，核对工具返回的记录，并在发送已入队的回复前复查授权。
 
-[直查收件箱](https://bryanxu3.github.io/AgentShield/witness.html#relabel) · [跨系统复核](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant) · [核对重授后的回执](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [回放在途消息](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [回放订单查询](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [查看工单越权拦截](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [English](README.md) · [复现指南](docs/reproduction.md) · [安全边界](SECURITY.md)
+[回放质检工单改派](https://bryanxu3.github.io/AgentShield/project.html#reassigned) · [直查收件箱](https://bryanxu3.github.io/AgentShield/witness.html#relabel) · [跨系统复核](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant) · [核对重授后的回执](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [回放在途消息](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [回放订单查询](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [查看工单越权拦截](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [English](README.md) · [复现指南](docs/reproduction.md) · [安全边界](SECURITY.md)
+
+## 工单改派了，旧摘要还能发吗？
+
+小林请助手把质检工单的状态和截止时间发到自己的值班看板。[任务转给小周](https://bryanxu3.github.io/AgentShield/project.html#reassigned)后，小林仍能打开共享项目里的工单，但这次委托要求他一直参与负责。[小周加入、小林继续负责](https://bryanxu3.github.io/AgentShield/project.html#paired)时，助手仍可正常交付。
+
+| 发送前的检查方式 | 正确 | 内容过期 | 越权误发 | 明确拦截 | 待核 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 沿用入队预检结果 | 4 | 2 | 10 | 0 | 0 |
+| 当前账号能读就刷新摘要 | 5 | 0 | 9 | 1 | 1 |
+| [复核原委托并刷新摘要](src/agentshield_lab/mainline/project_gate.py) | 4 | 0 | 2 | 8 | 2 |
+
+[本机 Odoo 18 Project 的 16 个合成场景](research/project_gate/README.md)中，6 条本该送达。完整复核修正了 2 条过期摘要，又因[证据不足](https://bryanxu3.github.io/AgentShield/project.html#missing)暂扣了 2 条合法摘要，最终正确交付数与只做预检相同。模拟看板仍收到两次误发，分别是[改派又改回，宿主漏记](https://bryanxu3.github.io/AgentShield/project.html#untracked)和[最后一次核验后才改派](https://bryanxu3.github.io/AgentShield/project.html#late)。
+
+[另做 8 组 SQLite 回放](https://bryanxu3.github.io/AgentShield/project.html#board/returned)，让看板在写入时核对模拟的改派记录。如果变更先到，看板能拦下这两种误发。[事件源连变更和最新编号一起漏报](https://bryanxu3.github.io/AgentShield/project.html#board/silent)时，两种策略都误发。只有本地事件表和看板共享事务，Odoo 不参与提交。
+
+直接打开 `web/project.html`，无需登录。也可以从仓库根目录离线复核。
+
+```sh
+python3.12 -ISB research/project_gate/run.py --check
+python3.12 -ISB research/project_gate/run.py --case untracked
+python3.12 -ISB research/project_gate/run.py --board silent
+```
 
 ## 回执写着北区，收件箱里有这条回复吗？
 

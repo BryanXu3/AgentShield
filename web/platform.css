@@ -207,7 +207,7 @@ body.platform-mode > :not(#platform-root):not(script) { display: none !important
   .cp-header .cp-matrix svg:first-child{display:none}
 }
 @media(max-width:510px){
-  .cp-header .cp-evidence{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:5px}
+  .cp-header .cp-evidence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
   .cp-header .cp-matrix{justify-content:center;padding-inline:5px}
   .cp-header .cp-matrix svg{display:none}
 }

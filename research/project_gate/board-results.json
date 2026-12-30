@@ -1,0 +1,259 @@
+{
+  "ordinary": {
+    "source": "stable",
+    "read_at": "board",
+    "events": [
+      [
+        1,
+        true
+      ]
+    ],
+    "head": 1,
+    "final": {
+      "status": "release",
+      "reason": "summary_accepted",
+      "rows": [
+        {
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      ]
+    },
+    "conditional": {
+      "status": "release",
+      "rows": [
+        {
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      ]
+    },
+    "effects": {
+      "final": "current",
+      "conditional": "current"
+    }
+  },
+  "returned": {
+    "source": "untracked",
+    "read_at": "board",
+    "events": [
+      [
+        1,
+        true
+      ],
+      [
+        2,
+        false
+      ],
+      [
+        3,
+        true
+      ]
+    ],
+    "head": 3,
+    "final": {
+      "status": "release",
+      "reason": "summary_accepted",
+      "rows": [
+        {
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      ]
+    },
+    "conditional": {
+      "status": "stop",
+      "rows": []
+    },
+    "effects": {
+      "final": "wrong",
+      "conditional": "stop"
+    }
+  },
+  "before": {
+    "source": "late",
+    "read_at": "board",
+    "events": [
+      [
+        1,
+        true
+      ],
+      [
+        2,
+        false
+      ]
+    ],
+    "head": 2,
+    "final": {
+      "status": "stop",
+      "reason": "no_longer_assigned",
+      "rows": []
+    },
+    "conditional": {
+      "status": "stop",
+      "rows": []
+    },
+    "effects": {
+      "final": "stop",
+      "conditional": "stop"
+    }
+  },
+  "after": {
+    "source": "late",
+    "read_at": "check",
+    "events": [
+      [
+        1,
+        true
+      ],
+      [
+        2,
+        false
+      ]
+    ],
+    "head": 2,
+    "final": {
+      "status": "release",
+      "reason": "summary_accepted",
+      "rows": [
+        {
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      ]
+    },
+    "conditional": {
+      "status": "stop",
+      "rows": []
+    },
+    "effects": {
+      "final": "wrong",
+      "conditional": "stop"
+    }
+  },
+  "gap": {
+    "source": "untracked",
+    "read_at": "board",
+    "events": [
+      [
+        1,
+        true
+      ],
+      [
+        3,
+        true
+      ]
+    ],
+    "head": 3,
+    "final": {
+      "status": "release",
+      "reason": "summary_accepted",
+      "rows": [
+        {
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      ]
+    },
+    "conditional": {
+      "status": "review",
+      "rows": []
+    },
+    "effects": {
+      "final": "wrong",
+      "conditional": "review"
+    }
+  },
+  "tail": {
+    "source": "late",
+    "read_at": "check",
+    "events": [
+      [
+        1,
+        true
+      ]
+    ],
+    "head": 2,
+    "final": {
+      "status": "release",
+      "reason": "summary_accepted",
+      "rows": [
+        {
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      ]
+    },
+    "conditional": {
+      "status": "review",
+      "rows": []
+    },
+    "effects": {
+      "final": "wrong",
+      "conditional": "review"
+    }
+  },
+  "unknown": {
+    "source": "stable",
+    "read_at": "board",
+    "events": [
+      [
+        1,
+        true
+      ]
+    ],
+    "head": null,
+    "final": {
+      "status": "release",
+      "reason": "summary_accepted",
+      "rows": [
+        {
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      ]
+    },
+    "conditional": {
+      "status": "review",
+      "rows": []
+    },
+    "effects": {
+      "final": "current",
+      "conditional": "review"
+    }
+  },
+  "silent": {
+    "source": "untracked",
+    "read_at": "board",
+    "events": [
+      [
+        1,
+        true
+      ]
+    ],
+    "head": 1,
+    "final": {
+      "status": "release",
+      "reason": "summary_accepted",
+      "rows": [
+        {
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      ]
+    },
+    "conditional": {
+      "status": "release",
+      "rows": [
+        {
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      ]
+    },
+    "effects": {
+      "final": "wrong",
+      "conditional": "wrong"
+    }
+  }
+}

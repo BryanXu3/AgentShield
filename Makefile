@@ -15,11 +15,12 @@ test:
 	$(RUN) pytest -ra
 
 lint:
-	$(RUN) ruff check src scripts tests examples/record_read research/commit_guard research/receipt_closure research/sender_resolution research/conditional_stop research/ticket_delivery research/order_delivery
-	$(RUN) ruff format --check src scripts tests examples/record_read research/commit_guard research/receipt_closure research/sender_resolution research/conditional_stop research/ticket_delivery research/order_delivery
+	$(RUN) ruff check src scripts tests examples/record_read research/commit_guard research/receipt_closure research/sender_resolution research/conditional_stop research/ticket_delivery research/order_delivery research/project_gate
+	$(RUN) ruff format --check src scripts tests examples/record_read research/commit_guard research/receipt_closure research/sender_resolution research/conditional_stop research/ticket_delivery research/order_delivery research/project_gate
 	@set -e; for file in web/*.js; do node --check "$$file"; done
 
 verify-studies:
+	$(RUN) python -I -S -B research/project_gate/run.py --check
 	$(RUN) python -I -S -B examples/record_read/quickstart.py
 	$(RUN) python -I -S -B examples/record_read/run.py --check
 	$(RUN) python -I -S -B examples/record_read/postgres/verify.py
@@ -52,6 +53,7 @@ verify-studies:
 	$(RUN) python scripts/study_event_arrival.py --check
 
 verify-console:
+	$(RUN) --group browser python research/project_gate/browser.py
 	$(RUN) --group browser python scripts/verify_ticket_pairs.py
 	$(RUN) --group browser python scripts/verify_orders_view.py
 	$(RUN) --group browser python examples/record_read/postgres/handoff/browser.py

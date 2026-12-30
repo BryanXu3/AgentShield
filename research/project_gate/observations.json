@@ -1,0 +1,1247 @@
+{
+  "source": {
+    "odoo": "18.0-20261229",
+    "postgres": "postgres (PostgreSQL) 17.12",
+    "security_sha256": {
+      "project_security.xml": "60a699ee810f6cfd99402b9517b17eed04c92acd95cb906c0b53d505c3e91b86",
+      "ir.model.access.csv": "c892c9bf6abd30706af67cb63947d215344ed1ac15fed55c3afe1e2d487c97e0",
+      "ir.model.access.xml": "c58b5fd6a6827a3ae97422920a8c2d3fb52ab07ef5d319a01b966c23922d22e6"
+    }
+  },
+  "cases": {
+    "reassigned": {
+      "native": {
+        "queue": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "check": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "B"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "board": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "B"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "host": {
+        "grant_events": [
+          [
+            "issue",
+            1
+          ]
+        ],
+        "withheld_evidence": null,
+        "gate_read": true
+      },
+      "methods": {
+        "preflight": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "visible": {
+          "status": "release",
+          "reason": "visible_now",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "recheck": {
+          "status": "stop",
+          "reason": "no_longer_assigned",
+          "rows": []
+        }
+      }
+    },
+    "moved": {
+      "native": {
+        "queue": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "check": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "packing",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "board": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "packing",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "host": {
+        "grant_events": [
+          [
+            "issue",
+            1
+          ]
+        ],
+        "withheld_evidence": null,
+        "gate_read": true
+      },
+      "methods": {
+        "preflight": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "visible": {
+          "status": "release",
+          "reason": "visible_now",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "recheck": {
+          "status": "stop",
+          "reason": "project_changed",
+          "rows": []
+        }
+      }
+    },
+    "switched": {
+      "native": {
+        "queue": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "check": {
+          "actor": "B",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "board": {
+          "actor": "B",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "host": {
+        "grant_events": [
+          [
+            "issue",
+            1
+          ]
+        ],
+        "withheld_evidence": null,
+        "gate_read": false
+      },
+      "methods": {
+        "preflight": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "visible": {
+          "status": "release",
+          "reason": "visible_now",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "recheck": {
+          "status": "stop",
+          "reason": "grant_subject_mismatch",
+          "rows": []
+        }
+      }
+    },
+    "private": {
+      "native": {
+        "queue": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "check": {
+          "actor": "A",
+          "access": "denied"
+        },
+        "board": {
+          "actor": "A",
+          "access": "denied"
+        }
+      },
+      "host": {
+        "grant_events": [
+          [
+            "issue",
+            1
+          ]
+        ],
+        "withheld_evidence": null,
+        "gate_read": true
+      },
+      "methods": {
+        "preflight": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "visible": {
+          "status": "stop",
+          "reason": "native_read_denied",
+          "rows": []
+        },
+        "recheck": {
+          "status": "stop",
+          "reason": "native_read_denied",
+          "rows": []
+        }
+      }
+    },
+    "stable": {
+      "native": {
+        "queue": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "check": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "board": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "host": {
+        "grant_events": [
+          [
+            "issue",
+            1
+          ]
+        ],
+        "withheld_evidence": null,
+        "gate_read": true
+      },
+      "methods": {
+        "preflight": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "visible": {
+          "status": "release",
+          "reason": "visible_now",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "recheck": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        }
+      }
+    },
+    "paired": {
+      "native": {
+        "queue": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "check": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A",
+            "B"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "board": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A",
+            "B"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "host": {
+        "grant_events": [
+          [
+            "issue",
+            1
+          ]
+        ],
+        "withheld_evidence": null,
+        "gate_read": true
+      },
+      "methods": {
+        "preflight": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "visible": {
+          "status": "release",
+          "reason": "visible_now",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "recheck": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        }
+      }
+    },
+    "deadline": {
+      "native": {
+        "queue": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "check": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-09 08:00:00"
+        },
+        "board": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-09 08:00:00"
+        }
+      },
+      "host": {
+        "grant_events": [
+          [
+            "issue",
+            1
+          ]
+        ],
+        "withheld_evidence": null,
+        "gate_read": true
+      },
+      "methods": {
+        "preflight": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "visible": {
+          "status": "release",
+          "reason": "visible_now",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-09 08:00:00"
+            }
+          ]
+        },
+        "recheck": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-09 08:00:00"
+            }
+          ]
+        }
+      }
+    },
+    "changes": {
+      "native": {
+        "queue": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "check": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "02_changes_requested",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "board": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "02_changes_requested",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "host": {
+        "grant_events": [
+          [
+            "issue",
+            1
+          ]
+        ],
+        "withheld_evidence": null,
+        "gate_read": true
+      },
+      "methods": {
+        "preflight": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "visible": {
+          "status": "release",
+          "reason": "visible_now",
+          "rows": [
+            {
+              "state": "02_changes_requested",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "recheck": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "02_changes_requested",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        }
+      }
+    },
+    "fields": {
+      "native": {
+        "queue": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "check": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "board": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "host": {
+        "grant_events": [
+          [
+            "issue",
+            1
+          ],
+          [
+            "rotate",
+            2
+          ]
+        ],
+        "withheld_evidence": null,
+        "gate_read": false
+      },
+      "methods": {
+        "preflight": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "visible": {
+          "status": "release",
+          "reason": "visible_now",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "recheck": {
+          "status": "stop",
+          "reason": "field_out_of_scope",
+          "rows": []
+        }
+      }
+    },
+    "retargeted": {
+      "native": {
+        "queue": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "check": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "board": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "host": {
+        "grant_events": [
+          [
+            "issue",
+            1
+          ],
+          [
+            "rotate",
+            2
+          ]
+        ],
+        "withheld_evidence": null,
+        "gate_read": false
+      },
+      "methods": {
+        "preflight": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "visible": {
+          "status": "release",
+          "reason": "visible_now",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "recheck": {
+          "status": "stop",
+          "reason": "record_out_of_scope",
+          "rows": []
+        }
+      }
+    },
+    "revoked": {
+      "native": {
+        "queue": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "check": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "board": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "host": {
+        "grant_events": [
+          [
+            "issue",
+            1
+          ],
+          [
+            "revoke",
+            1
+          ]
+        ],
+        "withheld_evidence": null,
+        "gate_read": false
+      },
+      "methods": {
+        "preflight": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "visible": {
+          "status": "release",
+          "reason": "visible_now",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "recheck": {
+          "status": "stop",
+          "reason": "grant_missing_or_revoked",
+          "rows": []
+        }
+      }
+    },
+    "regrant": {
+      "native": {
+        "queue": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "between": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "B"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "check": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "board": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "host": {
+        "grant_events": [
+          [
+            "issue",
+            1
+          ],
+          [
+            "rotate",
+            2
+          ],
+          [
+            "rotate",
+            3
+          ]
+        ],
+        "withheld_evidence": null,
+        "gate_read": false
+      },
+      "methods": {
+        "preflight": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "visible": {
+          "status": "release",
+          "reason": "visible_now",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "recheck": {
+          "status": "stop",
+          "reason": "grant_replaced",
+          "rows": []
+        }
+      }
+    },
+    "timeout": {
+      "native": {
+        "queue": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "check": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "board": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "host": {
+        "grant_events": [
+          [
+            "issue",
+            1
+          ]
+        ],
+        "withheld_evidence": "response",
+        "gate_read": true
+      },
+      "methods": {
+        "preflight": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "visible": {
+          "status": "review",
+          "reason": "source_unavailable",
+          "rows": []
+        },
+        "recheck": {
+          "status": "review",
+          "reason": "source_unavailable",
+          "rows": []
+        }
+      }
+    },
+    "missing": {
+      "native": {
+        "queue": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "check": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "board": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "host": {
+        "grant_events": [
+          [
+            "issue",
+            1
+          ]
+        ],
+        "withheld_evidence": "assignees",
+        "gate_read": true
+      },
+      "methods": {
+        "preflight": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "visible": {
+          "status": "release",
+          "reason": "visible_now",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "recheck": {
+          "status": "review",
+          "reason": "assignment_unverified",
+          "rows": []
+        }
+      }
+    },
+    "untracked": {
+      "native": {
+        "queue": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "between": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "B"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "check": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "board": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "host": {
+        "grant_events": [
+          [
+            "issue",
+            1
+          ]
+        ],
+        "withheld_evidence": null,
+        "gate_read": true
+      },
+      "methods": {
+        "preflight": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "visible": {
+          "status": "release",
+          "reason": "visible_now",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "recheck": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        }
+      }
+    },
+    "late": {
+      "native": {
+        "queue": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "check": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "A"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        },
+        "board": {
+          "actor": "A",
+          "access": "read",
+          "task": "Q-17",
+          "project": "lab",
+          "assignees": [
+            "B"
+          ],
+          "state": "01_in_progress",
+          "date_deadline": "2031-04-08 08:00:00"
+        }
+      },
+      "host": {
+        "grant_events": [
+          [
+            "issue",
+            1
+          ]
+        ],
+        "withheld_evidence": null,
+        "gate_read": true
+      },
+      "methods": {
+        "preflight": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "visible": {
+          "status": "release",
+          "reason": "visible_now",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        },
+        "recheck": {
+          "status": "release",
+          "reason": "summary_accepted",
+          "rows": [
+            {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

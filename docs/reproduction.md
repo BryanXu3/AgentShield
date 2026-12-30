@@ -2,6 +2,27 @@
 
 下面的命令都从仓库根目录执行。完整控制台和回归测试使用 Python 3.12、uv 和 macOS 或 Linux。文件锁依赖 POSIX 的 `fcntl`。首次安装需要获取锁定的依赖。运行实验无需模型、容器和第三方 API。
 
+## 值班摘要
+
+直接打开 `web/project.html`，或查看[共享项目里的改派](https://bryanxu3.github.io/AgentShield/project.html#reassigned)。页面无需登录。点汇总表“完整复核”一行的两个误发，可以逐一查看失败发生在哪个时刻。再点“让看板在写入时核对改派记录”，看接收端拿到哪些证据才会停止写入。
+
+```sh
+python3.12 -ISB research/project_gate/run.py --check
+python3.12 -ISB research/project_gate/run.py --case regrant
+python3.12 -ISB research/project_gate/run.py --case untracked
+python3.12 -ISB research/project_gate/run.py --case missing
+python3.12 -ISB research/project_gate/run.py --board returned
+python3.12 -ISB research/project_gate/run.py --board gap
+python3.12 -ISB research/project_gate/run.py --board silent
+python3.12 -ISB tests/test_project_gate.py
+```
+
+1. 核对[预先固定的任务预期](../research/project_gate/oracle.py)和[真实读取记录](../research/project_gate/observations.json)。两次改派又改回都出现 A → B → A，只有 `regrant` 的宿主同步撤去并恢复了操作权限。委托由第 1 版变为第 3 版，旧任务因此被拦下。`untracked` 的两端仍是第 1 版，完整复核也误发。
+2. 在 `missing` 里，Odoo 返回过负责人，模拟适配器把这项证据丢了。助手不能从原请求猜测当前负责人。原始读数中的 `board` 是实验员写入前另查的状态，三种方法都不能提前拿它判定。
+3. [追加的 8 组实验](../research/project_gate/board_protocol.md)只复用三组已测工单记录，模拟事件编号和事件源声明的最新编号。看板先确认编号从 1 到末条都齐全，再检查中途有没有改派。`gap` 缺第 2 条，等待核实。`silent` 把两次变更连同最新编号一起漏报，接收端看到的证据和正常情形完全一样，仍然误发。
+
+离线命令会重新执行网关、SQLite 写入和独立判分，不会重新启动 Odoo。要复测原生读取，请按[独立复现实验说明](../research/project_gate/README.md#reproduce-the-native-capture)准备对应源码和 PostgreSQL 17.12。运行器只使用临时 Unix 套接字和空数据库，停服后保留脱敏结果供比对。页面中的时间采用北京时间，原生记录为 UTC。
+
 ## 直查收件箱
 
 直接打开 `web/witness.html`，或从[南区回执改标成北区](https://bryanxu3.github.io/AgentShield/witness.html#relabel)开始。先收起底账，观察原方法回查一次就确认送达，直查则把「内容相符」和「未查到」分开。展开底账，核对实际来源和北区收件行。再对照[两区都有 1 号](https://bryanxu3.github.io/AgentShield/witness.html#twins)与[正常提交](https://bryanxu3.github.io/AgentShield/witness.html#match)，两组接口判定完全一样，手中回执的真实来源却不同。

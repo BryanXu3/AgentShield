@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="回放 Odoo 18 项目工单的 16 个值班摘要场景，对比预检、重查可读性与委托复核。另用 8 组本机 SQLite 实验核对写入时的授权。">
+  <title>值班摘要 · 智御 AgentShield</title>
+  <link rel="icon" href="assets/zhiyu-favicon.svg">
+  <link rel="stylesheet" href="t104.css">
+  <link rel="stylesheet" href="project.css">
+  <script id="project-data" src="project-data.js" data-snapshot="c21bce7c9b11c08f588e21d60d6a3a88489f40ebc25b2c43338ba6db10f665b1" defer></script>
+  <script src="project.js" defer></script>
+</head>
+<body>
+  <button class="skip" id="skip" type="button">跳到情形选择</button>
+  <header>
+    <div class="frame bar">
+      <a class="brand" href="index.html"><img src="assets/zhiyu-mark.svg" width="34" height="34" alt="">智御 <span>AgentShield</span></a>
+      <nav aria-label="相关实验">
+        <a href="t104.html#normal">工单读取</a>
+        <a href="project.html#reassigned" aria-current="page">值班摘要</a>
+        <a href="witness.html#relabel">直查收件箱</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="intro">
+      <div>
+        <div class="kicker"><span>值班看板</span><i></i> Q-17 <span id="source">Odoo 18 Project · 合成数据</span></div>
+        <h1 id="question">工单改派了，旧摘要还能发吗？</h1>
+        <p id="brief">小林让助手把质检工单的状态和截止时间发到自己的看板。排队期间，他必须一直是这张工单的负责人之一。</p>
+      </div>
+      <nav id="study" aria-label="选择实验">
+        <a href="#reassigned">工单复核 <span>16</span></a>
+        <a href="#board/returned">看板提交 <span>8</span></a>
+      </nav>
+    </section>
+    <noscript>请启用 JavaScript 查看本地实验记录。</noscript>
+    <section id="error" class="sheet" role="alert" hidden>
+      <h2>无法核对这组记录</h2>
+      <p>请检查链接和配套数据。<a href="#reassigned">返回工单改派的例子</a></p>
+    </section>
+    <div id="viewer" hidden>
+      <div class="toolbar">
+        <nav id="groups" aria-label="情形分组"></nav>
+        <button id="share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4m-6 1-2 2a4 4 0 0 0 6 6l3-3m1-3 2-2a4 4 0 0 0-6-6L9 8"/></svg>复制链接</button>
+      </div>
+      <div id="share-result" role="status"></div>
+      <section class="sheet experiment" aria-labelledby="title">
+        <aside>
+          <div class="picker">
+            <label for="selection">选择情形</label><span id="position"></span>
+            <select id="selection"></select>
+          </div>
+          <nav id="list" aria-label="本组情形"></nav>
+          <a id="paired"></a>
+        </aside>
+        <article aria-live="polite">
+          <div class="spread">
+            <h2 id="title" tabindex="-1"></h2>
+            <span id="eligible"></span>
+          </div>
+          <ol id="timeline" aria-label="实验观察"></ol>
+          <div class="method-labels">
+            <span>检查方式</span><span>模拟看板 · 北京时间</span><span>业务判定</span>
+          </div>
+          <div id="methods"></div>
+          <div id="finding">
+            <strong id="insight"></strong>
+            <p id="explanation"></p>
+            <a id="next"></a>
+          </div>
+        </article>
+      </section>
+      <section class="sheet scores" aria-labelledby="score-title">
+        <div class="spread"><h2 id="score-title"></h2><span>点选数字，查看对应情形</span></div>
+        <table id="scores" aria-labelledby="score-title"></table>
+        <div id="matches" role="status"></div>
+        <p id="summary"></p>
+      </section>
+      <section class="sheet notes" aria-label="实验说明">
+        <details>
+          <summary>哪些是实际读数，哪些是实验设定？</summary>
+          <div id="method-info">
+            <p>实验在一次性 PostgreSQL 上安装了 Odoo 18 Project。两名普通项目用户用 XML-RPC 读取和改派 16 张合成工单，每个情形单独用一张，页面统一记作 Q-17。小林和小周分别代表 A、B。入队、发送前、写入前以及两次中途改派合计读取 50 次。</p>
+            <p>项目、负责人、状态、截止时间和明确的读取拒绝来自 Odoo。持续负责的要求、委托版本、字段收窄、证据缺失和个人看板都是本实验的设定。写入前的最后一行只供实验员判分。三种策略共享同一轮观察，提前拦截时仅由可读性对照取得发送前的读数。</p>
+          </div>
+          <div id="board-info" hidden>
+            <p>这 8 组单独计数，复用无变化、改派又改回、查后改派三个场景的读数。只重读一次的策略用所选时刻的记录再跑网关。条件提交策略只取初次批准的两项摘要，两项值在这三例里保持不变。</p>
+            <p>模拟事件源给初始分配和每次变更连续编号，再单独声明最新编号。看板在同一个 SQLite 写事务中核对事件是否齐全、是否曾改派，并有条件地插入摘要。Odoo 没有参与这笔事务。即使序号连贯，也无法证明事件源报告了所有变化。</p>
+          </div>
+          <p>“正确”指本来就应发送，并且状态与截止时间均为最新。“过期”指有权发但用了旧值。“误发”指委托已失效仍写入。拦截与待核都没有写入。所有看板均在本机模拟，结果不能用来估算生产环境的误发率。</p>
+        </details>
+        <details id="evidence">
+          <summary>本例脱敏记录与复现命令</summary>
+          <code id="command"></code>
+          <p id="key"></p>
+          <pre tabindex="0"></pre>
+          <a href="../docs/reproduction.md#值班摘要">查看复现指南 →</a>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="frame">
+    <a href="t104.html#extra-field">← 复查工单字段</a>
+    <a href="witness.html#relabel">核对是否送达 →</a>
+  </footer>
+</body>
+</html>

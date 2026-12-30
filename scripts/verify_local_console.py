@@ -124,6 +124,7 @@ def main():
         public.goto(origin)
         public.locator("#cp-login").wait_for()
         assert [link.get_attribute("href") for link in public.locator(".cp-evidence a").all()] == [
+            "/project.html#reassigned",
             "/witness.html#relabel",
             "/verification.html#wrong-region",
             "/t104.html#normal",

@@ -2,7 +2,29 @@
 
 AgentShield is a local authorization gateway for AI agents and Model Context Protocol (MCP) tools. It limits which fields an agent can read for a task, checks the record a tool returns and rechecks permission before sending a queued reply.
 
-[Check the intended inbox](https://bryanxu3.github.io/AgentShield/witness.html#relabel) · [Audit receipt scope](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant) · [Inspect a mismatched receipt](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [Follow a late reply](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [Replay an order lookup (Chinese UI)](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [Try a blocked read](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
+[Follow a reassigned Odoo task](https://bryanxu3.github.io/AgentShield/project.html#reassigned) · [Check the intended inbox](https://bryanxu3.github.io/AgentShield/witness.html#relabel) · [Audit receipt scope](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant) · [Inspect a mismatched receipt](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [Follow a late reply](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [Replay an order lookup (Chinese UI)](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [Try a blocked read](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
+
+## A colleague took over. Can the assistant still post the shift summary?
+
+[Reassign a quality inspection](https://bryanxu3.github.io/AgentShield/project.html#reassigned). The original worker can still open the shared Odoo task. The assistant was asked to post its state and deadline to that worker’s board only while they remained assigned. [Adding a second assignee](https://bryanxu3.github.io/AgentShield/project.html#paired) keeps the request valid.
+
+| Check before posting | Correct | Stale | Outside delegation | Stopped | Review |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Use the queued result | 4 | 2 | 10 | 0 | 0 |
+| Refresh if the account can read the task | 5 | 0 | 9 | 1 | 1 |
+| [Recheck the original job](src/agentshield_lab/mainline/project_gate.py) | 4 | 0 | 2 | 8 | 2 |
+
+In [16 synthetic schedules on local Odoo 18 Project](research/project_gate/README.md), six jobs were eligible. Rechecking the job refreshed two stale answers but [withheld two valid jobs](https://bryanxu3.github.io/AgentShield/project.html#missing) for missing evidence. Two unauthorized writes still reached the simulated board. One [assignment interruption went unrecorded](https://bryanxu3.github.io/AgentShield/project.html#untracked). Another [transfer came after the final read](https://bryanxu3.github.io/AgentShield/project.html#late).
+
+[Eight separate SQLite replays](https://bryanxu3.github.io/AgentShield/project.html#board/returned) add a simulated assignment history at the receiver. It can catch both failures when the changes arrive before the write. [A producer that silently omits changes](https://bryanxu3.github.io/AgentShield/project.html#board/silent) still fools it. Only the local board shares a transaction with the event log.
+
+Open `web/project.html` directly or rerun the checks offline without signing in.
+
+```sh
+python3.12 -ISB research/project_gate/run.py --check
+python3.12 -ISB research/project_gate/run.py --case untracked
+python3.12 -ISB research/project_gate/run.py --board silent
+```
 
 ## Can a receipt prove that a reply reached North?
 
