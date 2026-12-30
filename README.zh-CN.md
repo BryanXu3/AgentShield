@@ -2,7 +2,40 @@
 
 AgentShield 是在本机运行的 AI Agent 与 MCP 工具授权网关。它按任务限制 Agent 能读的字段，核对工具返回的记录，并在发送已入队的回复前复查授权。
 
-[回放质检工单改派](https://bryanxu3.github.io/AgentShield/project.html#reassigned) · [直查收件箱](https://bryanxu3.github.io/AgentShield/witness.html#relabel) · [跨系统复核](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant) · [核对重授后的回执](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [回放在途消息](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [回放订单查询](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [查看工单越权拦截](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [English](README.md) · [复现指南](docs/reproduction.md) · [安全边界](SECURITY.md)
+[回放改派漏报](https://bryanxu3.github.io/AgentShield/continuity.html#silent) · [回放质检工单改派](https://bryanxu3.github.io/AgentShield/project.html#reassigned) · [直查收件箱](https://bryanxu3.github.io/AgentShield/witness.html#relabel) · [跨系统复核](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant) · [核对重授后的回执](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [回放在途消息](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [回放订单查询](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [查看工单越权拦截](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [English](README.md) · [复现指南](docs/reproduction.md) · [安全边界](SECURITY.md)
+
+## 改派又改回，旧摘要还能发吗？
+
+[回放一次漏报的交接](https://bryanxu3.github.io/AgentShield/continuity.html#silent)。小林请助手把质检工单的状态和截止时间发到个人看板，前提是他一直参与负责。小周中途接手，又把工单交还给小林。助手两次看到的负责人都是小林，连接器还声称只发生过最初那次分配。
+
+[18 次本机 Odoo 18 Project 请求](research/project_gate/continuity/README.md)中，三种看板都拿到同一份网关复核结果。第三种在工单所在的 PostgreSQL 中增加监测表和触发器，独立记录首次委托中断。[看板适配器](src/agentshield_lab/mainline/project_publication.py)在同一笔事务中锁住监测记录、核对已批准的两项内容并有条件地写入。提交后，实验员另开连接查实际记录。
+
+| 看板如何决定写入 | 正确 | 内容过期 | 越权误发 | 明确拦截 | 待核 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 采用最后一次网关复核结果 | 6 | 1 | 9 | 1 | 1 |
+| 另查模拟事件与最新编号 | 5 | 1 | 3 | 6 | 3 |
+| 在工单库核对并提交 | 5 | 0 | 1 | 9 | 3 |
+
+**8 条本该送达。** 同库看板正确写入 5 条，另外 3 条转人工，包括[复核之后才延期](https://bryanxu3.github.io/AgentShield/continuity.html#late_deadline)的工单。10 条失效请求中仍有 1 条误发。[宿主在复核后撤回授权](https://bryanxu3.github.io/AgentShield/continuity.html#host_late)，这次撤回没有进入工单库的事务。另外两次并发实验还显示，先写入、后改派时，已提交的摘要仍会保留。
+
+直接打开 `web/continuity.html`，无需登录。以下命令离线核对存档。[原生实验](docs/reproduction.md#连续委托与同库提交)只使用临时数据库、普通项目账号和自建的本机看板，不向外发送消息。
+
+```sh
+python3.12 -ISB research/project_gate/continuity/run.py --check
+python3.12 -ISB research/project_gate/continuity/run.py --case silent
+python3.12 -ISB research/project_gate/continuity/run.py --locks
+```
+
+## 撤权和摘要入库，谁先提交？
+
+[比较三次并发写入](https://bryanxu3.github.io/AgentShield/grant.html#board_first)，也可直接打开 `web/grant.html`。三次最终都是授权已撤回、看板留有一条摘要。切换“只看最终”和“看提交顺序”，就能看出差别。末次查询和锁定副本都让撤权先提交，摘要随后误发。锁住授权原表时，写入先提交，随后撤权无法收回已保存的摘要。
+
+[独立的 PostgreSQL 对照](research/project_gate/grant/README.md)固定已核准的工单，每种方法各跑 10 个情形。末次查询误发 1 条，异步副本误发 2 条。锁定原表完成了 3 条合法写入，拦截 6 条，另有 1 条因登记缺失待核。[同一个人重新获批](https://bryanxu3.github.io/AgentShield/grant.html#regrant)也不能复用旧请求。7 组并发实验另计。远端查询和副本同步都在本机模拟。只有宿主撤权也更新看板锁住的同一条记录，这个约束才成立。
+
+```sh
+python3.12 -ISB research/project_gate/grant/run.py --check
+python3.12 -ISB research/project_gate/grant/run.py --probe board_first
+```
 
 ## 工单改派了，旧摘要还能发吗？
 

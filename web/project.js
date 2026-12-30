@@ -288,6 +288,8 @@
       $('next').href = key === 'untracked' ? '#board/returned' : '#board/after';
       $('next').textContent = '让看板在写入时核对改派记录 →';
     }
+    $('continuation').hidden = !(board ? ['silent','after','returned'].includes(key) : ['late','untracked'].includes(key));
+    $('continuation').href = 'continuity.html#' + ({after:'late',late:'late',returned:'reported'}[key] || 'silent');
     $('next').classList.toggle('same-pair',$('next').href === $('paired').href);
     totals(board, data, all, policies);
     $('command').textContent = 'python3.12 -ISB research/project_gate/run.py ' + (board ? '--board ' : '--case ') + key;

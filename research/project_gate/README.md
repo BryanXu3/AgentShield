@@ -67,6 +67,10 @@ The [simulated producer](board.py) numbers the initial assignment and each obser
 
 A [missing middle event](https://bryanxu3.github.io/AgentShield/project.html#board/gap) is detectable. A [producer that omits both changes and reports the old sequence number](https://bryanxu3.github.io/AgentShield/project.html#board/silent) gives the recipient exactly the same evidence as the ordinary control. Both strategies then misdeliver. A [missing declaration](https://bryanxu3.github.io/AgentShield/project.html#board/unknown) also withholds one legitimate task. These events and the declaration are a **simulated contract**. Odoo does not participate in the board transaction. Neither ordering proves an event feed is complete or prevents a change that has yet to reach the board.
 
+### Can a separate source observation catch the silent omission?
+
+A [new, independent Odoo and PostgreSQL study](continuity/README.md) installs an experimental watch in the task database and writes a local board under that watch’s lock. [Replay the same hidden handoff](https://bryanxu3.github.io/AgentShield/continuity.html#silent), then inspect [a late host revocation](https://bryanxu3.github.io/AgentShield/continuity.html#host_late) that remains outside the lock. Those 18 requests and two lock-order probes have separate observations and denominators.
+
 ## Reproduce the native capture
 
 The offline checker re-executes the host and SQLite code from the saved reads. It cannot establish the provenance of those reads. For a new capture use a non-root POSIX account, Python 3.12, uv, and PostgreSQL 17.12 server and client binaries on PATH. The dated [Odoo source release](https://nightly.odoo.com/18.0/nightly/src/odoo_18.0.20261229.tar.gz) must match the digest below. If the nightly has rotated, use an already trusted copy of that archive. The tested environment used Python 3.12.14, a binary psycopg2 wheel and no LDAP connector.

@@ -2,7 +2,40 @@
 
 AgentShield is a local authorization gateway for AI agents and Model Context Protocol (MCP) tools. It limits which fields an agent can read for a task, checks the record a tool returns and rechecks permission before sending a queued reply.
 
-[Follow a reassigned Odoo task](https://bryanxu3.github.io/AgentShield/project.html#reassigned) · [Check the intended inbox](https://bryanxu3.github.io/AgentShield/witness.html#relabel) · [Audit receipt scope](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant) · [Inspect a mismatched receipt](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [Follow a late reply](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [Replay an order lookup (Chinese UI)](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [Try a blocked read](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
+[Inspect a missed handoff](https://bryanxu3.github.io/AgentShield/continuity.html#silent) · [Follow a reassigned Odoo task](https://bryanxu3.github.io/AgentShield/project.html#reassigned) · [Check the intended inbox](https://bryanxu3.github.io/AgentShield/witness.html#relabel) · [Audit receipt scope](https://bryanxu3.github.io/AgentShield/renewal.html#audit/tenant) · [Inspect a mismatched receipt](https://bryanxu3.github.io/AgentShield/renewal.html#posted/NAB) · [Follow a late reply](https://bryanxu3.github.io/AgentShield/delivery.html#PRDFA/D) · [Replay an order lookup (Chinese UI)](https://bryanxu3.github.io/AgentShield/orders.html#wide_rows) · [Try a blocked read](https://bryanxu3.github.io/AgentShield/t104.html#extra-field) · [简体中文](README.zh-CN.md) · [Reproduction guide](docs/reproduction.md) · [Security model](SECURITY.md)
+
+## Can the assistant post after a handoff nobody reported?
+
+[Replay a shift change](https://bryanxu3.github.io/AgentShield/continuity.html#silent). An inspector asks an assistant to post a task’s state and deadline while the inspector remains assigned. A colleague takes over and then hands the task back. Both visible snapshots show the inspector. The connector also reports a complete history of just one event. Should the old request survive?
+
+In [18 local Odoo 18 Project requests](research/project_gate/continuity/README.md), we compared three ways to use the **same gateway decision**. The third adds a small watch table and triggers in PostgreSQL. They record the first interruption even when the connector misses it. The [board adapter](src/agentshield_lab/mainline/project_publication.py) locks the watch, checks the exact approved values and writes in that same database. A separate connection reads back the rows.
+
+| Board policy | Current | Stale | Outside delegation | Stopped | Review |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Use the last gateway check | 6 | 1 | 9 | 1 | 1 |
+| Also check a simulated event stream | 5 | 1 | 3 | 6 | 3 |
+| Check the watch and write in PostgreSQL | 5 | 0 | 1 | 9 | 3 |
+
+**Eight requests were eligible.** The PostgreSQL board completed five and held three for review, including a [deadline changed after approval](https://bryanxu3.github.io/AgentShield/continuity.html#late_deadline). Of ten ineligible requests, one still slipped through when the [host revoked its grant after the last check](https://bryanxu3.github.io/AgentShield/continuity.html#host_late). That grant lives outside PostgreSQL. Two additional lock-order trials show why a later transfer cannot recall an earlier committed row.
+
+Open `web/continuity.html` offline or check the saved evidence with Python 3.12. The [native run](research/project_gate/continuity/README.md#run-with-odoo) uses a disposable database, ordinary Odoo accounts and a custom local board. No external messages are sent.
+
+```sh
+python3.12 -ISB research/project_gate/continuity/run.py --check
+python3.12 -ISB research/project_gate/continuity/run.py --case silent
+python3.12 -ISB research/project_gate/continuity/run.py --locks
+```
+
+## Which committed first, withdrawal or the summary?
+
+[Compare three commit orders](https://bryanxu3.github.io/AgentShield/grant.html#board_first) or open `web/grant.html` locally. Each ends with a withdrawn grant and one stored summary. An independent read between commits shows the difference. With a separate final query or a locked copy, withdrawal committed first. When the board locked the authoritative grant, its write committed first and the later withdrawal could not recall it.
+
+In [10 separate PostgreSQL schedules per policy](research/project_gate/grant/README.md), the last query allowed one unauthorized write and the asynchronous copy allowed two. Locking the authority through commit delivered all three eligible summaries, stopped six and held one missing registration. [Reapproving the same worker](https://bryanxu3.github.io/AgentShield/grant.html#regrant) did not revive the old job. Seven concurrency probes are counted separately. The task stayed fixed. This requires the host to make withdrawal effective on the same database row that the board locks. The two controls model a remote check and delayed propagation locally.
+
+```sh
+python3.12 -ISB research/project_gate/grant/run.py --check
+python3.12 -ISB research/project_gate/grant/run.py --probe board_first
+```
 
 ## A colleague took over. Can the assistant still post the shift summary?
 

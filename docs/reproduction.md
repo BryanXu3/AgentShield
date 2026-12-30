@@ -2,6 +2,46 @@
 
 下面的命令都从仓库根目录执行。完整控制台和回归测试使用 Python 3.12、uv 和 macOS 或 Linux。文件锁依赖 POSIX 的 `fcntl`。首次安装需要获取锁定的依赖。运行实验无需模型、容器和第三方 API。
 
+## 连续委托与同库提交
+
+打开 `web/continuity.html`，或看[改派与最新编号一起漏报](https://bryanxu3.github.io/AgentShield/continuity.html#silent)。在“完整记录”和“网关所见”之间切换。小林中途离开过，助手复核时却只看到他已回到岗位。点“核对事件”，连接器给出的末条编号仍是 1，接收端发现不了缺口。点“同库提交”，工单库记录已从第 1 版变成第 3 版，并保留了小林曾被移出名单的事实。
+
+```sh
+python3.12 -ISB research/project_gate/continuity/run.py --check
+python3.12 -ISB research/project_gate/continuity/run.py --case silent
+python3.12 -ISB research/project_gate/continuity/run.py --case duplicate
+python3.12 -ISB research/project_gate/continuity/run.py --case host_late
+python3.12 -ISB research/project_gate/continuity/run.py --locks
+python3.12 -ISB tests/test_project_publication.py
+```
+
+1. [对照正常值班](https://bryanxu3.github.io/AgentShield/continuity.html#stable)。与漏报情形相比，网关在入队和复核时得到的工单、模拟事件与最新编号都一样。只有数据库里独立记录的中断能区分这两次请求。加一位共同负责人不会中断原委托。
+2. [对照复核前延期](https://bryanxu3.github.io/AgentShield/continuity.html#deadline)与[复核后延期](https://bryanxu3.github.io/AgentShield/continuity.html#late_deadline)。两者监测版本都增加一次。前者已批准最新日期，可以写入。后者仅批准旧值，不能自行替换日期，转为待核。
+3. [重复提交](https://bryanxu3.github.io/AgentShield/continuity.html#duplicate)只在同库路径再次尝试。新事务看到相同内容已经提交，独立查回仍为一条。两组并发实验另计。双方争用监测行，后拿锁的一方等到超时，回滚后重新尝试。先提交改派时看板为空，先提交摘要时看板保留一条。
+4. [复核后撤权](https://bryanxu3.github.io/AgentShield/continuity.html#host_late)保留了一次误发。主机的授权记录不在数据库事务里。18 条请求里有 8 条应当送达，同库核对正确完成 5 条，另有 3 条合法请求待核。结果不能估算线上误发率。
+
+离线命令会执行现有网关、SQLite 两条对照路径和同库看板决策逻辑，核对[预期](../research/project_gate/continuity/oracle.py)、[脱敏读数](../research/project_gate/continuity/observations.json)与网页快照。它只检查已保存的 PostgreSQL 锁竞争与写入证据。要实际重跑触发器和并发操作，请按照[原生复现步骤](../research/project_gate/continuity/README.md#run-with-odoo)启动独立空库。实验新增触发器和监测表，普通 Odoo 安装不自带这些机制。该组独立于下面的 16 条请求与 8 组 SQLite 回放。
+
+## 撤权和摘要入库
+
+从上一组的[复核后撤权](https://bryanxu3.github.io/AgentShield/continuity.html#host_late)点“继续看撤权和写入谁先提交”，或直接打开 `web/grant.html`。这次只沿用工单 Q-17 已批准的状态与截止时间，固定原请求和第 1 版授权，不再运行 Odoo。业务约定撤权在提交时生效。
+
+1. [末次查询后撤权](https://bryanxu3.github.io/AgentShield/grant.html#between)。末次查询和异步副本都看到第 1 版，实际提交时原表已经是第 2 版。改成[查询前撤权](https://bryanxu3.github.io/AgentShield/grant.html#lag)，就只有延迟同步的副本误发。
+2. [重新批准小林](https://bryanxu3.github.io/AgentShield/grant.html#regrant)。同一编号的授权变成有效的第 3 版，原请求仍绑定第 1 版。再对照登记错人和登记错看板，检查同版不同范围也能停止。
+3. [写入先拿锁](https://bryanxu3.github.io/AgentShield/grant.html#board_first)。点“只看最终”，三条路径都是第 2 版已撤回、实存一条。再看提交顺序，只有锁定原表时，独立连接先查到第 1 版有效且摘要已保存。其余两条路径中，撤权先提交，摘要随后才写入。
+4. [撤权先拿锁](https://bryanxu3.github.io/AgentShield/grant.html#revoke_first)。切换写入回滚、撤权回滚和重复提交，核对中间与最终的行数。5 组实际等待都检查了阻塞方、锁等待和授权表锁。另有 2 组对照允许撤权在写入事务结束前提交。
+
+```sh
+python3.12 -ISB research/project_gate/grant/run.py --check
+python3.12 -ISB research/project_gate/grant/run.py --case between
+python3.12 -ISB research/project_gate/grant/run.py --case regrant
+python3.12 -ISB research/project_gate/grant/run.py --probe board_first
+python3.12 -ISB research/project_gate/grant/run.py --probe remote_open
+python3.12 -ISB tests/test_project_grant.py
+```
+
+以上只复核存档。要实际运行锁竞争，请按[原生步骤](../research/project_gate/grant/README.md#reproduce-the-postgresql-capture)用 PostgreSQL 17.12、Python 3.12 和 psycopg2 2.9.9 在本机临时空库复跑。每种方法各 10 个情形，7 组并发实验独立计算，与上一轮 18 条请求分开。本机的独立事务模拟远端查询，手动控制同步时点的表模拟副本。锁住副本不能约束其他系统里的撤权，也没有验证自然到期或跨库投递。
+
 ## 值班摘要
 
 直接打开 `web/project.html`，或查看[共享项目里的改派](https://bryanxu3.github.io/AgentShield/project.html#reassigned)。页面无需登录。点汇总表“完整复核”一行的两个误发，可以逐一查看失败发生在哪个时刻。再点“让看板在写入时核对改派记录”，看接收端拿到哪些证据才会停止写入。

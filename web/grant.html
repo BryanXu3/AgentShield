@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="回放本机 PostgreSQL 的授权撤回和摘要写入。比较独立查询、异步副本与同事务锁定授权原表，核对提交前后的真实记录。">
+  <title>授权撤回与摘要写入 · 智御 AgentShield</title>
+  <link rel="icon" href="assets/zhiyu-favicon.svg">
+  <link rel="stylesheet" href="continuity.css">
+  <link rel="stylesheet" href="grant.css">
+  <script id="archive" src="grant-data.js" data-snapshot="fd894dbdcf58e9261cecfa9332973ef4d9ef80cda6098964c12b34b44ee877a9" defer></script>
+  <script src="grant.js" defer></script>
+</head>
+<body>
+  <button id="skip" type="button">跳到情形选择</button>
+  <header>
+    <div class="frame bar">
+      <a class="brand" href="project.html#reassigned"><img src="assets/zhiyu-mark.svg" width="32" height="32" alt="">智御 <span>AgentShield</span></a>
+      <nav aria-label="值班摘要实验">
+        <a href="project.html#reassigned">工单复核</a>
+        <a href="continuity.html#host_late">同库提交</a>
+        <a href="#between" aria-current="page">授权撤回</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="intro">
+      <div>
+        <div class="eyebrow"><span>质检工单 Q-17</span>PostgreSQL 17.12 · 宿主授权实验</div>
+        <h1>授权刚撤回，<span>摘要还能写入吗？</span></h1>
+        <p>小林的工单已通过复核，助手凭第 1 版授权写入个人看板。撤权先提交，旧请求就该停止。摘要先提交，撤权也收不回那条记录。</p>
+      </div>
+      <a class="outline" href="continuity.html#host_late">回看上次误发 <span aria-hidden="true">↗</span></a>
+    </div>
+    <noscript>请启用 JavaScript 查看本地实验记录。</noscript>
+    <div id="error" role="alert" class="panel" hidden>
+      <h2>这组记录无法核对</h2>
+      <p>请检查链接与配套文件。<a href="#between">回到末次查询之后撤权</a></p>
+    </div>
+    <div id="viewer" hidden>
+      <div class="toolbar">
+        <nav id="groups" aria-label="实验分组"></nav>
+        <button id="share" type="button" aria-label="复制本例链接"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-3 2-2a5 5 0 0 1 7 7l-2 2m-4 0-2 2a5 5 0 0 1-7-7l2-2"/></svg>复制链接</button>
+      </div>
+      <div id="notice" role="status"></div>
+      <section class="panel replay" aria-labelledby="title">
+        <div class="picker">
+          <label for="case">选择情形</label>
+          <div class="choice">
+            <select id="case" aria-label="选择情形"></select>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+          </div>
+          <span id="position"></span>
+          <div class="arrows">
+            <a id="prev" aria-label="上一例"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg></a>
+            <a id="next" aria-label="下一例"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></a>
+          </div>
+          <a id="pair"></a>
+        </div>
+        <div class="split">
+          <article>
+            <div class="heading">
+              <h2 id="title" tabindex="-1"></h2>
+              <div id="views" role="group" aria-label="核对观察时点" hidden>
+                <button type="button" data-final="false" aria-pressed="true">看提交顺序</button>
+                <button type="button" data-final="true" aria-pressed="false">只看最终</button>
+              </div>
+            </div>
+            <ol id="timeline" aria-label="提交与观察顺序"></ol>
+            <div id="legend" class="legend"></div>
+            <div id="paths" role="group" aria-label="比较读数、实存与判分"></div>
+          </article>
+          <aside id="decision" aria-live="polite">
+            <div class="aside-top"><span id="approach"></span><span id="written"></span></div>
+            <h3 id="verdict"></h3>
+            <p id="explain"></p>
+            <dl id="facts"></dl>
+            <a id="contrast"></a>
+          </aside>
+        </div>
+      </section>
+      <div class="source-line">
+        <span>本机空库 · 远端查询用独立事务模拟，副本按指定时点同步。实存均由另一条连接查回。</span>
+        <a id="follow"></a>
+      </div>
+      <section class="panel results" aria-labelledby="score-title">
+        <div class="heading">
+          <h2 id="score-title" tabindex="-1">10 组对照中，3 条摘要应当写入</h2>
+          <span>点数字查看情形 · 另计 7 组并发实验</span>
+        </div>
+        <table id="scores" aria-labelledby="score-title"></table>
+        <div id="matches" role="status"></div>
+        <p>另有 6 条应当拦截，1 条因<a href="#missing">授权登记缺失</a>必须待核。异步副本在<a href="#between">撤权晚于查询</a>和<a href="#lag">同步延迟</a>时各误发一次，还因<a href="#mirror_missing">副本缺失</a>暂扣了一条合法摘要。锁定原表的前提是宿主撤权和看板写入都受同一行约束。</p>
+      </section>
+      <section class="panel notes" aria-label="实验边界和数据">
+        <details>
+          <summary>为什么锁住副本还会误发？</summary>
+          <p>发放和撤回权限的服务称为宿主。末次查询先向宿主确认权限，再单独写入。异步副本把宿主的记录复制进看板，写入时锁住副本。两种做法都允许宿主在看板提交前撤权。若宿主只在另一个系统中生效，本地锁无法消除这个空隙。</p>
+          <p>第三种做法把决定是否允许写入的授权原表放进看板所在的 PostgreSQL。写入方先锁住原记录，核对版本、人员、助手、租户、会话、项目、工单、用途和收件看板。撤权也更新这条记录。双方按实际提交顺序生效，回滚不会留下写入或撤权结果。</p>
+          <p>这里沿用上次实验已批准的状态与截止时间。工单不再改变，授权不在实验中自然到期。这里只测本机看板里的两项内容，未连接远程授权服务、消息系统或线上 Odoo。定向情形不能估算线上误发率。</p>
+        </details>
+        <details>
+          <summary>查看本例记录与离线复核命令</summary>
+          <code id="command"></code>
+          <p>seen 是写入方拿到的授权。rows 为数据库实存记录，时间采用 UTC。并发实验中，during、between、final 分别是首个事务结束前、结束后和最后的独立查回。离线命令核对存档，不启动数据库。</p>
+          <pre id="record" tabindex="0"></pre>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="frame"><a href="continuity.html#host_late">← 回看上次误发</a><a href="project.html#board/silent">核对漏报的交接 →</a></footer>
+</body>
+</html>

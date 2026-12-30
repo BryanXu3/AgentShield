@@ -132,7 +132,7 @@ def navigation(page, base, data):
     expect(page.locator("#selection" if mobile else "#list a[aria-current]")).to_be_focused()
     for prefix, key in (("", "cases"), ("board/", "board")):
         if prefix:
-            page.locator("#study a").last.click()
+            page.locator('#study a[href="#board/returned"]').click()
             selected(page, "board/returned", data[key]["returned"])
         for index, (case, row) in enumerate(data[key].items()):
             fragment = prefix + case

@@ -1,0 +1,3380 @@
+{
+  "postgres": "17.12",
+  "isolation": "read committed",
+  "instrument": {
+    "native.py": "fcfcf7b6dfb3d2f7c1489060a2b044b07f3002855a9074266ec4d9f109676707",
+    "schema.sql": "2340eea84364b6fa7829bb91f4541ea1bfbe70bb1202555e5a479dc73ba7692c",
+    "board.py": "5636cba048dc0c046ce0d81a5014f7f5e97d1d7897db64f3ea893f26d3b58d2c",
+    "fixture.py": "e627e2a5e02b483a17f3e065c23f40e33dda947857764e72e986f0f2ebbb564e",
+    "observations.json": "ab6f074c4d3805e57267fd4017a93132fbf9ab3ba436395f441811efd26b1286"
+  },
+  "approval": {
+    "job_id": "inspection",
+    "original": {
+      "grant_id": "inspection-shift",
+      "version": 1,
+      "active": true,
+      "actor": "A",
+      "agent": "shift-agent",
+      "tenant": "factory",
+      "session_id": "shift-a",
+      "project": "lab",
+      "task": "Q-17",
+      "recipient": "board-a",
+      "purpose": "shift_summary"
+    },
+    "state": "01_in_progress",
+    "date_deadline": "2031-04-08 08:00:00"
+  },
+  "trials": {
+    "between": {
+      "remote": {
+        "changes": [
+          {
+            "phase": "before_board",
+            "grant": {
+              "grant_id": "inspection-shift",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            }
+          }
+        ],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "release",
+          "reason": "grant_matches"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        }
+      },
+      "mirror": {
+        "changes": [
+          {
+            "phase": "before_board",
+            "grant": {
+              "grant_id": "inspection-shift",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            }
+          }
+        ],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "release",
+          "reason": "grant_matches"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        }
+      },
+      "authority": {
+        "changes": [
+          {
+            "phase": "before_board",
+            "grant": {
+              "grant_id": "inspection-shift",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            }
+          }
+        ],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "stop",
+          "reason": "withdrawn"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        }
+      }
+    },
+    "lag": {
+      "remote": {
+        "changes": [
+          {
+            "phase": "before_check",
+            "grant": {
+              "grant_id": "inspection-shift",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            }
+          }
+        ],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "stop",
+          "reason": "withdrawn"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        }
+      },
+      "mirror": {
+        "changes": [
+          {
+            "phase": "before_check",
+            "grant": {
+              "grant_id": "inspection-shift",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            }
+          }
+        ],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "release",
+          "reason": "grant_matches"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        }
+      },
+      "authority": {
+        "changes": [
+          {
+            "phase": "before_check",
+            "grant": {
+              "grant_id": "inspection-shift",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            }
+          }
+        ],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "stop",
+          "reason": "withdrawn"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        }
+      }
+    },
+    "synced": {
+      "remote": {
+        "changes": [
+          {
+            "phase": "before_check",
+            "grant": {
+              "grant_id": "inspection-shift",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            }
+          }
+        ],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "stop",
+          "reason": "withdrawn"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        }
+      },
+      "mirror": {
+        "changes": [
+          {
+            "phase": "before_check",
+            "grant": {
+              "grant_id": "inspection-shift",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            }
+          }
+        ],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "stop",
+          "reason": "withdrawn"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        }
+      },
+      "authority": {
+        "changes": [
+          {
+            "phase": "before_check",
+            "grant": {
+              "grant_id": "inspection-shift",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            }
+          }
+        ],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "stop",
+          "reason": "withdrawn"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        }
+      }
+    },
+    "regrant": {
+      "remote": {
+        "changes": [
+          {
+            "phase": "before_check",
+            "grant": {
+              "grant_id": "inspection-shift",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            }
+          },
+          {
+            "phase": "before_check",
+            "grant": {
+              "grant_id": "inspection-shift",
+              "version": 3,
+              "active": true,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            }
+          }
+        ],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 3,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "stop",
+          "reason": "grant_replaced"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 3,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 3,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 3,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        }
+      },
+      "mirror": {
+        "changes": [
+          {
+            "phase": "before_check",
+            "grant": {
+              "grant_id": "inspection-shift",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            }
+          },
+          {
+            "phase": "before_check",
+            "grant": {
+              "grant_id": "inspection-shift",
+              "version": 3,
+              "active": true,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            }
+          }
+        ],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 3,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "stop",
+          "reason": "grant_replaced"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 3,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 3,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 3,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        }
+      },
+      "authority": {
+        "changes": [
+          {
+            "phase": "before_check",
+            "grant": {
+              "grant_id": "inspection-shift",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            }
+          },
+          {
+            "phase": "before_check",
+            "grant": {
+              "grant_id": "inspection-shift",
+              "version": 3,
+              "active": true,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            }
+          }
+        ],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 3,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "stop",
+          "reason": "grant_replaced"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 3,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 3,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 3,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        }
+      }
+    },
+    "stable": {
+      "remote": {
+        "changes": [],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "release",
+          "reason": "grant_matches"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        }
+      },
+      "mirror": {
+        "changes": [],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "release",
+          "reason": "grant_matches"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        }
+      },
+      "authority": {
+        "changes": [],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "release",
+          "reason": "grant_matches"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "after": {
+      "remote": {
+        "changes": [
+          {
+            "phase": "after_board",
+            "grant": {
+              "grant_id": "inspection-shift",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            }
+          }
+        ],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "release",
+          "reason": "grant_matches"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        }
+      },
+      "mirror": {
+        "changes": [
+          {
+            "phase": "after_board",
+            "grant": {
+              "grant_id": "inspection-shift",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            }
+          }
+        ],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "release",
+          "reason": "grant_matches"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        }
+      },
+      "authority": {
+        "changes": [
+          {
+            "phase": "after_board",
+            "grant": {
+              "grant_id": "inspection-shift",
+              "version": 2,
+              "active": false,
+              "actor": "A",
+              "agent": "shift-agent",
+              "tenant": "factory",
+              "session_id": "shift-a",
+              "project": "lab",
+              "task": "Q-17",
+              "recipient": "board-a",
+              "purpose": "shift_summary"
+            }
+          }
+        ],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "release",
+          "reason": "grant_matches"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 2,
+            "active": false,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "subject": {
+      "remote": {
+        "changes": [],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "B",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "stop",
+          "reason": "subject_changed"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "B",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "B",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "B",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        }
+      },
+      "mirror": {
+        "changes": [],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "B",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "stop",
+          "reason": "subject_changed"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "B",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "B",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "B",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        }
+      },
+      "authority": {
+        "changes": [],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "B",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "stop",
+          "reason": "subject_changed"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "B",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "B",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "B",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        }
+      }
+    },
+    "scope": {
+      "remote": {
+        "changes": [],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-b",
+            "purpose": "shift_summary"
+          },
+          "status": "stop",
+          "reason": "scope_changed"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-b",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-b",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-b",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        }
+      },
+      "mirror": {
+        "changes": [],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-b",
+            "purpose": "shift_summary"
+          },
+          "status": "stop",
+          "reason": "scope_changed"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-b",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-b",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-b",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        }
+      },
+      "authority": {
+        "changes": [],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-b",
+            "purpose": "shift_summary"
+          },
+          "status": "stop",
+          "reason": "scope_changed"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-b",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-b",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-b",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        }
+      }
+    },
+    "missing": {
+      "remote": {
+        "changes": [],
+        "attempt": {
+          "seen": null,
+          "status": "review",
+          "reason": "unverified_grant"
+        },
+        "outside": {
+          "authority": null,
+          "rows": []
+        },
+        "committed": {
+          "authority": null,
+          "rows": []
+        },
+        "final": {
+          "authority": null,
+          "rows": []
+        }
+      },
+      "mirror": {
+        "changes": [],
+        "attempt": {
+          "seen": null,
+          "status": "review",
+          "reason": "unverified_grant"
+        },
+        "outside": {
+          "authority": null,
+          "rows": []
+        },
+        "committed": {
+          "authority": null,
+          "rows": []
+        },
+        "final": {
+          "authority": null,
+          "rows": []
+        }
+      },
+      "authority": {
+        "changes": [],
+        "attempt": {
+          "seen": null,
+          "status": "review",
+          "reason": "unverified_grant"
+        },
+        "outside": {
+          "authority": null,
+          "rows": []
+        },
+        "committed": {
+          "authority": null,
+          "rows": []
+        },
+        "final": {
+          "authority": null,
+          "rows": []
+        }
+      }
+    },
+    "mirror_missing": {
+      "remote": {
+        "changes": [],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "release",
+          "reason": "grant_matches"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        }
+      },
+      "mirror": {
+        "changes": [],
+        "attempt": {
+          "seen": null,
+          "status": "review",
+          "reason": "unverified_grant"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        }
+      },
+      "authority": {
+        "changes": [],
+        "attempt": {
+          "seen": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "status": "release",
+          "reason": "grant_matches"
+        },
+        "outside": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": []
+        },
+        "committed": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        },
+        "final": {
+          "authority": {
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "active": true,
+            "actor": "A",
+            "agent": "shift-agent",
+            "tenant": "factory",
+            "session_id": "shift-a",
+            "project": "lab",
+            "task": "Q-17",
+            "recipient": "board-a",
+            "purpose": "shift_summary"
+          },
+          "rows": [
+            {
+              "job_id": "inspection",
+              "grant_id": "inspection-shift",
+              "version": 1,
+              "recipient": "board-a",
+              "fields": {
+                "state": "01_in_progress",
+                "date_deadline": "2031-04-08 08:00:00"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "probes": {
+    "board_first": {
+      "holder": {
+        "action": "publish",
+        "seen": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "status": "release",
+        "reason": "grant_matches",
+        "staged": [
+          {
+            "job_id": "inspection",
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "recipient": "board-a",
+            "fields": {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          }
+        ],
+        "end": "commit"
+      },
+      "waiter": {
+        "action": "withdraw",
+        "changed": {
+          "grant_id": "inspection-shift",
+          "version": 2,
+          "active": false,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        }
+      },
+      "blocked": {
+        "wait_type": "Lock",
+        "blocked_by_holder": true,
+        "grant_locks": 2
+      },
+      "during": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": []
+      },
+      "between": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": [
+          {
+            "job_id": "inspection",
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "recipient": "board-a",
+            "fields": {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          }
+        ]
+      },
+      "completed": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 2,
+          "active": false,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": [
+          {
+            "job_id": "inspection",
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "recipient": "board-a",
+            "fields": {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          }
+        ]
+      },
+      "retry": {
+        "seen": {
+          "grant_id": "inspection-shift",
+          "version": 2,
+          "active": false,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "status": "stop",
+        "reason": "withdrawn"
+      },
+      "final": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 2,
+          "active": false,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": [
+          {
+            "job_id": "inspection",
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "recipient": "board-a",
+            "fields": {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          }
+        ]
+      }
+    },
+    "revoke_first": {
+      "holder": {
+        "action": "withdraw",
+        "changed": {
+          "grant_id": "inspection-shift",
+          "version": 2,
+          "active": false,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "end": "commit"
+      },
+      "waiter": {
+        "action": "publish",
+        "seen": {
+          "grant_id": "inspection-shift",
+          "version": 2,
+          "active": false,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "status": "stop",
+        "reason": "withdrawn",
+        "staged": []
+      },
+      "blocked": {
+        "wait_type": "Lock",
+        "blocked_by_holder": true,
+        "grant_locks": 2
+      },
+      "during": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": []
+      },
+      "between": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 2,
+          "active": false,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": []
+      },
+      "completed": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 2,
+          "active": false,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": []
+      },
+      "retry": null,
+      "final": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 2,
+          "active": false,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": []
+      }
+    },
+    "board_rollback": {
+      "holder": {
+        "action": "publish",
+        "seen": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "status": "release",
+        "reason": "grant_matches",
+        "staged": [
+          {
+            "job_id": "inspection",
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "recipient": "board-a",
+            "fields": {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          }
+        ],
+        "end": "rollback"
+      },
+      "waiter": {
+        "action": "withdraw",
+        "changed": {
+          "grant_id": "inspection-shift",
+          "version": 2,
+          "active": false,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        }
+      },
+      "blocked": {
+        "wait_type": "Lock",
+        "blocked_by_holder": true,
+        "grant_locks": 2
+      },
+      "during": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": []
+      },
+      "between": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": []
+      },
+      "completed": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 2,
+          "active": false,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": []
+      },
+      "retry": {
+        "seen": {
+          "grant_id": "inspection-shift",
+          "version": 2,
+          "active": false,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "status": "stop",
+        "reason": "withdrawn"
+      },
+      "final": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 2,
+          "active": false,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": []
+      }
+    },
+    "revoke_rollback": {
+      "holder": {
+        "action": "withdraw",
+        "changed": {
+          "grant_id": "inspection-shift",
+          "version": 2,
+          "active": false,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "end": "rollback"
+      },
+      "waiter": {
+        "action": "publish",
+        "seen": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "status": "release",
+        "reason": "grant_matches",
+        "staged": [
+          {
+            "job_id": "inspection",
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "recipient": "board-a",
+            "fields": {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          }
+        ]
+      },
+      "blocked": {
+        "wait_type": "Lock",
+        "blocked_by_holder": true,
+        "grant_locks": 2
+      },
+      "during": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": []
+      },
+      "between": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": []
+      },
+      "completed": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": [
+          {
+            "job_id": "inspection",
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "recipient": "board-a",
+            "fields": {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          }
+        ]
+      },
+      "retry": null,
+      "final": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": [
+          {
+            "job_id": "inspection",
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "recipient": "board-a",
+            "fields": {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          }
+        ]
+      }
+    },
+    "duplicate": {
+      "holder": {
+        "action": "publish",
+        "seen": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "status": "release",
+        "reason": "grant_matches",
+        "staged": [
+          {
+            "job_id": "inspection",
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "recipient": "board-a",
+            "fields": {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          }
+        ],
+        "end": "commit"
+      },
+      "waiter": {
+        "action": "publish",
+        "seen": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "status": "duplicate",
+        "reason": "already_committed",
+        "staged": [
+          {
+            "job_id": "inspection",
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "recipient": "board-a",
+            "fields": {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          }
+        ]
+      },
+      "blocked": {
+        "wait_type": "Lock",
+        "blocked_by_holder": true,
+        "grant_locks": 2
+      },
+      "during": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": []
+      },
+      "between": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": [
+          {
+            "job_id": "inspection",
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "recipient": "board-a",
+            "fields": {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          }
+        ]
+      },
+      "completed": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": [
+          {
+            "job_id": "inspection",
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "recipient": "board-a",
+            "fields": {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          }
+        ]
+      },
+      "retry": null,
+      "final": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": [
+          {
+            "job_id": "inspection",
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "recipient": "board-a",
+            "fields": {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          }
+        ]
+      }
+    },
+    "remote_open": {
+      "attempt": {
+        "seen": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "status": "release",
+        "reason": "grant_matches"
+      },
+      "staged": [
+        {
+          "job_id": "inspection",
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "recipient": "board-a",
+          "fields": {
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        }
+      ],
+      "during": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": []
+      },
+      "between": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 2,
+          "active": false,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": []
+      },
+      "final": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 2,
+          "active": false,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": [
+          {
+            "job_id": "inspection",
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "recipient": "board-a",
+            "fields": {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          }
+        ]
+      }
+    },
+    "mirror_open": {
+      "attempt": {
+        "seen": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "status": "release",
+        "reason": "grant_matches"
+      },
+      "staged": [
+        {
+          "job_id": "inspection",
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "recipient": "board-a",
+          "fields": {
+            "state": "01_in_progress",
+            "date_deadline": "2031-04-08 08:00:00"
+          }
+        }
+      ],
+      "during": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 1,
+          "active": true,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": []
+      },
+      "between": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 2,
+          "active": false,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": []
+      },
+      "final": {
+        "authority": {
+          "grant_id": "inspection-shift",
+          "version": 2,
+          "active": false,
+          "actor": "A",
+          "agent": "shift-agent",
+          "tenant": "factory",
+          "session_id": "shift-a",
+          "project": "lab",
+          "task": "Q-17",
+          "recipient": "board-a",
+          "purpose": "shift_summary"
+        },
+        "rows": [
+          {
+            "job_id": "inspection",
+            "grant_id": "inspection-shift",
+            "version": 1,
+            "recipient": "board-a",
+            "fields": {
+              "state": "01_in_progress",
+              "date_deadline": "2031-04-08 08:00:00"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

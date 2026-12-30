@@ -53,7 +53,7 @@ def rpc(client, service, method, *args):
         raise RuntimeError(f"Odoo {method} fault {error.faultCode}") from None
 
 
-def seed(odoo, registry):
+def seed(odoo, registry, cases):
     """Fixture administration ends before the ordinary XML-RPC sessions start."""
     accounts, projects, tasks = {}, {}, {}
     with registry.cursor() as cursor:
@@ -91,7 +91,7 @@ def seed(odoo, registry):
             if record.privacy_visibility != visibility:
                 raise RuntimeError("Unexpected project visibility")
             projects[project] = record.id
-        for case in study.PLANS:
+        for case in cases:
             task = env["project.task"].create(
                 {
                     "name": "Inspection " + case,
@@ -108,10 +108,10 @@ def seed(odoo, registry):
 
 
 class Session:
-    def __init__(self, odoo, registry):
+    def __init__(self, odoo, registry, cases=study.PLANS):
         from werkzeug.test import Client
 
-        self.accounts, self.projects, self.tasks = seed(odoo, registry)
+        self.accounts, self.projects, self.tasks = seed(odoo, registry, cases)
         self.actors = {uid: code for code, (uid, _) in self.accounts.items()}
         self.sites = {uid: code for code, uid in self.projects.items()}
         self.clients = {k: Client(odoo.http.root, use_cookies=False) for k in self.accounts}
@@ -147,6 +147,9 @@ class Session:
             "assign_a": {"user_ids": [(6, 0, [a])]},
             "add_b": {"user_ids": [(6, 0, [a, b])]},
             "move": {"project_id": self.projects["packing"]},
+            "restore": {"project_id": self.projects["lab"]},
+            "cancel": {"state": "1_canceled"},
+            "reopen": {"state": "01_in_progress"},
             "restrict": {
                 "user_ids": [(6, 0, [b])],
                 "project_id": self.projects["restricted"],
@@ -199,7 +202,7 @@ class Session:
                 raise RuntimeError("Expected an existing reassigned private task")
 
 
-def trial(source, socket, home):
+def trial(source, socket, home, runner=None):
     sys.path.insert(0, str(source))
     import odoo
     from odoo.service.server import load_server_wide_modules
@@ -223,9 +226,12 @@ def trial(source, socket, home):
     load_server_wide_modules()
     registry = odoo.modules.registry.Registry(DB)
     try:
-        panel = Session(odoo, registry)
-        results = study.run(panel)
-        panel.verify_private(odoo, registry)
+        if runner is None:
+            panel = Session(odoo, registry)
+            results = study.run(panel)
+            panel.verify_private(odoo, registry)
+        else:
+            results = runner(odoo, registry, socket)
         security = source / "odoo/addons/project/security"
         return {
             "source": {
@@ -242,7 +248,7 @@ def trial(source, socket, home):
         odoo.sql_db.close_all()
 
 
-def launch(source):
+def launch(source, *, runner=None):
     # Trust is confined to a new mode-0700 temporary directory. No TCP listener.
     with tempfile.TemporaryDirectory(prefix="gate-", dir=os.environ.get("TMPDIR", "/tmp")) as tmp:
         folder = Path(tmp).resolve()
@@ -286,7 +292,7 @@ def launch(source):
                 "--log-level=error",
                 cwd=source,
             )
-            return trial(source, folder, home)
+            return trial(source, folder, home, runner)
         finally:
             command("pg_ctl", "-D", db, "-m", "fast", "-w", "stop")
 

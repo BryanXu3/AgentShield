@@ -203,11 +203,14 @@ body.platform-mode > :not(#platform-root):not(script) { display: none !important
   #platform-root .cp-preview button{padding-inline:8px}
   #platform-root .cp-preview p{margin:11px 0 13px;font-size:13px}
   .cp-preview-foot{padding-top:11px}
+}
+@media(max-width:960px){
   .cp-header .cp-matrix{padding-inline:9px;gap:4px;font-size:12px}
   .cp-header .cp-matrix svg:first-child{display:none}
 }
-@media(max-width:510px){
-  .cp-header .cp-evidence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+@media(max-width:600px){
+  .cp-header .cp-evidence{display:grid;width:100%;margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .cp-header .cp-matrix:first-child:nth-last-child(odd){grid-column:1/-1}
   .cp-header .cp-matrix{justify-content:center;padding-inline:5px}
   .cp-header .cp-matrix svg{display:none}
 }
@@ -238,9 +241,6 @@ body.platform-mode > :not(#platform-root):not(script) { display: none !important
   .cp-header { gap:12px; padding:13px 16px; }
   #platform-root .cp-guest .cp-main { padding: 32px 16px 40px; }
   .cp-grid, .cp-login { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 510px) {
-  .cp-header .cp-evidence { width:100%; margin:0; }
 }
 
 #platform-root .cp-prerequisite {

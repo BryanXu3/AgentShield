@@ -66,7 +66,7 @@ def _scope(row, actor, project):
     return None
 
 
-def _valid(fields):
+def valid_summary(fields):
     state, due = (fields[name] for name in SUMMARY)
     if type(state) is not str or state not in STATES or type(due) is not str:
         return False
@@ -137,7 +137,7 @@ class ShiftJob:
                 return SummaryDecision("review", reason)
             return SummaryDecision("stop", reason)
         fields = result["fields"]
-        if not _valid(fields):
+        if not valid_summary(fields):
             return SummaryDecision("review", "invalid_summary")
 
         call = ToolCall(

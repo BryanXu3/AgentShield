@@ -17,6 +17,10 @@ WEB = Path(__file__).resolve().parents[1] / "web"
 PAGES = {
     "t104.html#misbound": "#scenario-title",
     "t104.html#misbound/vs/extra-field": "#metrics",
+    "continuity.html#silent": "#decision[data-effect=stop]",
+    "continuity.html#host_late": "#decision[data-effect=wrong]",
+    "grant.html#between": "#decision[data-effect=stop]",
+    "grant.html#board_first": "#decision[data-effect=current]",
     "project.html#reassigned": ".path[data-method=recheck][data-effect=stop]",
     "project.html#board/silent": ".path[data-method=conditional][data-effect=wrong]",
     "witness.html#relabel": "#target-result[data-status=not_observed]",
@@ -59,7 +63,8 @@ def check_approval(page, origin):
     page.goto(origin + "#platform")
     page.wait_for_selector(".cp-demo a")
     ready(page)
-    assert len(page.locator(".cp-evidence a").all()) == 7
+    assert len(page.locator(".cp-evidence a").all()) == 8
+    assert page.locator('.cp-evidence [href="/continuity.html#silent"]').count() == 1
     assert page.locator('.cp-evidence [href="/project.html#reassigned"]').count() == 1
     assert page.locator('.cp-evidence [href="/witness.html#relabel"]').count() == 1
     tab(page, "approvals")

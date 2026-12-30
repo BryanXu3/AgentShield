@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="回放 18 次本机 Odoo 值班请求和两个 PostgreSQL 并发实验，核对委托中断、迟到的授权变化和实际看板记录。">
+  <title>连续委托核验 · 智御 AgentShield</title>
+  <link rel="icon" href="assets/zhiyu-favicon.svg">
+  <link rel="stylesheet" href="continuity.css">
+  <script id="archive" src="continuity-data.js" data-snapshot="35d7980ac1a0129c3e1e7b1ae25caef26e140c5a94c62d1571374615a4bf03e2" defer></script>
+  <script src="continuity.js" defer></script>
+</head>
+<body>
+  <button id="skip" type="button">跳到情形选择</button>
+  <header>
+    <div class="frame bar">
+      <a class="brand" href="index.html"><img src="assets/zhiyu-mark.svg" width="32" height="32" alt="">智御 <span>AgentShield</span></a>
+      <nav aria-label="值班摘要实验">
+        <a href="project.html#reassigned">工单复核</a>
+        <a href="project.html#board/silent">事件看板</a>
+        <a href="continuity.html#silent" aria-current="page">同库提交</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="intro">
+      <div>
+        <div class="eyebrow"><span>质检工单 Q-17</span> Odoo 18 Project · PostgreSQL 17.12</div>
+        <h1>工单改派又改回，<span>旧摘要还能发吗？</span></h1>
+        <p>小林请助手把工单状态和截止时间发到个人看板。排队期间，他必须一直参与负责，助手的授权也要持续有效。</p>
+      </div>
+      <button class="outline" id="jump" type="button">查看全部结果 <span aria-hidden="true">↓</span></button>
+    </div>
+    <noscript>请启用 JavaScript 查看本地实验回放。</noscript>
+    <div id="error" class="panel" role="alert" hidden>
+      <h2>未能核对这组记录</h2>
+      <p>请检查链接和配套数据。<a href="#silent">回到改派又改回的例子</a></p>
+    </div>
+    <div id="viewer" hidden>
+      <div class="toolbar">
+        <nav id="groups" aria-label="情形分组"></nav>
+        <button type="button" id="share"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-3 2-2a5 5 0 0 1 7 7l-2 2m-5 5-2 2a5 5 0 0 1-7-7l2-2"/></svg>复制链接</button>
+      </div>
+      <div id="notice" role="status"></div>
+      <section class="panel replay" aria-labelledby="title">
+        <div class="picker">
+          <label for="case">选择情形</label>
+          <div class="choice">
+            <select id="case"></select>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+          </div>
+          <span id="position"></span>
+          <div class="arrows">
+            <a id="prev" aria-label="上一例"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg></a>
+            <a id="next" aria-label="下一例"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></a>
+          </div>
+          <a id="pair"></a>
+        </div>
+        <div class="split">
+          <article>
+            <div class="heading">
+              <h2 id="title" tabindex="-1"></h2>
+              <div id="views" role="group" aria-label="切换可见记录">
+                <button type="button" data-view="full" aria-pressed="true">完整记录</button>
+                <button type="button" data-view="gate" aria-pressed="false">网关所见</button>
+              </div>
+            </div>
+            <ol id="timeline" aria-label="工单变化"></ol>
+            <div class="legend"><span>选择检查方式</span><span>看板记录 · 北京时间</span><span>判分</span></div>
+            <div id="paths" role="group" aria-label="检查方式与实际写入"></div>
+          </article>
+          <aside id="decision" aria-live="polite">
+            <div class="aside-top"><span id="approach"></span><span id="written"></span></div>
+            <h3 id="verdict"></h3>
+            <p id="explain"></p>
+            <dl id="facts"></dl>
+            <button id="contrast" type="button"></button>
+            <a id="grant-link" href="grant.html#between" hidden>继续看撤权和写入谁先提交 →</a>
+          </aside>
+        </div>
+      </section>
+      <div class="source-line">本机合成实验 · 原始工单由普通账号读取，事件流为模拟。看板写入后另查实存记录。</div>
+      <section class="panel results" aria-labelledby="score-title">
+        <div class="heading">
+          <h2 id="score-title" tabindex="-1">18 次请求中，8 条摘要应当发送</h2>
+          <span>点选数字查看对应情形</span>
+        </div>
+        <table id="scores" aria-labelledby="score-title"></table>
+        <div id="matches" role="status"></div>
+        <p>同库提交拦下 9 次越权写入，仍有 <a href="#host_late">1 次误发</a>。8 条合法请求中，5 条正确送达，另外 3 条因<a href="#late_deadline">日期已变</a>、<a href="#missing">监测记录缺失</a>或<a href="#incomplete">名单不全</a>转人工核对。<a href="grant.html#board_first">再看一次撤权与写入的并发实验 →</a></p>
+      </section>
+      <section class="panel locks" aria-labelledby="locks-title">
+        <div class="heading">
+          <h2 id="locks-title" tabindex="-1">改派和写入同时发生，谁先拿到锁？</h2>
+          <span>独立的两次并发测试</span>
+        </div>
+        <p>两个事务竞争同一条监测记录。切换先后顺序，查看超时回滚、重试和最终写入。</p>
+        <div id="orders" role="group" aria-label="选择先拿锁的事务">
+          <button type="button" data-order="edit_first" aria-pressed="true">先改派</button>
+          <button type="button" data-order="board_first" aria-pressed="false">先写入</button>
+        </div>
+        <ol id="sequence" aria-live="polite"></ol>
+        <p id="lock-result"></p>
+      </section>
+      <section class="panel notes" aria-label="实验范围与原始数据">
+        <details>
+          <summary>实验实际测了什么？</summary>
+          <p>18 张合成工单在不同情形下都显示为 Q-17。小林和小周分别是普通项目用户 A、B。两人通过本机 Odoo 18 Project 执行读取与修改。每次请求都先检查账号、工单、委托和字段。复核通过后，三条路径共用同一份两项摘要。</p>
+          <p>仅复核工单的方法直接写入模拟看板。事件看板检查编号连续性及是否曾经失去资格。连接器的漏报由实验注入。第三条路径在运行 Odoo 的 PostgreSQL 中增加触发器与监测表，锁住本次请求的记录后检查中断和字段变化，再写入同库的实验看板。</p>
+          <p>监测版本随小林的分配、所在项目、状态和截止时间等相关变更增加。版本变化本身不代表失去权限。监测记录必须先于请求建立，且始终可信。数据库事务不覆盖宿主授权，也不能撤回已写入的内容。没有向外部系统发送消息。</p>
+          <p>正确表示合法且两项值都与写入时一致。过期表示合法但内容陈旧。误发表示委托失效后仍写入。拦截与待核都没有写入。这些定向案例不能用来估计实际误发率。</p>
+        </details>
+        <details id="evidence">
+          <summary>查看本例记录与离线复现命令</summary>
+          <code id="command"></code>
+          <p>native 为 Odoo 观察，observer 只供判分。feed 是模拟事件与声明的末条编号。locked.attempts 是同库核对结果，rows 是另查的看板记录。原始时间为 UTC。</p>
+          <pre tabindex="0" id="record"></pre>
+          <a href="../docs/reproduction.md#连续委托与同库提交">查看复现指南 →</a>
+        </details>
+        <details>
+          <summary>查看并发测试记录</summary>
+          <code>python3.12 -ISB research/project_gate/continuity/run.py --locks</code>
+          <pre tabindex="0" id="lock-record"></pre>
+        </details>
+      </section>
+    </div>
+  </main>
+  <footer class="frame"><a href="project.html#board/silent">← 回看漏报事件</a><a href="witness.html#relabel">核对是否送达 →</a></footer>
+</body>
+</html>

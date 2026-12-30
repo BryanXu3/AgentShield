@@ -20,6 +20,8 @@ lint:
 	@set -e; for file in web/*.js; do node --check "$$file"; done
 
 verify-studies:
+	$(RUN) python -I -S -B research/project_gate/grant/run.py --check
+	$(RUN) python -I -S -B research/project_gate/continuity/run.py --check
 	$(RUN) python -I -S -B research/project_gate/run.py --check
 	$(RUN) python -I -S -B examples/record_read/quickstart.py
 	$(RUN) python -I -S -B examples/record_read/run.py --check
@@ -53,6 +55,8 @@ verify-studies:
 	$(RUN) python scripts/study_event_arrival.py --check
 
 verify-console:
+	$(RUN) --group browser python research/project_gate/grant/browser.py
+	$(RUN) --group browser python research/project_gate/continuity/browser.py
 	$(RUN) --group browser python research/project_gate/browser.py
 	$(RUN) --group browser python scripts/verify_ticket_pairs.py
 	$(RUN) --group browser python scripts/verify_orders_view.py
